@@ -47,6 +47,10 @@
   .ks-gbs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px}
   .ks-gb{border:none;border-radius:14px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:1px;color:#fff;font-family:inherit;box-shadow:0 3px 0 rgba(0,0,0,.15)}
   .ks-gb b{font-size:.8rem;white-space:nowrap}.ks-gb span{font-size:.95rem;font-weight:900}.ks-gb i{font-style:normal;font-size:.6rem;opacity:.9}
+  .ks-gb.ks-lim{position:relative;overflow:hidden;box-shadow:0 0 0 2px #fff inset,0 3px 10px rgba(80,60,160,.25)}
+  .ks-gb.god{background:linear-gradient(135deg,#7fe3ff,#5fd6c0 45%,#9fb6ff)}.ks-gb.uni{background:linear-gradient(135deg,#ffb3d9,#c9a8ff 35%,#8fd3ff 65%,#b8f5c9)}
+  .ks-gb.ks-lim:not([disabled])::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-100%);animation:ksShine 2.6s infinite}
+  @keyframes ksShine{60%,100%{transform:translateX(100%)}}
   .ks-gb.goods{background:linear-gradient(135deg,#ff9ac2,#ff7a59)}.ks-gb.bg{background:linear-gradient(135deg,#7cc8ff,#6ad6a8)}.ks-gb.face{background:linear-gradient(135deg,#c7a6ff,#ff9ecf)}
   .ks-gb:disabled{opacity:.45}
   .ks-tabs{display:flex;gap:4px;margin-top:12px}
@@ -1571,14 +1575,28 @@ var KSE_STEP={2:'goods',3:'goods',4:'goods',5:'bg',6:'face'};
 var KSE_TN={goods:'🎁 グッズ券',bg:'🏞️ 背景券',face:'😊 表情券'};
 function kseS(){S.kse=S.kse||{};var k=S.kse;k.g=k.g||{};k.lv=k.lv||{};for(var d in k.g){var v=(+k.g[d]||0)+1;if(v>(+k.lv[d]||0))k.lv[d]=v;}return k;}
 function kseCnt(l){var o={goods:0,bg:0,face:0};for(var st=2;st<=6;st++)if((+l||0)>=st)o[KSE_STEP[st]]++;return o;}
-function kseGrant(d,l){if(!d||d<KSE_START)return false;var k=kseS(),old=+k.lv[d]||0;if((+l||0)<=old)return false;var a=kseCnt(old),b=kseCnt(l),add=[];k.lv[d]=+l;
-  ['goods','bg','face'].forEach(function(t){var x=b[t]-a[t];if(x>0)add.push(KSE_TN[t]+' +'+x);});return add.length?add.join('・'):false;}
+function kseGrant(d,l){if(!d||d<KSE_START)return false;var k=kseS(),old=+k.lv[d]||0;if((+l||0)<=old)return false;var x=kseDayN(d,l)-kseDayN(d,old),add=[];k.lv[d]=+l;
+  if(x>0)add.push('🎟️ ガチャ券 +'+x);if(d>=KSE_V2)['god','uni'].forEach(function(t){var st=KSE_LIM[t].st;if(l>=st&&old<st)add.push(KSE_LIM[t].t+' +1');});return add.length?add.join('・'):false;}
+/* 2026-11-30〜：娘の券も1種類（🎟️ ガチャ券）にまとめた（案A）。1まいで グッズ・表情・背景・色 のどれでも出る。
+   その日のいちばん上の段階で 🌟1・🌈1・💜2・👑2・🦄3まい。11/29 までの日は、前の決まり（3種類の合計）のまま数える */
+var KSE_V2='2026-11-30',KSE_N2={2:1,3:2,4:3,5:4,6:5}; /* 2026-11-29 改定：段階ごとに1まいずつ増やす（🌟1・🌈2・💜3・👑4・🦄5） */
+/* 👑GOD・🦄ユニコーンの限定ガチャ（2026-11-30〜）：👑の日に「ビカの表情」限定券1まい、🦄の日はそれに加えて「80年代の背景」限定券1まい。
+   限定の品（ビカの表情・80年代の背景）は ふつうのガチャからは出ない。限定ガチャで出した記録は S.kse.gx（{記録のキー:'god'|'uni'}） */
+var KSE_LIM={god:{n:'👑 ビカの表情',t:'👑 ビカの表情券',d:'ビカの表情シリーズ',st:5},uni:{n:'🦄 80年代の背景',t:'🦄 80年代の背景券',d:'80年代の町',st:6}};
+function ksLim(id){var it=ksItem(String(id).split('@')[0]);if(!it)return '';if(it.cat==='face'&&it.me)return 'god';if(it.cat==='bg'&&/80$/.test(it.id))return 'uni';return '';}
+function kseLimEarned(t){var k=kseS(),n=0,st=KSE_LIM[t].st;for(var d in k.lv)if(d>=KSE_V2&&(+k.lv[d]||0)>=st)n++;return n;}
+function kseLimUsed(t){var g=kseS().gx||{},n=0;for(var x in g)if(g[x]===t)n++;return n;}
+function kseLimLeft(t){return Math.max(0,kseLimEarned(t)-kseLimUsed(t));}
+function kseDayN(d,l){l=+l||0;if(d<KSE_V2){var c=kseCnt(l);return c.goods+c.bg+c.face;}return KSE_N2[l]||0;}
+function kseEarnedN(){var k=kseS(),n=0;for(var d in k.lv)if(d>=KSE_START)n+=kseDayN(d,k.lv[d]);return n;}
+function kseUsedN(){var k=kseS();return Object.keys(k.gl||{}).length-Object.keys(k.gx||{}).length;}
 function kseEarned(){var k=kseS(),o={goods:0,bg:0,face:0};for(var d in k.lv){var c=kseCnt(k.lv[d]);o.goods+=c.goods;o.bg+=c.bg;o.face+=c.face;}return o;}
 function ksType(id){var it=ksItem(String(id).split('@')[0]);return !it?'goods':it.cat==='face'?'face':it.cat==='bg'?'bg':'goods';}
 function kseUsedBy(){var o={goods:0,bg:0,face:0},g=kseS().gl||{};for(var t in g)o[ksType(g[t])]++;return o;}
 function kseLeftBy(){var e=kseEarned(),u=kseUsedBy();return {goods:Math.max(0,e.goods-u.goods),bg:Math.max(0,e.bg-u.bg),face:Math.max(0,e.face-u.face)};}
-function kseLeft(){var l=kseLeftBy();return l.goods+l.bg+l.face;}
-function kseTotal(){var e=kseEarned();return e.goods+e.bg+e.face;}
+function kseLeftN(){return Math.max(0,kseEarnedN()-kseUsedN());}
+function kseLeft(){return kseLeftN()+kseLimLeft('god')+kseLimLeft('uni');}
+function kseTotal(){return kseEarnedN();}
 /* ===== 👗 きせかえ（2026-11-22〜）=====
    もと絵（クラスごと）に、かお・ふく・うわぎ・くつ・ぼうし の部品（透明PNG）を重ねて1枚にする。色は系統色で塗り直す。
    部品は ks-<モデル>-<部品>.png。ガチャ券はカレンダー段階でたまる（kseGrant）。 */
@@ -1636,7 +1654,10 @@ function ksViewModelW(w){var pa=w==='pa',ti=heroTier(lv((pa?S.pa:S.me).xp),pa?HE
 function ksViewModel(){return ksViewModelW(_ksWho);}
 function ksGl(){if(ksIsPa())return kspS().gl;var k=kseS();k.gl=k.gl||{};return k.gl;}
 function ksUsed(){return Object.keys(ksGl()).length;}
-function ksOwnSet(){var o={};KS_MODELS.forEach(function(m){if(m.who!==_ksWho)return;(m.start||[]).forEach(function(id){o[id]=1;});});var g=ksGl();for(var t in g)o[g[t]]=1;return o;}
+/* 色（案C、2026-11-29）：色は系統ごとに当たる（'c@系統'）。当たった系統は、色がえできる部品ぜんぶに使える。
+   前の形（'部品@系統'）で持っていた色も、その系統ごと持っていることにする */
+function ksOwnSet(){var o={};KS_MODELS.forEach(function(m){if(m.who!==_ksWho)return;(m.start||[]).forEach(function(id){o[id]=1;});});var g=ksGl();for(var t in g){var v=g[t];o[v]=1;var p=String(v).split('@');if(p[1])o['c@'+p[1]]=1;}return o;}
+function ksColOwn(own,id,f){return !!(own['c@'+f]||own[id+'@'+f]);}
 function ksOwned(id){return !!ksOwnSet()[id];}
 function ksLookW(w){var k=(w==='pa')?kspS():kseS();if(!k.look){var m=ksViewModelW(w),l={};(m&&m.start||[]).forEach(function(id){var it=ksItem(id);if(it)l[it.cat]=id;});k.look=l;}return k.look;}
 function ksLook(){return ksLookW(_ksWho);}
@@ -1670,17 +1691,23 @@ function ksHeroSrc(ti,w){w=w||'me';var m=ksModelFor(w,ti);if(!m)return '';var l=
   ksCompose(m,l).then(function(u){if(!u)return;var e=document.getElementById(w==='pa'?'ksHeroImgPa':'ksHeroImg');if(e)e.src=u;});return '';}
 /* ===== ガチャ ===== */
 function ksPool(type){var m=ksViewModel();if(!m)return [];var own=ksOwnSet(),p=[];
-  if(!type||type==='bg')KS_BG_READY.forEach(function(id){if(!own[id])p.push({id:id,w:3});});
-  m.parts.forEach(function(id){var it=ksItemM(m,id);if(!it)return;if(type&&ksType(id)!==type)return;if(!own[id])p.push({id:id,w:3});else if(it.band)KS_FAM.forEach(function(f){if(f.k!==it.fam&&!own[id+'@'+f.k])p.push({id:id+'@'+f.k,w:1});});});
+  if(type==='god'||type==='uni'){if(type==='uni')KS_BG_READY.forEach(function(id){if(!own[id]&&ksLim(id)==='uni')p.push({id:id,w:1});});
+    else m.parts.forEach(function(id){if(!own[id]&&ksLim(id)==='god')p.push({id:id,w:1});});return p;}
+  var exL=!ksIsPa(); /* 娘のふつうのガチャからは 限定の品を外す */
+  /* パパのガチャからは 80年代の背景を出さない（2026-11-29 封印。前に出して持っている分は使える） */
+  if(!type||type==='bg')KS_BG_READY.forEach(function(id){if(!own[id]&&!(exL&&ksLim(id))&&!(!exL&&ksLim(id)==='uni'))p.push({id:id,w:3});});
+  var cf={};m.parts.forEach(function(id){var it=ksItemM(m,id);if(!it)return;if(type&&ksType(id)!==type)return;if(!own[id]){if(!(exL&&ksLim(id)))p.push({id:id,w:3});}else if(it.band)KS_FAM.forEach(function(f){if(f.k!==it.fam)cf[f.k]=1;});});
+  KS_FAM.forEach(function(f){if(cf[f.k]&&!own['c@'+f.k])p.push({id:'c@'+f.k,w:1});});
   return p;}
-function ksEntryName(e){var p=e.split('@'),it=ksItem(p[0]);if(!it)return e;return p[1]?(it.n+' の '+ksFam(p[1]).n):it.n;}
-function ksSpin(type){var pa=ksIsPa();if(pa)type='';else type=type||'goods';var left=pa?kspLeft():kseLeftBy()[type],pool=ksPool(type);if(left<=0){alert(pa?'パパの券がないよ。パパのがんばりカレンダーに印がついた日に1まいたまるよ':KSE_TN[type]+'がないよ。'+KSE_HOW[type]);return;}if(!pool.length){alert('いま出せるものは ぜんぶ持ってるよ！ 新しい部品を じゅんび中');return;}
+function ksEntryName(e){var p=e.split('@');if(p[0]==='c'&&p[1])return ksFam(p[1]).n+' の色（色がえできる部品ぜんぶ）';var it=ksItem(p[0]);if(!it)return e;return p[1]?(it.n+' の '+ksFam(p[1]).n):it.n;}
+function ksSpin(type){var pa=ksIsPa();var lim=(!pa&&(type==='god'||type==='uni'))?type:'';type=lim;var left=pa?kspLeft():(lim?kseLimLeft(lim):kseLeftN()),pool=ksPool(lim);
+  if(left<=0){alert(pa?'パパの券がないよ。パパのがんばりカレンダーに印がついた日に1まいたまるよ':(lim?KSE_LIM[lim].t+'がないよ。'+(lim==='god'?'👑GOD':'🦄ユニコーン')+'の日に1まいたまるよ':'🎟️ ガチャ券がないよ。🌟パーフェクト以上の日にたまるよ（🌟1・🌈2・💜3・👑4・🦄5まい）'));return;}if(!pool.length){alert('いま出せるものは ぜんぶ持ってるよ！ 新しい部品を じゅんび中');return;}
   var tw=pool.reduce(function(s,x){return s+x.w;},0),r=Math.random()*tw,pick=pool[0];for(var i=0;i<pool.length;i++){r-=pool[i].w;if(r<=0){pick=pool[i];break;}}
-  ksGl()[Date.now().toString(36)+Math.random().toString(36).slice(2,4)]=pick.id;save();maybeSync();
+  var gk=Date.now().toString(36)+Math.random().toString(36).slice(2,4);ksGl()[gk]=pick.id;if(lim){var kx=kseS();kx.gx=kx.gx||{};kx.gx[gk]=lim;}save();maybeSync();
   var box=document.getElementById('ksGacha');box.innerHTML='<div class="ksg-cap">🎰</div><div class="ksg-t">ガチャガチャ…</div>';box.style.display='flex';try{sTick();}catch(e){}
-  setTimeout(function(){var p=pick.id.split('@'),it=ksItem(p[0]);box.innerHTML='<div class="ksg-in" onclick="event.stopPropagation()"><div class="ksg-e">'+(it?it.e:'🎁')+'</div><div class="ksg-t">でた！</div><div class="ksg-n">'+esc(ksEntryName(pick.id))+'</div>'
+  setTimeout(function(){var p=pick.id.split('@'),it=ksItem(p[0]),isC=(p[0]==='c');box.innerHTML='<div class="ksg-in" onclick="event.stopPropagation()"><div class="ksg-e">'+(isC?'🎨':(it?it.e:'🎁'))+'</div><div class="ksg-t">でた！</div><div class="ksg-n">'+esc(ksEntryName(pick.id))+'</div>'
       +(p[1]?'<div class="ksg-sw">'+ksFam(p[1]).sh.map(function(s){return '<i style="background:'+ksSwatch(s)+'"></i>';}).join('')+'</div>':'')
-      +'<button class="btn" onclick="ksTry(\''+pick.id+'\')">👗 きてみる</button><button class="btn gray" style="margin-top:6px" onclick="ksGachaClose()">とじる</button></div>';
+      +(isC?'<div class="ksg-t" style="font-size:.8em">部品をえらんで「〇〇の色」からぬれるよ</div>':'<button class="btn" onclick="ksTry(\''+pick.id+'\')">👗 きてみる</button>')+'<button class="btn gray" style="margin-top:6px" onclick="ksGachaClose()">とじる</button></div>';
     try{sWin();burst();}catch(e){}ksOpenRender();},1100);}
 function ksGachaClose(){document.getElementById('ksGacha').style.display='none';ksOpenRender();}
 function ksTry(id){var p=id.split('@'),it=ksItem(p[0]);if(!it)return;var l=ksLook();l[it.cat]=it.id;l[it.cat+'C']=p[1]?p[1]+':0':(l[it.cat+'C']&&l[it.cat]===it.id?l[it.cat+'C']:'');save();maybeSync();ksGachaClose();_ksTab=it.cat;ksOpenRender();render();}
@@ -1699,18 +1726,18 @@ function ksOpenRender(){var el=document.getElementById('ksBody');if(!el||documen
   var h='<div class="ks-prev" style="background:'+(PA?'linear-gradient(180deg,#f7f3ea,#ebe3d2)':g.bg)+'"><img id="ksPrevImg" alt=""></div>'+note
     +(PA?('<div class="ks-gbs"><button class="ks-gb goods"'+((kspLeft()&&ksPool('').length)?'':' disabled')+' onclick="ksSpin(\'\')"><b>🎁 パパのガチャ</b><span>券 '+kspLeft()+'まい</span><i>'+(kspLeft()&&!ksPool('').length?'ぜんぶ持ってる！':'ぼうし・うわぎ・ふく・くつ・表情・はいけい・色')+'</i></button></div>'
       +'<div class="ks-note" style="background:#f3efe6;color:#6b5a3a">🎫 パパの券＝パパのがんばりカレンダーに印がついた日（ビーモン・送迎・ロシア語）に1まい</div>'):'')
-    +(PA?'':'<div class="ks-gbs">'+GB.map(function(b){var n=LB[b[0]],pl=ksPool(b[0]).length,dis=!(n&&pl);
-      return '<button class="ks-gb '+b[0]+'"'+(dis?' disabled':'')+' onclick="ksSpin(\''+b[0]+'\')"><b>'+b[1]+'</b><span>券 '+n+'まい</span><i>'+(n&&!pl?(b[0]==='bg'?'絵をじゅんび中':'ぜんぶ持ってる！'):b[2])+'</i></button>';}).join('')+'</div>'
-    +'<div class="ks-note" style="background:#f6f0ff;color:#6a4a9e">🎁グッズ券＝🌟🌈💜の日 ／ 🏞️背景券＝👑の日 ／ 😊表情券＝🦄の日 に1まいずつ</div>')
+    +(PA?'':(function(){var n=kseLeftN(),pl=ksPool('').length;var b='<div class="ks-gbs"><button class="ks-gb goods"'+((n&&pl)?'':' disabled')+' onclick="ksSpin(\'\')"><b>🎁 ガチャ</b><span>券 '+n+'まい</span><i>'+(n&&!pl?'ぜんぶ持ってる！':'ぼうし・うわぎ・ふく・くつ・表情・はいけい・色')+'</i></button>';
+      ['god','uni'].forEach(function(t){var L=KSE_LIM[t],ln=kseLimLeft(t),lp=ksPool(t).length;b+='<button class="ks-gb ks-lim '+t+'"'+((ln&&lp)?'':' disabled')+' onclick="ksSpin(\''+t+'\')"><b>'+L.n+'</b><span>券 '+ln+'まい</span><i>'+(ln&&!lp?'ぜんぶ持ってる！':'限定ガチャ・'+L.d)+'</i></button>';});
+      return b+'</div><div class="ks-note" style="background:#f6f0ff;color:#6a4a9e">🎟️ ガチャ券は その日のいちばん上の段階で 🌟1・🌈2・💜3・👑4・🦄5まい<br>👑GOD の日は「ビカの表情」限定券、🦄ユニコーンの日は それに加えて「80年代の背景」限定券も 1まい</div>';})())
     +'<div class="ks-tabs">'+KS_CAT.map(function(c){return '<button class="'+(_ksTab===c.k?'on':'')+'" onclick="_ksTab=\''+c.k+'\';ksOpenRender()">'+c.e+'<span>'+c.n+'</span></button>';}).join('')+'</div>';
-  var items=KS_ITEMS.filter(function(it){return it.cat===_ksTab&&(it.cat==='face'?!(it.me&&PA):(it.cat==='bg'||(!!it.pa)===PA));}),cur=l[_ksTab]||'';
+  var items=KS_ITEMS.filter(function(it){return it.cat===_ksTab&&(it.cat==='face'?!(it.me&&PA):(it.cat==='bg'?!(PA&&ksLim(it.id)==='uni'&&!own[it.id]):(!!it.pa)===PA));}),cur=l[_ksTab]||'';
   var none=(_ksTab==='face')?'<button class="ks-it'+(cur?'':' on')+'" onclick="ksSet(\'face\',\'\')"><b>🙂</b><span>ふつう</span></button>':(_ksTab==='bg'?'<button class="ks-it'+(cur?'':' on')+'" onclick="ksSet(\'bg\',\'\')"><b>🎨</b><span>クラスの色</span></button>':'<button class="ks-it'+(cur?'':' on')+'" onclick="ksSet(\''+_ksTab+'\',\'\')"><b>'+(_ksTab==='shoe'?'👞':'✖')+'</b><span>'+(_ksTab==='shoe'?'いつもの':'なし')+'</span></button>');
   h+='<div class="ks-grid">'+none+items.map(function(it){var ready=ksReady(m,it.id),ok=own[it.id]&&ready;
       if(ok)return '<button class="ks-it'+(cur===it.id?' on':'')+'" onclick="ksSet(\''+_ksTab+'\',\''+it.id+'\')"><b>'+it.e+'</b><span>'+esc(it.n)+'</span></button>';
       return '<div class="ks-it lock"><b>'+(ready?'🔒':'⏳')+'</b><span>'+(ready?'？？？':esc(it.n))+'</span><i>'+(ready?'ガチャで出るよ':'じゅんび中')+'</i></div>';}).join('')+'</div>';
   var it=ksItemM(m,cur);
   if(it&&it.band){var cv=l[_ksTab+'C']||'';h+='<div class="ks-col"><div class="ks-col-h">🎨 '+esc(it.n)+' の色</div><div class="ks-sws"><button class="ks-sw'+(cv?'':' on')+'" onclick="ksSetC(\''+_ksTab+'\',\'\')">もとの色</button>'
-      +KS_FAM.filter(function(f){return f.k!==it.fam;}).map(function(f){var have=own[it.id+'@'+f.k];return '<div class="ks-fam'+(have?'':' lock')+'"><span>'+f.n+(have?'':' 🔒')+'</span>'+(have?f.sh.map(function(s,i){var v=f.k+':'+i;return '<button class="ks-dot'+(cv===v?' on':'')+'" title="'+s[0]+'" style="background:'+ksSwatch(s)+'" onclick="ksSetC(\''+_ksTab+'\',\''+v+'\')"></button>';}).join(''):'')+'</div>';}).join('')+'</div></div>';}
+      +KS_FAM.filter(function(f){return f.k!==it.fam;}).map(function(f){var have=ksColOwn(own,it.id,f.k);return '<div class="ks-fam'+(have?'':' lock')+'"><span>'+f.n+(have?'':' 🔒')+'</span>'+(have?f.sh.map(function(s,i){var v=f.k+':'+i;return '<button class="ks-dot'+(cv===v?' on':'')+'" title="'+s[0]+'" style="background:'+ksSwatch(s)+'" onclick="ksSetC(\''+_ksTab+'\',\''+v+'\')"></button>';}).join(''):'')+'</div>';}).join('')+'</div></div>';}
   if(_ksTab==='bg'&&!KS_BG_READY.length)h+='<div class="ks-note">🏞️ はいけいの絵は じゅんび中。できたら ガチャに入るよ</div>';
   el.innerHTML=h;
   ksCompose(m,l).then(function(u){var e=document.getElementById('ksPrevImg');if(e&&u)e.src=u;});}
@@ -2316,7 +2343,7 @@ function render(){
   }
   document.getElementById('rewardLog').innerHTML=rewardCardHTML();
   var _ga=document.getElementById('gachaArea');if(_ga)_ga.innerHTML='<div style="text-align:center;margin-top:8px"><button class="btn gacha-btn" '+(S.prog.gacha<=0?'disabled':'')+' onclick="spin()">🎁 ガチャをまわす</button><div class="mini">5日クリアごとに1回まわせるよ（まわせる：'+S.prog.gacha+'回）</div></div>';
-  var _ke=document.getElementById('kseArea');if(_ke)_ke.innerHTML='<div class="kse-box"><div><b>👗 きせかえガチャ券</b> 🎁'+kseLeftBy().goods+'・🏞️'+kseLeftBy().bg+'・😊'+kseLeftBy().face+'まい</div><div class="mini" style="text-align:left">🎁グッズ券（🌟🌈💜の日）・🏞️背景券（👑の日）・😊表情券（🦄の日）がたまるよ</div><button class="btn ks-open" onclick="ksOpen()">👗 きせかえ・ガチャ</button></div>';
+  var _ke=document.getElementById('kseArea');if(_ke)_ke.innerHTML='<div class="kse-box"><div><b>👗 きせかえガチャ券</b> 🎟️'+kseLeftN()+'まい'+(kseLimLeft('god')?'・👑'+kseLimLeft('god'):'')+(kseLimLeft('uni')?'・🦄'+kseLimLeft('uni'):'')+'</div><div class="mini" style="text-align:left">🌟1・🌈2・💜3・👑4・🦄5まい（その日のいちばん上の段階で）。👑の日は ビカの表情、🦄の日は 80年代の背景の 限定ガチャ券も！</div><button class="btn ks-open" onclick="ksOpen()">👗 きせかえ・ガチャ</button></div>';
   renderTabs();uniTheme();
   renderFlJump();renderRules();
   checkNewReaction();
