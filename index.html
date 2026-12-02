@@ -239,7 +239,7 @@
   .kj-steps b{color:#c0302c}
   .kj-pa{font-size:.88rem;line-height:1.8;margin:4px 0 6px;padding:8px 10px;background:#fffdf5;border:1.5px solid #eadfb8;border-radius:10px;font-weight:700}
   .kj-btn{display:block;width:100%;border:none;background:#d6504e;color:#fff;padding:12px;border-radius:14px;font-weight:900;font-size:1rem;margin-top:8px;box-shadow:0 3px 0 #b23a37;font-family:inherit}
-  .kj-btn.ok{background:#2f9e5e;box-shadow:0 3px 0 #22804a}
+  .kj-btn.ok{background:#2f9e5e;box-shadow:0 3px 0 #22804a}.kj-btn.live{background:#2f8f9e;box-shadow:0 3px 0 #226e7a}.kj-live{background:#e8f6f8;color:#1f6470;border-radius:10px;padding:8px 10px;font-size:.82rem;font-weight:700;margin:6px 0}
   .phw-sub{font-size:.78rem;font-weight:900;color:#7a6a5a;margin:8px 2px 2px}
   .kj-undo{margin-top:-4px;text-align:right}
   .kj-undo .kj-link{display:inline-block;margin:4px 0 0}
@@ -658,6 +658,7 @@
     </div>
   </div>
   <div id="hwCard"></div>
+  <div id="tkgCard"></div>
   <div id="phwCard"></div>
   </div>
 
@@ -738,6 +739,15 @@
     <label style="margin-top:12px">✂️ ページ範囲の小分け（「p62~69」などを小さく分けてチェックしやすくする）</label>
     <div class="two"><div><select id="d_hwChunk"><option value="0">小分けしない</option><option value="2">2ページずつ</option><option value="3">3ページずつ</option><option value="4">4ページずつ</option></select></div><div style="flex:0 0 auto"><button class="btn gray" style="width:auto;padding:8px 12px" onclick="hwSplitNow()">今の宿題を小分け</button></div></div>
     <p class="hint">新しい宿題を貼り付けたときも、この設定で自動的に小分けされます。</p>
+  </div>
+
+  <div class="sec">
+    <h3>🏫 TKGの宿題</h3>
+    <p class="hint">TKG のプリントの宿題です。プリントごとに 2枚ずつ（①②・③④…）の項目にして、ゆうや先生の宿題の下に出します。写真→パパOKで、先生の宿題と同じく＋時間・宿題の数に1つ数えます。プリント名を空にすると、その行は使いません。</p>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="d_tkgOn" style="width:auto"> 表示する</label>
+    <div id="d_tkgRows"></div>
+    <button class="btn gray" style="margin-top:8px" onclick="tkgSave(false)">💾 保存（チェックはそのまま）</button>
+    <button class="btn" style="margin-top:6px" onclick="tkgSave(true)">🔁 新しいプリントにする（チェックを全部まだに戻す）</button>
   </div>
 
   <div class="sec">
@@ -1060,9 +1070,9 @@ function hwTap(i){var h=S.homework&&S.homework[i];if(!h)return;
   if(calcOwner()==='papa'){if(h.st==='sub')return;if(h.st==='ok'){if(confirm('「'+h.t+'」を未完了に戻しますか？'))hwUnok(i);}else if(confirm('写真なしで「'+h.t+'」を完了（OK）にしますか？'))hwOk(i);return;}
   if(h.st==='ok')return;if(h.st==='sub'&&!confirm('写真を撮り直しますか？'))return;
   _hwPick=i;var f=document.getElementById('hwFile');f.value='';f.click();}
-function hwPhotoPicked(ev){var f=ev.target.files&&ev.target.files[0],i=_hwPick;if(!f||(i!==-2&&(i<0||!S.homework[i])))return;var rd=new FileReader();
+function hwPhotoPicked(ev){var f=ev.target.files&&ev.target.files[0],i=_hwPick;if(!f||(i!==-2&&i!==-3&&(i<0||!S.homework[i])))return;var rd=new FileReader();
   rd.onload=function(e){var img=new Image();img.onload=function(){var max=1000,w=img.width,h=img.height,sc=Math.min(1,max/Math.max(w,h)),cw=Math.round(w*sc),ch=Math.round(h*sc),cv=document.createElement('canvas');cv.width=cw;cv.height=ch;cv.getContext('2d').drawImage(img,0,0,cw,ch);var data;try{data=cv.toDataURL('image/jpeg',0.6);}catch(err){alert('写真を読み込めませんでした');return;}
-    if(i===-2)phwSubmit(data,_phwId);else hwSubmit(i,data);};img.src=e.target.result;};rd.readAsDataURL(f);}
+    if(i===-2)phwSubmit(data,_phwId);else if(i===-3)tkgSubmit(data,_tkgId);else hwSubmit(i,data);};img.src=e.target.result;};rd.readAsDataURL(f);}
 function hwSubmit(i,data){var it=S.homework[i];if(!it)return;var old=it.ph,id='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
   HWPH[id]=data;hwPhSave();var r=hwPhRef();if(r){try{r.child(id).set(data);}catch(e){}}if(old&&old!==id)hwPhDel(old);
   it.st='sub';it.ph=id;it.at=Date.now();it.done=false;delete it.note;save();maybeSync();renderHomework();
@@ -1081,6 +1091,48 @@ function hwUnok(i){var it=S.homework[i];if(!it)return;rollover();if(it.okDate===
   if(S.day.hwAll&&S.hwAllSig===hwSig()){S.day.hwAll=0;S.hwAllSig='';}
   it.st='';it.done=false;delete it.okDate;save();maybeSync();render();}
 function viewHwPhoto(id){var d=HWPH[id];if(!d)return;kjZoom(d);}
+/* ===== 🏫 TKGの宿題（2026-12-02）=====
+   プリントごとに 2枚ずつ（国語のプリント①② → ③④ …）の項目にする。写真→パパOK で 宿題1つ（S.day.hwOk）に数え、ボーナス・カレンダー段階は先生の宿題と同じ。
+   S.tkg = {v:1, on, pr:[{n:プリント名, c:枚数}], items:[{id, t:表示名, st:''|'sub'|'ok'|'ng', ph, okDate, note, nt}]} */
+var TKG_ROWS=4,_tkgId='';
+function tkgCirc(n){if(n>=1&&n<=20)return String.fromCharCode(0x2460+n-1);if(n<=35)return String.fromCharCode(0x3251+n-21);if(n<=50)return String.fromCharCode(0x32B1+n-36);return '('+n+')';}
+function tkgLabel(pn,a,b){var x=pn;for(var i=a;i<=b;i++)x+=tkgCirc(i);return x;}
+function tkgBuild(t,reset){var old={},out=[],k=0;(t.items||[]).forEach(function(x){old[x.t]=x;});
+  (t.pr||[]).forEach(function(p){var c=Math.min(50,+p.c||0);if(!p.n||c<1)return;for(var a=1;a<=c;a+=2){var lab=tkgLabel(p.n,a,Math.min(c,a+1)),o=(!reset&&old[lab])?old[lab]:{id:'g'+Date.now().toString(36)+(k++),t:lab,st:''};out.push(o);}});
+  if(reset)(t.items||[]).forEach(function(x){if(x.ph)hwPhDel(x.ph);});else (t.items||[]).forEach(function(x){if(x.ph&&out.indexOf(x)<0)hwPhDel(x.ph);});t.items=out;}
+function tkgS(){var t=S.tkg;if(!t||!t.v){t=S.tkg={v:1,on:1,pr:[{n:'国語のプリント',c:4},{n:'算数のプリント',c:4}],items:[]};tkgBuild(t,true);}t.items=t.items||[];t.pr=t.pr||[];return t;}
+function tkgFind(id){return tkgS().items.find(function(x){return x.id===id;});}
+function tkgTap(id){var t=tkgS(),it=tkgFind(id);if(!it||!t.on)return;
+  if(calcOwner()==='papa'){if(it.st==='sub')return;if(it.st==='ok'){if(confirm('「'+it.t+'」を未完了に戻しますか？'))tkgUnok(id);}else if(confirm('写真なしで「'+it.t+'」を完了（OK）にしますか？'))tkgOk(id);return;}
+  if(it.st==='ok')return;if(it.st==='sub'&&!confirm('写真を撮り直しますか？'))return;
+  _tkgId=id;_hwPick=-3;var f=document.getElementById('hwFile');f.value='';f.click();}
+function tkgSubmit(data,id){id=id||_tkgId;var it=tkgFind(id);if(!it)return;var old=it.ph,pid='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  HWPH[pid]=data;hwPhSave();var r=hwPhRef();if(r){try{r.child(pid).set(data);}catch(e){}}if(old&&old!==pid)hwPhDel(old);
+  it.st='sub';it.ph=pid;it.at=Date.now();delete it.note;it.nt=0;save();maybeSync();renderTkg();
+  var per=+S.cfg.hwPer||0;showCheer('📷 パパに送ったよ！'+(S.cfg.bonusOn&&per?'OKが出たら +'+per+'分':''));sTick();
+  qbNotify('🏫 TKGの宿題の写真','「'+it.t+'」の写真が届きました。ボードで OK／やり直し を押してください。',{tab:'hw'}).then(function(ok){var x=tkgFind(id);if(x&&x.ph===pid&&x.st==='sub'){x.nt=ok?1:(_ntfyErr||'不明');save();maybeSync();renderTkg();}});}
+function tkgOk(id){var it=tkgFind(id);if(!it)return;rollover();if(it.ph)hwPhDel(it.ph);it.st='ok';it.okDate=today();delete it.ph;delete it.note;delete it.nt;S.day.hwOk=_num(S.day.hwOk)+1;qbRv();save();maybeSync();render();}
+function tkgNg(id){var it=tkgFind(id);if(!it)return;var note=prompt('やり直しの理由（娘に表示されます）','まちがえたところを直して、もう一度写真をとってね');if(note===null)return;
+  rollover();if(it.ph)hwPhDel(it.ph);it.st='ng';delete it.ph;delete it.nt;it.note=note||'もう一度やってみよう';qbRv();save();maybeSync();render();}
+function tkgUnok(id){var it=tkgFind(id);if(!it)return;rollover();if(it.okDate===today()&&_num(S.day.hwOk)>0)S.day.hwOk=_num(S.day.hwOk)-1;it.st='';delete it.okDate;save();maybeSync();render();}
+function renderTkg(){var el=document.getElementById('tkgCard');if(!el)return;var t=tkgS();if(!t.on){el.innerHTML='';return;}
+  var isPapa=(calcOwner()==='papa'),per=+S.cfg.hwPer||0,td=today(),its=t.items,done=its.filter(function(x){return x.st==='ok';}).length,pend=its.filter(function(x){return x.st==='sub';}).length,all=its.length&&done===its.length;
+  if(!its.length){el.innerHTML='<div class="card hwcard"><div class="hw-h"><span>🏫 TKGの宿題</span></div><div class="hw-empty">宿題はまだないよ📝（パパが設定から登録します）</div></div>';return;}
+  var row=function(it){var st=it.st||'',cls=st==='ok'?' done':st==='sub'?' sub':st==='ng'?' ng':'',box=st==='ok'?'✓':st==='sub'?'📷':st==='ng'?'↩':'',info='',idq="'"+it.id+"'";
+    if(st==='sub'){if(isPapa){var src=HWPH[it.ph];info='<div class="hw-act">'+(src?'<img class="hw-th" src="'+src+'" onclick="event.stopPropagation();viewHwPhoto(\''+it.ph+'\')">':'<span class="hw-st">📷 写真を読み込み中…</span>')+'<button class="hw-ab" onclick="event.stopPropagation();tkgOk('+idq+')">✅ OK</button><button class="hw-ab ng" onclick="event.stopPropagation();tkgNg('+idq+')">↩ やり直し</button></div>'+ntfyLine(it.nt);}
+      else info='<div class="hw-st">📷 パパの確認待ち（OKで +'+per+'分）</div>'+((it.nt&&it.nt!==1)?'<div class="hw-st ng">⚠️ パパに通知できなかったよ。直接「写真送ったよ」と伝えてね</div>':'');}
+    else if(st==='ng')info='<div class="hw-st ng">↩ やり直し：'+esc(it.note||'もう一度やってみよう')+'</div>';
+    else if(st==='ok'&&it.okDate===td&&per&&S.cfg.bonusOn)info='<div class="hw-st ok">+'+per+'分 ゲット！</div>';
+    return '<div class="hw-item'+cls+'" onclick="tkgTap('+idq+')"><div class="hw-box">'+box+'</div><div class="hw-body"><div class="hw-txt">'+esc(it.t)+'</div>'+info+'</div></div>';};
+  var tip=isPapa?(pend?'<div class="hw-tip">🔔 確認待ちが '+pend+'件 あります。写真を見て OK／やり直し を押してください</div>':'<div class="hw-tip">タップすると 写真なしで OK にできます（そばで見たとき）</div>')
+    :'<div class="hw-tip">📷 1つ終わったら タップして写真をとってパパに送ろう'+(S.cfg.bonusOn&&per?'（OKで +'+per+'分・宿題1つに数えるよ）':'（宿題1つに数えるよ）')+'</div>';
+  el.innerHTML='<div class="card hwcard tkgcard"><div class="hw-h"><span>🏫 TKGの宿題</span><span class="hw-count">'+done+' / '+its.length+(pend?' ・確認待ち '+pend:'')+(all?' 🎉':'')+'</span></div>'+tip+'<div class="hw-list">'+its.map(row).join('')+'</div></div>';}
+function tkgRowsHTML(){var t=tkgS(),h='';for(var i=0;i<TKG_ROWS;i++){var p=t.pr[i]||{n:'',c:''};h+='<div class="two" style="margin-top:6px"><div><input id="d_tkgN'+i+'" placeholder="プリント名（例：理科のプリント）" value="'+esc(p.n||'')+'"></div><div style="flex:0 0 96px"><input id="d_tkgC'+i+'" type="number" min="0" max="50" placeholder="枚数" value="'+(p.c||'')+'"></div></div>';}return h;}
+function tkgSave(reset){var t=tkgS(),g=function(id){return document.getElementById(id);},pr=[];
+  for(var i=0;i<TKG_ROWS;i++){var n=(g('d_tkgN'+i).value||'').trim(),c=Math.max(0,Math.min(50,parseInt(g('d_tkgC'+i).value)||0));if(n&&c)pr.push({n:n,c:c});}
+  if(reset&&!confirm('TKGの宿題を新しいプリントにして、チェックを全部「まだ」に戻しますか？（確認待ちの写真も消えます）'))return;
+  t.on=g('d_tkgOn').checked?1:0;t.pr=pr;tkgBuild(t,!!reset);save();maybeSync();render();try{g('d_tkgRows').innerHTML=tkgRowsHTML();}catch(e){}
+  alert('TKGの宿題を保存しました（'+t.items.length+'項目'+(t.on?'':'・お休み中')+'）');}
 /* ===== 🧔 パパの宿題（四谷大塚 計算 4年上）：写真→パパOKで宿題1つに数える =====
    並び（11-16〜）：各回は①〜⑦。3ページずつ区切り、回をまたいで続ける。
    第4回①〜③ → 第4回④〜⑥ → 第4回⑦＋第5回①② → 第5回③〜⑤ → 第5回⑥⑦＋第6回① → 第6回②〜④ …（つねに3項目を表示。OKした分は次の日に消えて次が足される）
@@ -1169,7 +1221,7 @@ function phwSave(){var p=phwS(),g=function(id){return document.getElementById(id
   phwFill();save();maybeSync();render();alert('パパの宿題を保存しました'+(p.on?'':'（お休み中）'));}
 /* 写真の確認（OK・やり直し・丸つけ）をした回数：パパタスク「丸つけ・OKをその日のうちに」の判定に使う */
 function qbRv(){rollover();S.day.rv=_num(S.day.rv)+1;}
-function qbPending(){var n=(S.homework||[]).filter(function(h){return h.st==='sub';}).length;if(S.phw&&S.phw.on&&S.phw.items)n+=S.phw.items.filter(function(x){return x.st==='sub';}).length;
+function qbPending(){var n=(S.homework||[]).filter(function(h){return h.st==='sub';}).length;if(S.tkg&&S.tkg.on&&S.tkg.items)n+=S.tkg.items.filter(function(x){return x.st==='sub';}).length;if(S.phw&&S.phw.on&&S.phw.items)n+=S.phw.items.filter(function(x){return x.st==='sub';}).length;
   ((S.kj&&S.kj.tests)||[]).forEach(function(t){if(t.st==='sub')n++;if(t.fx)Object.keys(t.fx).forEach(function(i){if(t.fx[i].st==='sub')n++;});});return n;}
 /* ===== 🇷🇺 パパのロシア語クエスト（ruvocab.html）：新しく覚えた語＋ノルマ と 検問の合格 で自動 ✓（2026-11-28） ===== */
 /* 今日の検問の合格回数（その端末の記録＋サーバの記録のうち多い方）。経験値ボーナス用（2026-11-28） */
@@ -1437,7 +1489,14 @@ function kjGrade(id){var t=kjFind(id);if(!t||t.st!=='sub')return;rollover();var 
   save();maybeSync();render();}
 function kjRetake(id){var t=kjFind(id);if(!t||t.st!=='sub')return;var note=prompt('とり直しの理由（娘に表示されます）','写真が見えにくいので、もう一度とってね');if(note===null)return;
   rollover();if(t.ph)hwPhDel(t.ph);delete t.ph;delete t.nt;t.st='take';t.note=note||'もう一度写真をとってね';qbRv();save();maybeSync();render();}
-function kjFixOk(id,i){var t=kjFind(id);if(!t||!t.fx||!t.fx[i])return;rollover();var x=t.fx[i];x.st='ok';x.od=today();delete x.note;qbRv();kjFixAfter(t);}
+/* 👀 その場で丸つけ（2026-12-02）：パパが そばで娘のノートを直接見て、テストの丸つけ・直し（5回書き）のOKをする。写真も通知もなし。
+   写真を送るいまの流れも そのまま使える。その場で決めた記録には live:1 の印をつける */
+function kjLive(id){if(calcOwner()!=='papa')return;var t=kjFind(id);if(!t||t.st!=='take')return;if(!confirm('写真なしで、いまここで丸つけしますか？\n（娘のノートを直接見て丸つけします）'))return;
+  rollover();t.st='sub';t.live=1;t.sat=Date.now();delete t.note;delete t.nt;save();maybeSync();render();}
+function kjLiveBack(id){var t=kjFind(id);if(!t||t.st!=='sub'||!t.live)return;t.st='take';delete t.live;delete t.sat;delete KJG[id];save();maybeSync();render();}
+function kjFixLiveAll(id){if(calcOwner()!=='papa')return;var t=kjFind(id);if(!t||!t.fx)return;var ks=Object.keys(t.fx).filter(function(i){return t.fx[i].st!=='ok';});if(!ks.length)return;
+  if(!confirm('直し '+ks.length+'こを、ぜんぶ その場でOKにしますか？\n（ノートの5回書きを直接見て確認したとき）'))return;rollover();var td=today();ks.forEach(function(i){var x=t.fx[i];if(x.st!=='sub')x.live=1;x.st='ok';x.od=td;delete x.note;});qbRv();kjFixAfter(t);}
+function kjFixOk(id,i){var t=kjFind(id);if(!t||!t.fx||!t.fx[i])return;rollover();var x=t.fx[i];if(x.st!=='sub')x.live=1;x.st='ok';x.od=today();delete x.note;qbRv();kjFixAfter(t);}
 function kjFixNg(id,i){var t=kjFind(id);if(!t||!t.fx||!t.fx[i])return;var d=kjItems(t)[i]||{a:t.q[i]};var note=prompt('やり直しの理由（娘に表示されます）','［'+d.a+'］をもう一度ていねいに5回書いてね');if(note===null)return;
   rollover();var x=t.fx[i];x.st='ng';x.ng=_num(x.ng)+1;x.note=note||'もう一度5回書いてね';qbRv();kjFixAfter(t);}
 function kjFixAfter(t){var ks=Object.keys(t.fx||{});
@@ -1507,7 +1566,7 @@ function renderKanji(){var el=document.getElementById('kanjiCard');if(!el)return
       h+='<div class="kj-test"><div class="kj-th">✍️ '+kjSName(t.n)+'（第'+(t.n-4)+'〜'+(t.n-1)+'回のまとめ）'+(t.d!==today()?' <span class="kj-mini">'+t.d.slice(5).replace('-','/')+' から</span>':'')+'</div>'
         +(t.note?'<div class="hw-st ng">↩ '+esc(t.note)+'</div>':'')
         +'<div class="kj-rule">📘 テキスト「漢字とことば」の <b>'+kjSName(t.n)+'</b> の問題を解いてね。解いたページの写真をパパに送ろう</div>'
-        +(isPapa?'<div class="kj-mini">娘が総合の問題を解いています。写真が届くと丸つけできます。</div>':'<button class="kj-btn" onclick="kjSnap(\''+t.id+'\',\'test\')">📷 解けたら写真をとってパパに送る</button><button class="kj-link" onclick="kjCancel(\''+t.id+'\')">やめる</button>')
+        +(isPapa?'<div class="kj-mini">娘が総合の問題を解いています。写真が届くと丸つけできます。</div><button class="kj-btn live" onclick="kjLive(\''+t.id+'\')">👀 その場で丸つけする（写真なし）</button><div class="kj-mini">そばで娘のノートを直接見るときに使います。通知は来ません</div>':'<button class="kj-btn" onclick="kjSnap(\''+t.id+'\',\'test\')">📷 解けたら写真をとってパパに送る</button><button class="kj-link" onclick="kjCancel(\''+t.id+'\')">やめる</button>')
         +'</div>';}
     else if(t.st==='take'&&PM){var PP=kjPass(t.u);
       h+='<div class="kj-test"><div class="kj-th">✍️ '+PN+(t.d!==today()?' <span class="kj-mini">'+t.d.slice(5).replace('-','/')+' から</span>':'')+'</div>'
@@ -1515,33 +1574,35 @@ function renderKanji(){var el=document.getElementById('kanjiCard');if(!el)return
         +'<div class="kj-rule">📓 この文章を <b>ぜんぶノートに書き写してね</b>。<b>［　］の中は漢字</b>で（送りがなも）。小さい番号は書かなくていいよ</div>'
         +'<div class="kj-pass">'+kjPassHTML(t.u,0)+'</div>'
         +(PP&&PP.cj.length?'<div class="kj-cn">〰 青い波線のことばは <b>接続詞</b>（文と文をつなぐことば）だよ<br>'+PP.cj.map(function(w){var k=(window.KANJI_CONJ||{})[w];return w+(k?'（'+k+'：'+(KJ_CK[k]||'')+'）':'');}).join('<br>')+'</div>':'')
-        +(isPapa?'<div class="kj-mini">娘がノートに書いています。写真が届くと丸つけできます。</div>':'<button class="kj-btn" onclick="kjSnap(\''+t.id+'\',\'test\')">📷 書けたら写真をとってパパに送る</button><button class="kj-link" onclick="kjCancel(\''+t.id+'\')">やめる</button>')
+        +(isPapa?'<div class="kj-mini">娘がノートに書いています。写真が届くと丸つけできます。</div><button class="kj-btn live" onclick="kjLive(\''+t.id+'\')">👀 その場で丸つけする（写真なし）</button><div class="kj-mini">そばで娘のノートを直接見るときに使います。通知は来ません</div>':'<button class="kj-btn" onclick="kjSnap(\''+t.id+'\',\'test\')">📷 書けたら写真をとってパパに送る</button><button class="kj-link" onclick="kjCancel(\''+t.id+'\')">やめる</button>')
         +'</div>';}
     else if(t.st==='take'){
       h+='<div class="kj-test"><div class="kj-th">✍️ 書き取りテスト（10問）'+(t.d!==today()?' <span class="kj-mini">'+t.d.slice(5).replace('-','/')+' から</span>':'')+'</div>'
         +(t.note?'<div class="hw-st ng">↩ '+esc(t.note)+'</div>':'')
         +'<div class="kj-rule">📓 ノートに <b>番号から文の最後まで</b> ぜんぶ書いてね。<b>［　］の中は漢字</b>で（送りがなも）<br><span class="kj-ex">例：問題「① ［ハナ］がさく。」→ ノートに「① 花がさく。」</span></div>'
         +'<ol class="kj-qs">'+qs.map(function(x,i){return '<li><span class="kj-no">'+kjNum(i)+'</span><span>'+kjQHTML(x.q)+'</span></li>';}).join('')+'</ol>'
-        +(isPapa?'<div class="kj-mini">娘がノートに書いています。写真が届くと丸つけできます。</div>':'<button class="kj-btn" onclick="kjSnap(\''+t.id+'\',\'test\')">📷 書けたら写真をとってパパに送る</button><button class="kj-link" onclick="kjCancel(\''+t.id+'\')">やめる</button>')
+        +(isPapa?'<div class="kj-mini">娘がノートに書いています。写真が届くと丸つけできます。</div><button class="kj-btn live" onclick="kjLive(\''+t.id+'\')">👀 その場で丸つけする（写真なし）</button><div class="kj-mini">そばで娘のノートを直接見るときに使います。通知は来ません</div>':'<button class="kj-btn" onclick="kjSnap(\''+t.id+'\',\'test\')">📷 書けたら写真をとってパパに送る</button><button class="kj-link" onclick="kjCancel(\''+t.id+'\')">やめる</button>')
         +'</div>';}
     else if(t.st==='sub'){
-      if(isPapa&&t.mode==='s'){h+='<div class="kj-test req"><div class="kj-th">🔔 丸つけ（'+kjSName(t.n)+'）</div>'+kjTimeLine(t)+kjThumb(t.ph,'写真を拡大して、テキストの答えと見くらべてください',t.id)+ntfyLine(t.nt)
+      if(isPapa&&t.mode==='s'){h+='<div class="kj-test req"><div class="kj-th">🔔 丸つけ（'+kjSName(t.n)+'）</div>'+kjTimeLine(t)+(t.live?'<div class="kj-live">👀 その場で丸つけ（写真なし）：娘のノートを見ながら、テキストの答えと見くらべてください</div>':kjThumb(t.ph,'写真を拡大して、テキストの答えと見くらべてください',t.id)+ntfyLine(t.nt))
           +'<div class="kj-rule">まちがえた漢字（ことば）を入れてください。スペースか「、」で区切ります（例：観察　願い　議会）。ぜんぶ○なら空のままで確定</div>'
           +'<input id="kjsw_'+t.id+'" class="kj-sw" type="text" placeholder="例：観察 願い 議会">'
-          +'<button class="kj-btn ok" onclick="kjGradeS(\''+t.id+'\')">✅ この内容で確定</button><button class="kj-link" onclick="kjRetake(\''+t.id+'\')">📷 写真をとり直してもらう</button></div>';}
+          +'<button class="kj-btn ok" onclick="kjGradeS(\''+t.id+'\')">✅ この内容で確定</button>'+(t.live?'<button class="kj-link" onclick="kjLiveBack(\''+t.id+'\')">↩ 書いている途中にもどす</button>':'<button class="kj-link" onclick="kjRetake(\''+t.id+'\')">📷 写真をとり直してもらう</button>')+'</div>';}
       else if(isPapa){var g=KJG[t.id]||{},nx=Object.keys(g).filter(function(i){return g[i];}).length;
-        h+='<div class="kj-test req"><div class="kj-th">🔔 丸つけ（'+(PM?PN:'10問')+'）</div>'+kjTimeLine(t)+kjThumb(t.ph,'写真を拡大すると、下に正解の'+(PM?'文章':'文')+'が出ます。見くらべながら×をつけられます',t.id)+ntfyLine(t.nt)
+        h+='<div class="kj-test req"><div class="kj-th">🔔 丸つけ（'+(PM?PN:'10問')+'）</div>'+kjTimeLine(t)+(t.live?'<div class="kj-live">👀 その場で丸つけ（写真なし）：娘のノートを見ながら、下の正解の'+(PM?'文章':'文')+'と見くらべて ×をつけてください</div>':kjThumb(t.ph,'写真を拡大すると、下に正解の'+(PM?'文章':'文')+'が出ます。見くらべながら×をつけられます',t.id)+ntfyLine(t.nt))
           +(PM?'<div class="kj-pa">'+kjPassHTML(t.u,1)+'</div>':'')
           +'<div class="kj-rule">'+(PM?'書けなかった字だけタップして ×にしてください':'まちがえた問題だけタップして ×にしてください（正解の文）')+'</div><div class="kj-grade">'+kjGradeRows(t)
-          +'</div><button class="kj-btn ok" onclick="kjGrade(\''+t.id+'\')">✅ '+(nx?'×'+nx+(PM?'字':'問')+'で':'ぜんぶ○で')+' 確定</button><button class="kj-link" onclick="kjRetake(\''+t.id+'\')">📷 写真をとり直してもらう</button></div>';}
+          +'</div><button class="kj-btn ok" onclick="kjGrade(\''+t.id+'\')">✅ '+(nx?'×'+nx+(PM?'字':'問')+'で':'ぜんぶ○で')+' 確定</button>'+(t.live?'<button class="kj-link" onclick="kjLiveBack(\''+t.id+'\')">↩ 書いている途中にもどす</button>':'<button class="kj-link" onclick="kjRetake(\''+t.id+'\')">📷 写真をとり直してもらう</button>')+'</div>';}
+      else if(t.live)h+='<div class="kj-test"><div class="kj-th">👀 パパが その場で丸つけ中（'+(t.mode==='s'?kjSName(t.n):PM?PN:'10問')+'）</div><div class="kj-mini">丸つけが終わると、ここに結果が出るよ</div></div>';
       else h+='<div class="kj-test"><div class="kj-th">📷 パパの丸つけ待ち（'+(t.mode==='s'?kjSName(t.n):PM?PN:'10問')+'）</div>'+((t.nt&&t.nt!==1)?'<div class="hw-st ng">⚠️ パパに通知できなかったよ。直接「漢字の写真送ったよ」と伝えてね</div>':'<div class="kj-mini">丸つけが終わると、ここに結果が出るよ</div>')+'</div>';}
     else if(t.st==='graded'&&!isPapa&&kjTaking()){h+='<div class="kj-test"><div class="kj-th">📝 前のテストの直し</div><div class="kj-mini">🙈 テスト中は答えが見えないようにかくしています。テストを出したら、また見られるよ</div></div>';}
     else if(t.st==='graded'){var fx=t.fx||{},ks=Object.keys(fx).map(Number).sort(function(a,b){return a-b;}),okN=t.res.filter(Boolean).length,need=ks.filter(function(i){return fx[i].st===''||fx[i].st==='ng';}),subN=ks.filter(function(i){return fx[i].st==='sub';});
       h+='<div class="kj-test'+(isPapa&&subN.length?' req':'')+'"><div class="kj-th">📝 '+(t.mode==='s'?kjSName(t.n)+' けっか：直し '+ks.length+'こ（OK '+ks.filter(function(i){return fx[i].st==='ok';}).length+'/'+ks.length+'）':(PM?((U[t.u]||{}).u||'')+' ':'')+'けっか：○ '+okN+(PM?'字':'問')+'・直し '+ks.length+(PM?'字':'問')+'（クリア '+kjTestScore(t)+'/10）')+'</div>';
       if(isPapa&&subN.length)h+=kjThumb(t.fxph,'直しの写真（'+subN.length+'問分）')+ntfyLine(t.fxnt);
-      h+='<div class="kj-fx">'+ks.map(function(i){var x=fx[i],d=qs[i],st=x.st,lab=st==='ok'?'✅ OK':st==='sub'?'📷 確認待ち':st==='ng'?'↩ やり直し'+(x.ng>1?'（'+x.ng+'回目）':''):'✏️ まだ';
-        var acts=(isPapa&&st==='sub')?'<div class="hw-act"><button class="hw-ab" onclick="kjFixOk(\''+t.id+'\','+i+')">✅ OK</button><button class="hw-ab ng" onclick="kjFixNg(\''+t.id+'\','+i+')">↩ やり直し</button></div>':'';
+      h+='<div class="kj-fx">'+ks.map(function(i){var x=fx[i],d=qs[i],st=x.st,lab=st==='ok'?(x.live?'✅ OK（その場）':'✅ OK'):st==='sub'?'📷 確認待ち':st==='ng'?'↩ やり直し'+(x.ng>1?'（'+x.ng+'回目）':''):'✏️ まだ';
+        var acts=(isPapa&&st==='sub')?'<div class="hw-act"><button class="hw-ab" onclick="kjFixOk(\''+t.id+'\','+i+')">✅ OK</button><button class="hw-ab ng" onclick="kjFixNg(\''+t.id+'\','+i+')">↩ やり直し</button></div>':(isPapa&&(st===''||st==='ng'))?'<div class="hw-act"><button class="hw-ab" onclick="kjFixOk(\''+t.id+'\','+i+')">👀 その場でOK</button><button class="hw-ab ng" onclick="kjFixNg(\''+t.id+'\','+i+')">↩ やり直し</button></div>':'';
         return '<div class="kj-fi '+(st||'todo')+'"><div><span class="kj-no">'+kjNum(i)+'</span> ［<span class="kj-big">'+esc(d.a)+'</span>］を <b>5回</b> 書く <span class="kj-st">'+lab+'</span></div>'+(st==='ng'&&x.note?'<div class="hw-st ng">'+esc(x.note)+'</div>':'')+acts+'</div>';}).join('')+'</div>';
+      if(isPapa&&need.length>1)h+='<button class="kj-btn live" onclick="kjFixLiveAll(\''+t.id+'\')">👀 その場で確認：のこり '+need.length+'こを ぜんぶOK</button><div class="kj-mini">娘のノートの5回書きを直接見たときに使います（写真・通知なし）。1こずつなら上の「👀 その場でOK」</div>';
       if(!isPapa){if(need.length)h+='<div class="kj-rule">📓 ノートに '+(t.mode==='s'?'<b>まちがえた漢字（ことば）</b>':PM?'<b>書けなかったことば</b>':'<b>番号</b> と <b>［　］の中</b>')+' を <b>5回ずつ</b> 書いて、まとめて写真を1まいとってね</div><button class="kj-btn" onclick="kjSnap(\''+t.id+'\',\'fix\')">📷 直し（'+need.length+(PM?'字':'問')+'分）の写真を送る</button>';else if(subN.length)h+='<div class="kj-mini">📷 パパの確認待ち（'+subN.length+'問）'+((t.fxnt&&t.fxnt!==1)?'・⚠️ 通知できなかったので、直接パパに伝えてね':'')+'</div>';}
       h+='</div>';}if(isPapa)h+=kjUndoMenu(t);});
   var doneToday=K.tests.filter(function(t){return t.st==='done'&&t.dd===today();});
@@ -2282,8 +2343,8 @@ function tabGo(t,noScroll){if(TABS.indexOf(t)<0)t='home';_tab=t;try{localStorage
   if(!noScroll)window.scrollTo(0,0);}
 function tabBadge(t,txt,ok){var e=document.getElementById('tb-'+t);if(!e)return;e.textContent=txt||'';e.classList.toggle('on',!!txt);e.classList.toggle('ok',!!ok);}
 function renderTabs(){try{var isPapa=calcOwner()==='papa';
-  var hp=(S.homework||[]).filter(function(h){return h.st==='sub';}).length+((S.phw&&S.phw.items)||[]).filter(function(x){return x.st==='sub';}).length;
-  var hn=(S.homework||[]).filter(function(h){return h.st==='ng';}).length+((S.phw&&S.phw.items)||[]).filter(function(x){return x.st==='ng';}).length;
+  var hp=(S.homework||[]).filter(function(h){return h.st==='sub';}).length+((S.tkg&&S.tkg.on&&S.tkg.items)||[]).filter(function(x){return x.st==='sub';}).length+((S.phw&&S.phw.items)||[]).filter(function(x){return x.st==='sub';}).length;
+  var hn=(S.homework||[]).filter(function(h){return h.st==='ng';}).length+((S.tkg&&S.tkg.on&&S.tkg.items)||[]).filter(function(x){return x.st==='ng';}).length+((S.phw&&S.phw.items)||[]).filter(function(x){return x.st==='ng';}).length;
   tabBadge('hw',isPapa?(hp?String(hp):''):(hn?'↩'+hn:''));
   var kp=0;((S.kj&&S.kj.tests)||[]).forEach(function(t){if(t.st==='sub')kp++;if(t.fx)Object.keys(t.fx).forEach(function(i){if(t.fx[i].st==='sub')kp++;});});
   tabBadge('quest',isPapa&&kp?String(kp):'');
@@ -2311,7 +2372,7 @@ function render(){
 
   var _sw=document.getElementById('syncWarn');if(_sw)_sw.innerHTML=(!SYNC.creds&&/[?&]src=ntfy/.test(location.search))?'<div class="card" style="border:2px solid #e2574f;background:#fdeceb;font-weight:800;font-size:.88rem;line-height:1.6">⚠️ このブラウザはクエストボードと同期していません（ここで押した OK などは記録されません）。<br>ホーム画面のアプリから開くか、保護者メニューの「Safari用の設定リンク」をこのブラウザで1回開いてください。</div>':'';
   renderHomework();
-  phwRoll();renderPhw();if(papaHistUpdate()){save();maybeSync();}
+  phwRoll();renderPhw();try{renderTkg();}catch(e){}if(papaHistUpdate()){save();maybeSync();}
   renderVocab();
   renderJvocab();
   renderPass();
@@ -2359,7 +2420,7 @@ function render(){
   dl.addEventListener('contextmenu',e=>e.preventDefault());
 })();
 function fillExport(){document.getElementById('d_export').value=cfgExport();}
-function dadOpen(){try{var _k=phwS().kz,_s=document.getElementById('d_kzNext');_s.innerHTML=KZ_T.map(function(t,i){return '<option value="'+i+'">'+kzName(i)+'</option>';}).join('');_s.value=String(Math.min(_k.ng,KZ_T.length-1));document.getElementById('d_kzOn').checked=!!_k.on;document.getElementById('d_kzBook').value=_k.book||'';document.getElementById('d_kzN').value=String(_k.n||2);}catch(e){}try{var _p=phwS();document.getElementById('d_phwOn').checked=!!_p.on;document.getElementById('d_phwBook').value=_p.book||'';var _q=phwPg(_p.ng);document.getElementById('d_phwKai').value=_q.k;document.getElementById('d_phwHalf').value=String(_q.i);document.getElementById('d_phwMax').value=_p.max||20;}catch(e){}try{var _cd=document.getElementById('d_clDate');_cd.value=yesterday();_cd.max=yesterday();document.getElementById('d_clLv').value=String(clLevel(yesterday()));_cd.onchange=function(){document.getElementById('d_clLv').value=String(clLevel(_cd.value));};}catch(e){}
+function dadOpen(){try{var _t=tkgS();document.getElementById('d_tkgOn').checked=!!_t.on;document.getElementById('d_tkgRows').innerHTML=tkgRowsHTML();}catch(e){}try{var _k=phwS().kz,_s=document.getElementById('d_kzNext');_s.innerHTML=KZ_T.map(function(t,i){return '<option value="'+i+'">'+kzName(i)+'</option>';}).join('');_s.value=String(Math.min(_k.ng,KZ_T.length-1));document.getElementById('d_kzOn').checked=!!_k.on;document.getElementById('d_kzBook').value=_k.book||'';document.getElementById('d_kzN').value=String(_k.n||2);}catch(e){}try{var _p=phwS();document.getElementById('d_phwOn').checked=!!_p.on;document.getElementById('d_phwBook').value=_p.book||'';var _q=phwPg(_p.ng);document.getElementById('d_phwKai').value=_q.k;document.getElementById('d_phwHalf').value=String(_q.i);document.getElementById('d_phwMax').value=_p.max||20;}catch(e){}try{var _cd=document.getElementById('d_clDate');_cd.value=yesterday();_cd.max=yesterday();document.getElementById('d_clLv').value=String(clLevel(yesterday()));_cd.onchange=function(){document.getElementById('d_clLv').value=String(clLevel(_cd.value));};}catch(e){}
   document.getElementById('d_meName').value=S.me.name;document.getElementById('d_meEmoji').value=S.me.emoji;
   document.getElementById('d_paName').value=S.pa.name;document.getElementById('d_paEmoji').value=S.pa.emoji;
   document.getElementById('d_fixed').value=S.cfg.fixed.join('\n');
@@ -2422,13 +2483,13 @@ function restoreAuto(){var b;try{b=JSON.parse(localStorage.getItem('qb_backup')|
 function restoreUndo(){var u;try{u=JSON.parse(localStorage.getItem('qb_undo')||'null');}catch(e){}if(!u||!u.s){alert('取り消せる操作がありません');return;}if(!confirm('直前の状態（'+_fmtTs(u.t)+'）に戻します。よろしいですか？'))return;if(restoreFrom(u.s)){alert('直前の状態に戻しました');dadClose();}}
 
 /* ---- two-device sync (Firebase Realtime DB) ---- */
-function snapshotState(){return {me:S.me,pa:S.pa,cfg:S.cfg,season:S.season,day:S.day,prog:S.prog,rewards:S.rewards,history:S.history,photoDays:S.photoDays,reactions:S.reactions,papaHistory:S.papaHistory,homework:S.homework,phw:S.phw,bank:S.bank,hwAllSig:S.hwAllSig,bonusLog:S.bonusLog,clog:S.clog,clp:S.clp,kj:S.kj,rd:S.rd,cday:S.cday,kse:S.kse,cfgVer:S.cfgVer,gd:S.gd,ksPa:S.ksPa};}
+function snapshotState(){return {me:S.me,pa:S.pa,cfg:S.cfg,season:S.season,day:S.day,prog:S.prog,rewards:S.rewards,history:S.history,photoDays:S.photoDays,reactions:S.reactions,papaHistory:S.papaHistory,homework:S.homework,phw:S.phw,bank:S.bank,hwAllSig:S.hwAllSig,bonusLog:S.bonusLog,clog:S.clog,clp:S.clp,kj:S.kj,rd:S.rd,cday:S.cday,kse:S.kse,cfgVer:S.cfgVer,gd:S.gd,ksPa:S.ksPa,tkg:S.tkg};}
 /* 2026-11-22：同期の巻き戻し対策。
    以前は「最後に送った端末の状態で全部上書き」だったので、しばらく通信が切れていた端末（古い状態のまま）が
    日付が変わった時などに自動で送信すると、ほかの端末の新しい記録（パパの宿題のOKなど）が消えていた。
    いまは「前回そろった状態（base）」と「サーバーの今」と「この端末の今」をくらべ、変わった所だけを合わせて送る（3方向マージ）。
    送信はトランザクション（サーバーの最新を見てから書く仕組み）で行うので、古い状態で上書きできない。 */
-var SKEYS=['me','pa','cfg','season','day','prog','rewards','history','photoDays','reactions','papaHistory','homework','phw','bank','hwAllSig','bonusLog','clog','clp','kj','rd','cday','kse','cfgVer','gd','ksPa'];
+var SKEYS=['me','pa','cfg','season','day','prog','rewards','history','photoDays','reactions','papaHistory','homework','phw','bank','hwAllSig','bonusLog','clog','clp','kj','rd','cday','kse','cfgVer','gd','ksPa','tkg'];
 function _sEmp(x){return x===undefined||x===null||(typeof x==='object'&&(Array.isArray(x)?x.length===0:Object.keys(x).length===0));}
 function _sObj(x){return !!x&&typeof x==='object'&&!Array.isArray(x);}
 function _sEq(a,b){if(a===b)return true;if(_sEmp(a)&&_sEmp(b))return true;if(!a||!b||typeof a!=='object'||typeof b!=='object')return false;
