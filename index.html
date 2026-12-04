@@ -451,7 +451,7 @@
   .hcell.pa{background:var(--coral);border-color:var(--coral)}
   .pcell{display:flex;align-items:center;justify-content:center;font-size:8px;line-height:1;color:#fff;font-weight:800;overflow:hidden}
   .hcell.today{box-shadow:0 0 0 2px var(--sun)}
-  .hcell{position:relative}.hcell .gdb{position:absolute;left:-3px;top:-6px;font-size:.62rem;line-height:1;pointer-events:none;filter:drop-shadow(0 1px 0 #fff)}.hcell.gdk{background:radial-gradient(circle at 30% 35%,#9bbf4a 0 22%,transparent 24%),radial-gradient(circle at 72% 68%,#7fa63a 0 20%,transparent 22%),#5f7d2c!important;border-color:#4a6322!important}.hcell.gdz{background:repeating-linear-gradient(135deg,#6f6a78 0 3px,#57525f 3px 6px)!important;border-color:#3e3a45!important}.gdp{margin-top:10px;border:1px dashed #c9b48a;border-radius:12px;padding:8px 10px;background:#fffaf0;text-align:left}.gdp-h{font-weight:900;font-size:.9rem}.gdp-it{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.82rem;margin:4px 0 6px}.gdp-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 8px;margin:4px 0;border-radius:10px;background:#eef3df;font-size:.84rem;font-weight:700}.gdp-row.z{background:#ebe8f0}.gdp-b{border:0;border-radius:999px;padding:5px 11px;font-weight:800;font-size:.8rem;background:#7c5cff;color:#fff}.gdp-b:disabled{background:#d9d2c3;color:#8a7d64}.gdp-b.uni{display:block;width:100%;margin:4px 0 6px;background:linear-gradient(90deg,#ff9ecf,#ffd27a,#9fe3c8,#8fd3ff,#c7a6ff);color:#4a2b6b}.gdp-n{font-size:.74rem;color:#8a7d64;margin-top:4px}
+  .hcell{position:relative}.hcell .gdb{position:absolute;left:-3px;top:-6px;font-size:.62rem;line-height:1;pointer-events:none;filter:drop-shadow(0 1px 0 #fff)}.hcell .gdb.gdf{opacity:1}.hcell.gdkf{border:2px solid #5f7d2c!important}.hcell.gdzf{border:2px solid #57525f!important}.hcell.gdkf::before,.hcell.gdzf::before{content:'';position:absolute;inset:0;border-radius:3px;pointer-events:none}.hcell.gdkf::before{background:radial-gradient(circle at 28% 32%,rgba(95,125,44,.85) 0 17%,transparent 19%),radial-gradient(circle at 74% 70%,rgba(95,125,44,.7) 0 14%,transparent 16%),radial-gradient(circle at 70% 24%,rgba(127,166,58,.7) 0 9%,transparent 11%)}.hcell.gdzf::before{background:repeating-linear-gradient(135deg,rgba(87,82,95,.55) 0 2px,transparent 2px 5px)}.hcell .gdb.gdf::after{content:'🔓';font-size:.5rem;margin-left:-2px}.hcell.gdk{background:radial-gradient(circle at 30% 35%,#9bbf4a 0 22%,transparent 24%),radial-gradient(circle at 72% 68%,#7fa63a 0 20%,transparent 22%),#5f7d2c!important;border-color:#4a6322!important}.hcell.gdz{background:repeating-linear-gradient(135deg,#6f6a78 0 3px,#57525f 3px 6px)!important;border-color:#3e3a45!important}.gdp{margin-top:10px;border:1px dashed #c9b48a;border-radius:12px;padding:8px 10px;background:#fffaf0;text-align:left}.gdp-h{font-weight:900;font-size:.9rem}.gdp-it{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.82rem;margin:4px 0 6px}.gdp-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 8px;margin:4px 0;border-radius:10px;background:#eef3df;font-size:.84rem;font-weight:700}.gdp-row.z{background:#ebe8f0}.gdp-b{border:0;border-radius:999px;padding:5px 11px;font-weight:800;font-size:.8rem;background:#7c5cff;color:#fff}.gdp-b:disabled{background:#d9d2c3;color:#8a7d64}.gdp-b.uni{display:block;width:100%;margin:4px 0 6px;background:linear-gradient(90deg,#ff9ecf,#ffd27a,#9fe3c8,#8fd3ff,#c7a6ff);color:#4a2b6b}.gdp-n{font-size:.74rem;color:#8a7d64;margin-top:4px}
 
   .hcell.pic,.hcell.react{position:relative}
   .hcell.pic::after{content:'';position:absolute;top:1px;right:1px;width:5px;height:5px;border-radius:50%;background:var(--coral)}
@@ -1687,10 +1687,10 @@ var KS_ITEMS=[
  {id:'h_cap',cat:'hat',n:'野球帽',e:'🧢',fam:'red',band:[330,25]},{id:'h_beanie',cat:'hat',n:'ニット帽',e:'🧶',fam:'blu',band:[190,250]},{id:'h_safari',cat:'hat',n:'探検隊の帽子',e:'🤠',fam:'yel',band:[15,65],ms:.12},
  {id:'h_goggle',cat:'hat',n:'ゴーグル付きキャップ',e:'🥽',fam:'blu',band:[195,250]},{id:'h_band',cat:'hat',n:'ヘアバンド',e:'🎽',fam:'blu',band:[212,258]},{id:'h_tiara',cat:'hat',n:'星のティアラ',e:'👑',fam:'yel',band:[5,45]},{id:'h_helmet',cat:'hat',n:'ライト付きヘルメット',e:'⛑️',fam:'red',band:[335,15]},
  {id:'c_varsity',cat:'cape',n:'スタジャン',e:'🧥',fam:'blu',band:[205,265]},{id:'c_denim',cat:'cape',n:'デニムジャケット',e:'👖',fam:'blu',band:[195,250]},{id:'c_poncho',cat:'cape',n:'レインポンチョ',e:'☔',fam:'blu',band:[195,228]},{id:'c_hero',cat:'cape',n:'ヒーローマント',e:'🦸',fam:'red',band:[330,20]},{id:'c_star',cat:'cape',n:'星空のケープ',e:'🌌',fam:'pur',band:[232,300]},
- {id:'w_adv',cat:'wear',n:'冒険者の服（マントつき）',e:'🗡️',fam:'blu',band:[190,250]},{id:'w_border',cat:'wear',n:'ボーダーシャツ',e:'👕',fam:'blu',band:[200,260]},{id:'w_overall',cat:'wear',n:'オーバーオール',e:'👖',fam:'blu',band:[195,250]},{id:'w_jersey',cat:'wear',n:'ジャージ',e:'🏃',fam:'gre',band:[160,205]},{id:'w_explorer',cat:'wear',n:'探検服',e:'🧭'},{id:'w_hero',cat:'wear',n:'ヒーロースーツ',e:'⭐',fam:'blu',band:[165,200]},{id:'w_scout',cat:'wear',n:'探検隊の服',e:'🦺',fam:'yel',band:[32,58]},{id:'w_guard',cat:'wear',n:'守り手の服',e:'🛡️',fam:'blu',band:[200,240]},{id:'w_brave',cat:'wear',n:'勇者の服',e:'🦸',fam:'red',band:[340,15]},{id:'w_psy',cat:'wear',n:'超能力の服',e:'🔮',fam:'pur',band:[255,305]},
+ {id:'w_adv',cat:'wear',n:'冒険者の服（マントつき）',e:'🗡️',fam:'blu',band:[190,250]},{id:'w_border',cat:'wear',n:'ボーダーシャツ',e:'👕',fam:'blu',band:[200,260]},{id:'w_overall',cat:'wear',n:'オーバーオール',e:'👖',fam:'blu',band:[195,250]},{id:'w_jersey',cat:'wear',n:'ジャージ',e:'🏃',fam:'gre',band:[160,205]},{id:'w_explorer',cat:'wear',n:'探検服',e:'🧭'},{id:'w_hero',cat:'wear',n:'ヒーロースーツ',e:'⭐',fam:'blu',band:[165,200]},{id:'w_scout',cat:'wear',n:'探検隊の服',e:'🦺',fam:'yel',band:[32,58]},{id:'w_guard',cat:'wear',n:'守り手の服',e:'🛡️',fam:'blu',band:[200,240]},{id:'w_brave',cat:'wear',n:'勇者の服',e:'🦸',fam:'red',band:[340,15]},{id:'w_psy',cat:'wear',n:'超能力の服',e:'🔮',fam:'pur',band:[255,305]},{id:'w_legend',cat:'wear',n:'伝説のヒーローの服',e:'🌟',fam:'red',band:[340,15]},
  {id:'s_sneaker',cat:'shoe',n:'スニーカー',e:'👟'},{id:'s_rain',cat:'shoe',n:'長ぐつ',e:'🥾',fam:'gre',band:[85,165],ms:.1},{id:'s_fluffy',cat:'shoe',n:'もこもこブーツ',e:'⛄',fam:'ora',band:[5,38]},{id:'s_trek',cat:'shoe',n:'冒険ブーツ',e:'🥾',fam:'ora',band:[340,32]},{id:'s_skate',cat:'shoe',n:'ローラースケート',e:'🛼'},{id:'s_star',cat:'shoe',n:'星のくつ',e:'🌟',fam:'blu',band:[200,290]},
  {id:'b_town',cat:'bg',n:'夕焼けの商店街',e:'🌇'},{id:'b_night',cat:'bg',n:'夜の町と星空',e:'🌃'},{id:'b_park',cat:'bg',n:'雨上がりの公園',e:'🌈'},{id:'b_forest',cat:'bg',n:'森のひみつ基地',e:'🌲'},{id:'b_hill',cat:'bg',n:'自転車で走る丘',e:'🚲'},{id:'b_cave',cat:'bg',n:'ふしぎな洞くつ',e:'💎'},
- {id:'ph_helmet',cat:'hat',pa:1,n:'作業用ヘルメット',e:'⛑️'},{id:'ph_lamp',cat:'hat',pa:1,n:'ライト付きキャップ',e:'🧢',fam:'red',band:[330,15]},{id:'ph_pot',cat:'hat',pa:1,n:'なべのかぶと',e:'🍲'},{id:'ph_leather',cat:'hat',pa:1,n:'皮のぼうし',e:'🤠',fam:'ora',band:[355,30]},{id:'ph_iron',cat:'hat',pa:1,n:'鉄のかぶと',e:'⛑️'},
+ {id:'ph_helmet',cat:'hat',pa:1,n:'作業用ヘルメット',e:'⛑️'},{id:'ph_goggle',cat:'hat',pa:1,n:'ゴーグル付きヘルメット',e:'🥽'},{id:'ph_moto',cat:'hat',pa:1,n:'バイク用ヘルメット',e:'🏍️',fam:'red',band:[340,15]},{id:'ph_lamp',cat:'hat',pa:1,n:'ライト付きキャップ',e:'🧢',fam:'red',band:[330,15]},{id:'ph_pot',cat:'hat',pa:1,n:'なべのかぶと',e:'🍲'},{id:'ph_leather',cat:'hat',pa:1,n:'皮のぼうし',e:'🤠',fam:'ora',band:[355,30]},{id:'ph_iron',cat:'hat',pa:1,n:'鉄のかぶと',e:'⛑️'},
  {id:'pc_vest',cat:'cape',pa:1,n:'旅のベスト',e:'🦺',fam:'yel',band:[25,55]},{id:'pc_cloak',cat:'cape',pa:1,n:'旅人のマント',e:'🧥',fam:'ora',band:[340,25]},{id:'pc_hanten',cat:'cape',pa:1,n:'はんてん',e:'🏮',fam:'blu',band:[210,260]},{id:'pc_rain',cat:'cape',pa:1,n:'雨がっぱ',e:'☔',fam:'yel',band:[28,58]},{id:'pc_armor',cat:'cape',pa:1,n:'皮のむねあて',e:'🛡️',fam:'ora',band:[345,30]},
  {id:'pw_hoodie',cat:'wear',pa:1,n:'パーカーとスカーフ',e:'🧣',fam:'blu',band:[200,235],ms:.35},{id:'pw_cloth',cat:'wear',pa:1,n:'布の服',e:'👕'},{id:'pw_aloha',cat:'wear',pa:1,n:'アロハシャツ',e:'🌺',fam:'red',band:[345,15]},{id:'pw_work',cat:'wear',pa:1,n:'作業つなぎ',e:'🔧',fam:'blu',band:[195,240],ms:.12},{id:'pw_chain',cat:'wear',pa:1,n:'くさりかたびら',e:'⛓️'},
  {id:'ps_sneaker',cat:'shoe',pa:1,n:'赤いスニーカー',e:'👟',fam:'red',band:[330,15]},{id:'ps_geta',cat:'shoe',pa:1,n:'げた',e:'🩴',fam:'red',band:[340,10]},{id:'ps_boots',cat:'shoe',pa:1,n:'皮のブーツ',e:'🥾',fam:'ora',band:[355,30]},{id:'ps_iron',cat:'shoe',pa:1,n:'鉄のブーツ',e:'🦿'},
@@ -1700,8 +1700,11 @@ var KS_MODELS=[{id:'capy2',who:'me',tier:1,cls:'冒険者',lv:4,pre:'ks-capy2-',
 ,{id:'capy4',who:'me',tier:3,cls:'守り手',lv:10,pre:'ks-capy4-',cut:.86,bands:{h_goggle:0,c_varsity:[335,8],c_poncho:0,w_border:0,w_jersey:0,w_hero:[205,240],s_rain:[335,25]},parts:['f_happy','f_angry','f_sad','f_fun','f_wink','f_surprise','f_smug','f_shy','f_yikes','f_grin','f_yuck','f_hmm','f_tongue','f_look','f_blank','f_rollup','h_cap','h_beanie','h_safari','h_goggle','h_band','h_tiara','h_helmet','c_varsity','c_hero','c_denim','c_poncho','c_star','w_adv','w_border','w_overall','w_jersey','w_explorer','w_hero','w_scout','w_guard','s_sneaker','s_rain','s_fluffy','s_trek','s_skate','s_star'],start:['h_helmet','w_guard']}
 ,{id:'capy5',who:'me',tier:4,cls:'勇者',lv:13,pre:'ks-capy5-',bands:{h_goggle:0,c_varsity:[135,175],w_jersey:[120,160]},parts:['f_happy','f_angry','f_sad','f_fun','f_wink','f_surprise','f_smug','f_shy','f_yikes','f_grin','f_yuck','f_hmm','f_tongue','f_look','f_blank','f_rollup','h_cap','h_beanie','h_safari','h_goggle','h_band','h_tiara','h_helmet','c_varsity','c_hero','c_denim','c_poncho','c_star','w_adv','w_border','w_overall','w_jersey','w_explorer','w_hero','w_scout','w_guard','w_brave','s_sneaker','s_rain','s_fluffy','s_trek','s_skate','s_star'],start:['h_helmet','w_brave']}
 ,{id:'capy6',who:'me',tier:5,cls:'超能力の見習い',lv:16,pre:'ks-capy6-',bands:{h_goggle:0,c_varsity:[325,10],w_jersey:[105,145],w_hero:[205,240],s_fluffy:[335,15]},parts:['f_happy','f_angry','f_sad','f_fun','f_wink','f_surprise','f_smug','f_shy','f_yikes','f_grin','f_yuck','f_hmm','f_tongue','f_look','f_blank','f_rollup','h_cap','h_beanie','h_safari','h_goggle','h_band','h_tiara','h_helmet','c_varsity','c_hero','c_denim','c_poncho','c_star','w_adv','w_border','w_overall','w_jersey','w_explorer','w_hero','w_scout','w_guard','w_brave','w_psy','s_sneaker','s_rain','s_fluffy','s_trek','s_skate','s_star'],start:['h_helmet','w_psy']}
+,{id:'capy7',who:'me',tier:6,cls:'伝説のヒーロー',lv:19,pre:'ks-capy7-',parts:['f_happy','f_angry','f_sad','f_fun','f_wink','f_surprise','f_smug','f_shy','f_yikes','f_grin','f_yuck','f_hmm','f_tongue','f_look','f_blank','f_rollup','h_cap','h_beanie','h_safari','h_goggle','h_band','h_tiara','h_helmet','c_varsity','c_hero','c_denim','c_poncho','c_star','w_adv','w_border','w_overall','w_jersey','w_explorer','w_hero','w_scout','w_guard','w_brave','w_psy','w_legend','s_sneaker','s_rain','s_fluffy','s_trek','s_skate','s_star'],start:['h_helmet','w_legend']}
 ,{id:'cow3',who:'pa',tier:2,cls:'見習い戦士',lv:7,pre:'ks-cow3-',cut:.835,parts:['f_happy','f_angry','f_sad','f_fun','f_wink','f_surprise','f_smug','f_shy','ph_lamp','ph_pot','ph_leather','ph_iron','pc_vest','pc_cloak','pc_hanten','pc_rain','pc_armor','pw_hoodie','pw_cloth','pw_aloha','pw_work','pw_chain','ps_sneaker','ps_geta','ps_boots','ps_iron'],start:['ph_lamp','pw_hoodie']}
-,{id:'cow4',who:'pa',tier:3,cls:'見回り役',lv:10,pre:'ks-cow4-',cut:.83,parts:['f_happy','f_angry','f_sad','f_fun','f_wink','f_surprise','f_smug','f_shy','ph_helmet','ph_lamp','ph_pot','ph_leather','ph_iron','pc_vest','pc_cloak','pc_hanten','pc_rain','pc_armor','pw_hoodie','pw_cloth','pw_aloha','pw_work','pw_chain','ps_sneaker','ps_geta','ps_boots','ps_iron'],start:['ph_helmet','pw_hoodie']}];
+,{id:'cow4',who:'pa',tier:3,cls:'見回り役',lv:10,pre:'ks-cow4-',cut:.83,parts:['f_happy','f_angry','f_sad','f_fun','f_wink','f_surprise','f_smug','f_shy','ph_helmet','ph_lamp','ph_pot','ph_leather','ph_iron','pc_vest','pc_cloak','pc_hanten','pc_rain','pc_armor','pw_hoodie','pw_cloth','pw_aloha','pw_work','pw_chain','ps_sneaker','ps_geta','ps_boots','ps_iron'],start:['ph_helmet','pw_hoodie']}
+,{id:'cow5',who:'pa',tier:4,cls:'修理屋',lv:13,pre:'ks-cow5-',cut:.80,parts:['f_happy','f_angry','f_sad','f_fun','f_wink','f_surprise','f_smug','f_shy','ph_goggle','ph_lamp','ph_pot','ph_leather','ph_iron','pc_vest','pc_cloak','pc_hanten','pc_rain','pc_armor','pw_hoodie','pw_cloth','pw_aloha','pw_work','pw_chain','ps_sneaker','ps_geta','ps_boots','ps_iron'],start:['ph_goggle','pw_hoodie']}
+,{id:'cow6',who:'pa',tier:5,cls:'騎士',lv:16,pre:'ks-cow6-',cut:.80,parts:['f_happy','f_angry','f_sad','f_fun','f_wink','f_surprise','f_smug','f_shy','ph_moto','ph_lamp','ph_pot','ph_leather','ph_iron','pc_vest','pc_cloak','pc_hanten','pc_rain','pc_armor','pw_hoodie','pw_cloth','pw_aloha','pw_work','pw_chain','ps_sneaker','ps_geta','ps_boots','ps_iron'],start:['ph_moto','pw_hoodie']}];
 var KS_ORDER=['wear','cape','shoe','face','hat'];
 /* 背景はクラスに関係なく共通。絵ができたものを ks-bg-<id>.jpg で置き、ここに並べる */
 var KS_BG_READY=['b_town','b_night','b_park','b_forest','b_hill','b_cave','b_sakura','b_matsuri','b_snow','b_space','b_beach','b_temple','b_school80','b_road80','b_basement80','b_arcade80','b_lab80','b_tower80','b_mall80','b_street80'];
@@ -2302,7 +2305,7 @@ function frameClass(level){return 'flvl-'+Math.min(10,Math.max(1,level));}
 function frameOrn(level){var t=Math.min(10,level),o='';var topE=t>=9?'🌟':'⭐',botE=t>=9?'💎':'✨';if(t>=3)o+='<span class="orn tl">'+topE+'</span><span class="orn tr">'+topE+'</span>';if(t>=6)o+='<span class="orn bl">'+botE+'</span><span class="orn br">'+botE+'</span>';if(t>=7)o+='<span class="orn crown">👑</span>';return o;}
 function calHTML(){
   const N=16,base=new Date(),tk=today();let cells='';
-  for(let c=1;c<=N;c++){const daysAgo=N-c;const d=new Date(base);d.setDate(base.getDate()-daysAgo);const k=dstr(d);const lvl=clLevel(k);const pic=!!(S.photoDays&&S.photoDays[k]);const rc=!!(S.reactions&&S.reactions[k]);const pn=(lvl>=3)?partyCount(k):0;let gk='',gpu='';try{gk=gdDayKind(k);gpu=gk&&gdPu()[k];}catch(e){}cells+='<div class="hcell'+(lvl>=6?' uni':lvl>=5?' god':lvl===4?' amethyst':lvl===3?' rainbow':lvl===2?' star':lvl===1?' on':'')+(k===tk?' today':'')+(pic?' pic':'')+(rc?' react':'')+(gk&&!gpu?(gk==='z'?' gdz':' gdk'):'')+'" title="'+k+'" onclick="viewPhoto(\''+k+'\')">'+(pn?pn:'')+(gk?'<span class="gdb">'+(gpu?'✨':(gk==='z'?'🧟':'🦠'))+'</span>':'')+'</div>';}
+  for(let c=1;c<=N;c++){const daysAgo=N-c;const d=new Date(base);d.setDate(base.getDate()-daysAgo);const k=dstr(d);const lvl=clLevel(k);const pic=!!(S.photoDays&&S.photoDays[k]);const rc=!!(S.reactions&&S.reactions[k]);const pn=(lvl>=3)?partyCount(k):0;let gk='',gpu='',gfr='';try{gk=gdDayKind(k);gpu=gk&&gdPu()[k];if(!gk)gfr=gdDayFreed(k);}catch(e){}cells+='<div class="hcell'+(lvl>=6?' uni':lvl>=5?' god':lvl===4?' amethyst':lvl===3?' rainbow':lvl===2?' star':lvl===1?' on':'')+(k===tk?' today':'')+(pic?' pic':'')+(rc?' react':'')+(gk&&!gpu?(gk==='z'?' gdz':' gdk'):'')+(gfr?(gfr==='z'?' gdzf':' gdkf'):'')+'" title="'+k+'" onclick="viewPhoto(\''+k+'\')">'+(pn?pn:'')+(gk?'<span class="gdb">'+(gpu?'✨':(gk==='z'?'🧟':'🦠'))+'</span>':(gfr?'<span class="gdb gdf" title="'+(gfr==='z'?'ゾンビ':'カビ')+'のお休みの日（その日に解除）">'+(gfr==='z'?'🧟':'🦠')+'</span>':''))+'</div>';}
   const lab=(col,txt,al)=>'<span style="grid-column:'+col+(al?';justify-self:'+al:'')+'">'+txt+'</span>';
   const labels=lab(1,'15日前','start')+lab(6,'10日前')+lab(11,'5日前')+lab(16,'今日','end');
   return '<div class="callabels">'+labels+'</div><div class="calgrid">'+cells+'</div><a class="kiroku-link" href="./kiroku.html">📈 がんばり記録を見る</a>';
@@ -2358,8 +2361,19 @@ function renderTabs(){try{var isPapa=calcOwner()==='papa';
   tabBadge('quest',isPapa&&kp?String(kp):'');
   var n=+window._passN||0;tabBadge('commit',n>=3?'✓':(n?n+'/3':''),n>=3);
   document.querySelectorAll('#tabbar button').forEach(function(b){b.classList.toggle('on',b.dataset.t===_tab);});}catch(e){}}
+/* 表示エラーで画面が止まらないように（2026-12-04）：ボードの部分ごとに try で囲み、こわれた部分だけを飛ばして続ける。
+   エラーは画面の上に小さく出し、S.dbg に残して（同期）パパの端末でも見えるようにする */
+var QB_ERR=[];
+function rsafeErr(name,e){var m=(e&&e.message)||String(e),st=((e&&e.stack)||'').split('\n').slice(0,3).join(' ← ').slice(0,300);QB_ERR.push({n:name,m:m,s:st});try{console.error('[render] '+name,e);}catch(_){}}
+function rsafe(name,fn){try{var v=fn();return v===undefined?'':v;}catch(e){rsafeErr(name,e);return '';}}
+function renderErrBox(){var st=document.getElementById('stageTop');if(!st||!st.parentNode)return;var eb=document.getElementById('renderErr');if(!eb){eb=document.createElement('div');eb.id='renderErr';st.parentNode.insertBefore(eb,st);}
+  var isPapa=calcOwner()==='papa',h='';
+  if(QB_ERR.length){h+='<div class="card" style="border:2px solid #e2574f;background:#fdeceb;font-size:.78rem;line-height:1.5"><b>⚠️ ボードの一部が表示できませんでした</b>（ほかの部分は使えます）<br>'+QB_ERR.slice(0,4).map(function(x){return '・'+esc(x.n)+'：'+esc(x.m);}).join('<br>')+'<br><span style="opacity:.7">この画面をパパに見せてね</span></div>';
+    var sig=QB_ERR.map(function(x){return x.n+'|'+x.m;}).join(';');S.dbg=S.dbg||{};var me=isPapa?'pa':'me';if(!S.dbg[me]||S.dbg[me].sig!==sig){S.dbg[me]={t:Date.now(),sig:sig,e:QB_ERR.slice(0,4)};}}
+  if(isPapa&&S.dbg&&S.dbg.me&&S.dbg.me.e&&Date.now()-S.dbg.me.t<3*86400000){var d=new Date(S.dbg.me.t);h+='<div class="card" style="border:2px dashed #e2a04f;background:#fff6e8;font-size:.74rem;line-height:1.5;word-break:break-all"><b>🛠 娘の端末で表示エラー</b>（'+(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')+'）<br>'+S.dbg.me.e.map(function(x){return '・'+esc(x.n)+'：'+esc(x.m)+'<br><span style="opacity:.6">'+esc(x.s)+'</span>';}).join('<br>')+'<br><button class="btn gray" style="margin-top:6px;padding:6px" onclick="delete S.dbg.me;save();maybeSync();render()">確認した（消す）</button></div>';}
+  eb.innerHTML=h;}
 function render(){
-  rollover();
+  QB_ERR=[];rollover();
   document.getElementById('title').textContent='🗺️ '+S.me.name+'のクエスト';
   const wd=['日','月','火','水','木','金','土'][new Date().getDay()];
   document.getElementById('dateline').textContent=today().replace(/-/g,'/')+'（'+wd+'）';
@@ -2379,14 +2393,15 @@ function render(){
   fa.innerHTML=(gap>=2&&S.prog.freeze>0)?`<button class="btn gray" style="margin-top:10px" onclick="useFreeze()">🎫 お休み券で連続を守る（残り ${S.prog.freeze}）</button>`:'';
 
   var _sw=document.getElementById('syncWarn');if(_sw)_sw.innerHTML=(!SYNC.creds&&/[?&]src=ntfy/.test(location.search))?'<div class="card" style="border:2px solid #e2574f;background:#fdeceb;font-weight:800;font-size:.88rem;line-height:1.6">⚠️ このブラウザはクエストボードと同期していません（ここで押した OK などは記録されません）。<br>ホーム画面のアプリから開くか、保護者メニューの「Safari用の設定リンク」をこのブラウザで1回開いてください。</div>':'';
-  renderHomework();
-  phwRoll();renderPhw();try{renderTkg();}catch(e){}if(papaHistUpdate()){save();maybeSync();}
-  renderVocab();
-  renderJvocab();
-  renderPass();
-  renderCalc();
+  rsafe('宿題（先生）',renderHomework);
+  rsafe('パパの宿題',function(){phwRoll();renderPhw();});rsafe('TKGの宿題',renderTkg);rsafe('パパのカレンダー記録',function(){if(papaHistUpdate()){save();maybeSync();}});
+  rsafe('英単語カード',renderVocab);
+  rsafe('語彙カード',renderJvocab);
+  rsafe('コミットライン',renderPass);
+  rsafe('計算カード',renderCalc);
   const stageTop=document.getElementById('stageTop');
   const stage=document.getElementById('stage');
+  try{
   if(false){
     stage.innerHTML='';stageTop.innerHTML=`<div class="card chooser"><h2>このシーズン、がんばったら…<br>どのごほうびをめざす？🎯</h2>${S.cfg.rewards.map((r,i)=>`<button class="rwd" onclick="chooseReward(${i})"><span class="g">🎁</span>${r}</button>`).join('')}</div>`;
   }else if(S.day.picks.length<S.cfg.count){
@@ -2396,28 +2411,30 @@ function render(){
   }else{
     const mq=meQuests();
     const rc=(S.reactions&&S.reactions[today()])?('<div class="card" style="text-align:center;background:#fff0ea;border-color:#f2c3b2"><div style="font-weight:800">💌 パパからの応援</div><div style="font-size:1.7rem;margin:4px 0">'+S.reactions[today()].e+'</div><div>'+S.reactions[today()].m+'</div></div>'):'';
-    dtSync();try{ruSync();meStudySync();renderRuCard();}catch(e){}
+    rsafe('毎日タスク',dtSync);rsafe('ロシア語・単語の経験値',function(){ruSync();meStudySync();renderRuCard();});
     stageTop.innerHTML=rc+`<div class="row">
-      <div class="player"><h3>${S.me.name}</h3>${heroHTML('me')}<button class="ks-herobtn" onclick="ksOpen()">👗 きせかえ<span>${kseLeft()?'券'+kseLeft():''}</span></button>
-        ${dtRowsHTML()}
+      <div class="player"><h3>${S.me.name}</h3>${rsafe('アバター（娘）',function(){return heroHTML('me');})}<button class="ks-herobtn" onclick="ksOpen()">👗 きせかえ<span>${rsafe('きせかえ券（娘）',function(){return kseLeft()?'券'+kseLeft():'';})}</span></button>
+        ${rsafe('がんばりタスク',dtRowsHTML)}
       </div>
-      <div class="player"><h3>${S.pa.name}</h3>${heroHTML('pa')}<button class="ks-herobtn pa" onclick="ksOpen('pa')">👗 きせかえ<span>${kspLeft()?'券'+kspLeft():''}</span></button>
+      <div class="player"><h3>${S.pa.name}</h3>${rsafe('アバター（パパ）',function(){return heroHTML('pa');})}<button class="ks-herobtn pa" onclick="ksOpen('pa')">👗 きせかえ<span>${rsafe('きせかえ券（パパ）',function(){return kspLeft()?'券'+kspLeft():'';})}</span></button>
         ${S.cfg.pa.map((q,i)=>`<div class="quest ${S.day.pa['p'+i]?'done':''}" onclick="toggle('pa','p'+${i})"><div class="chk">${S.day.pa['p'+i]?'✓':''}</div><div>${q}</div></div>`).join('')}
-        <div id="ruRow">${ruRowHTML()}</div>
+        <div id="ruRow">${rsafe('ロシア語の行',ruRowHTML)}</div>
       </div></div>`;
     stage.innerHTML=`<div class="card"><div style="font-weight:800;font-size:.95rem;text-align:center">📅 がんばりカレンダー</div>
-        <div class="calwrap">${calHTML()}</div>${(typeof gdPureCardHTML==='function')?gdPureCardHTML():''}
-        <div class="legend"><span><i class="l-on"></i>👍ナイス</span><span><i class="l-star"></i>🌟パーフェクト</span><span><i class="l-rainbow"></i>🌈レインボー</span><span><i class="l-amethyst"></i>💜アメジスト</span><span><i class="l-god"></i>👑GOD</span><span><i class="l-uni"></i>🦄ユニコーン</span><span><i class="l-off"></i>お休み</span><span><i class="l-today"></i>今日</span><span>🦠カビの日</span><span>🧟ゾンビの日</span><span>✨浄化ずみ</span></div>
+        <div class="calwrap">${rsafe('がんばりカレンダー',calHTML)}</div>${rsafe('浄化アイテム',function(){return (typeof gdPureCardHTML==='function')?gdPureCardHTML():'';})}
+        <div class="legend"><span><i class="l-on"></i>👍ナイス</span><span><i class="l-star"></i>🌟パーフェクト</span><span><i class="l-rainbow"></i>🌈レインボー</span><span><i class="l-amethyst"></i>💜アメジスト</span><span><i class="l-god"></i>👑GOD</span><span><i class="l-uni"></i>🦄ユニコーン</span><span><i class="l-off"></i>お休み</span><span><i class="l-today"></i>今日</span><span>🦠カビの日</span><span>🧟ゾンビの日</span><span style="opacity:.7">🦠🔓その日に解除</span><span>✨浄化ずみ</span></div>
         <div class="mini">この16日で ナイス ${histCount(1)}日（うち 🌟パーフェクト ${histCount(2)}日・🌈レインボー ${histCount(3)}日・💜アメジスト ${histCount(4)-histCount(5)}日・👑GOD ${histCount(5)-histCount(6)}日${histCount(6)?'・🦄ユニコーン '+histCount(6)+'日':''}）${partySum()?'<br>🥳 パーティ 合計 '+partySum()+'回':''}</div></div>
-      <div class="card"><div style="font-weight:800;font-size:.95rem;text-align:center">${S.pa.emoji} ${S.pa.name}のがんばり</div><div class="calwrap">${papaCalHTML()}</div><div class="mini">連続 ${papaStreak()}日 ／ この16日で ${papaCount()}日</div><div class="mini" style="margin-top:2px;display:flex;gap:12px;justify-content:center;align-items:center"><span><b style="color:var(--coral)">b</b>＝ビーモン</span><span style="display:inline-flex;align-items:center;gap:3px"><span style="background:var(--coral);border-radius:3px;padding:1px 3px;display:inline-flex">${CAR}</span>＝送迎</span><span><b class="ru-g" style="color:#2f5fb3">Р</b>＝ロシア語</span></div></div>
+      <div class="card"><div style="font-weight:800;font-size:.95rem;text-align:center">${S.pa.emoji} ${S.pa.name}のがんばり</div><div class="calwrap">${rsafe('パパのカレンダー',papaCalHTML)}</div><div class="mini">連続 ${papaStreak()}日 ／ この16日で ${papaCount()}日</div><div class="mini" style="margin-top:2px;display:flex;gap:12px;justify-content:center;align-items:center"><span><b style="color:var(--coral)">b</b>＝ビーモン</span><span style="display:inline-flex;align-items:center;gap:3px"><span style="background:var(--coral);border-radius:3px;padding:1px 3px;display:inline-flex">${CAR}</span>＝送迎</span><span><b class="ru-g" style="color:#2f5fb3">Р</b>＝ロシア語</span></div></div>
       <div class="card" style="text-align:center"><div style="font-weight:800;font-size:.95rem">📸 今日の記録</div>${loadPhotos()[today()]?('<img src="'+loadPhotos()[today()]+'" style="max-width:100%;border-radius:10px;margin-top:8px" onclick="viewPhoto(\''+today()+'\')">'):'<div class="mini">音読動画やドリルの写真を残そう</div>'}<div><label class="btn gray" style="display:inline-block;width:auto;padding:10px 14px;margin-top:8px">📷 写真を選ぶ<input type="file" accept="image/*" style="display:none" onchange="addPhoto(event)"></label></div></div>`;
   }
-  document.getElementById('rewardLog').innerHTML=rewardCardHTML();
+  }catch(e){rsafeErr('ホーム',e);}
+  rsafe('ごほうび',function(){document.getElementById('rewardLog').innerHTML=rewardCardHTML();});
   var _ga=document.getElementById('gachaArea');if(_ga)_ga.innerHTML='<div style="text-align:center;margin-top:8px"><button class="btn gacha-btn" '+(S.prog.gacha<=0?'disabled':'')+' onclick="spin()">🎁 ガチャをまわす</button><div class="mini">5日クリアごとに1回まわせるよ（まわせる：'+S.prog.gacha+'回）</div></div>';
   var _ke=document.getElementById('kseArea');if(_ke)_ke.innerHTML='<div class="kse-box"><div><b>👗 きせかえガチャ券</b> 🎟️'+kseLeftN()+'まい'+(kseLimLeft('god')?'・👑'+kseLimLeft('god'):'')+(kseLimLeft('uni')?'・🦄'+kseLimLeft('uni'):'')+'</div><div class="mini" style="text-align:left">🌟1・🌈2・💜3・👑4・🦄5まい（その日のいちばん上の段階で）。👑の日は ビカの表情、🦄の日は 80年代の背景の 限定ガチャ券も！</div><button class="btn ks-open" onclick="ksOpen()">👗 きせかえ・ガチャ</button></div>';
-  renderTabs();uniTheme();
-  renderFlJump();renderRules();
-  checkNewReaction();
+  rsafe('タブ',function(){renderTabs();uniTheme();});
+  rsafe('ルール',function(){renderFlJump();renderRules();});
+  rsafe('応援',checkNewReaction);
+  rsafe('エラー表示',renderErrBox);
   save();maybeSync();
 }
 
@@ -2491,13 +2508,13 @@ function restoreAuto(){var b;try{b=JSON.parse(localStorage.getItem('qb_backup')|
 function restoreUndo(){var u;try{u=JSON.parse(localStorage.getItem('qb_undo')||'null');}catch(e){}if(!u||!u.s){alert('取り消せる操作がありません');return;}if(!confirm('直前の状態（'+_fmtTs(u.t)+'）に戻します。よろしいですか？'))return;if(restoreFrom(u.s)){alert('直前の状態に戻しました');dadClose();}}
 
 /* ---- two-device sync (Firebase Realtime DB) ---- */
-function snapshotState(){return {me:S.me,pa:S.pa,cfg:S.cfg,season:S.season,day:S.day,prog:S.prog,rewards:S.rewards,history:S.history,photoDays:S.photoDays,reactions:S.reactions,papaHistory:S.papaHistory,homework:S.homework,phw:S.phw,bank:S.bank,hwAllSig:S.hwAllSig,bonusLog:S.bonusLog,clog:S.clog,clp:S.clp,kj:S.kj,rd:S.rd,cday:S.cday,kse:S.kse,cfgVer:S.cfgVer,gd:S.gd,ksPa:S.ksPa,tkg:S.tkg};}
+function snapshotState(){return {me:S.me,pa:S.pa,cfg:S.cfg,season:S.season,day:S.day,prog:S.prog,rewards:S.rewards,history:S.history,photoDays:S.photoDays,reactions:S.reactions,papaHistory:S.papaHistory,homework:S.homework,phw:S.phw,bank:S.bank,hwAllSig:S.hwAllSig,bonusLog:S.bonusLog,clog:S.clog,clp:S.clp,kj:S.kj,rd:S.rd,cday:S.cday,kse:S.kse,cfgVer:S.cfgVer,gd:S.gd,ksPa:S.ksPa,tkg:S.tkg,dbg:S.dbg};}
 /* 2026-11-22：同期の巻き戻し対策。
    以前は「最後に送った端末の状態で全部上書き」だったので、しばらく通信が切れていた端末（古い状態のまま）が
    日付が変わった時などに自動で送信すると、ほかの端末の新しい記録（パパの宿題のOKなど）が消えていた。
    いまは「前回そろった状態（base）」と「サーバーの今」と「この端末の今」をくらべ、変わった所だけを合わせて送る（3方向マージ）。
    送信はトランザクション（サーバーの最新を見てから書く仕組み）で行うので、古い状態で上書きできない。 */
-var SKEYS=['me','pa','cfg','season','day','prog','rewards','history','photoDays','reactions','papaHistory','homework','phw','bank','hwAllSig','bonusLog','clog','clp','kj','rd','cday','kse','cfgVer','gd','ksPa','tkg'];
+var SKEYS=['me','pa','cfg','season','day','prog','rewards','history','photoDays','reactions','papaHistory','homework','phw','bank','hwAllSig','bonusLog','clog','clp','kj','rd','cday','kse','cfgVer','gd','ksPa','tkg','dbg'];
 function _sEmp(x){return x===undefined||x===null||(typeof x==='object'&&(Array.isArray(x)?x.length===0:Object.keys(x).length===0));}
 function _sObj(x){return !!x&&typeof x==='object'&&!Array.isArray(x);}
 function _sEq(a,b){if(a===b)return true;if(_sEmp(a)&&_sEmp(b))return true;if(!a||!b||typeof a!=='object'||typeof b!=='object')return false;
@@ -2885,6 +2902,10 @@ function gdCheer(st,isPapa){if(isPapa)return;var k='qb_gdcheer',v=today()+':'+st
 function gdDayKind(k){var c=gdC();if(!c.on||k<c.start||k>today())return '';var g=gdS();if(g.ex[k])return '';
   var rn=c.nn?gdRun(k,1):0,rp=c.pn?gdRun(k,2):0,need=0;if(c.nn&&rn>=c.nn)need=1;if(c.pn&&rp>=c.pn)need=2;if(!need)return '';
   var L=g.log[k]||{};if(L.man||clLevel(k)>=need)return '';return need===2?'z':'k';}
+/* お休みの日だったけど、その日のうちに解除できた日（ナイス・パーフェクトに届いた、またはパパが解除）→ 'k'|'z'。カレンダーにうすく残す（2026-12-04） */
+function gdDayFreed(k){var c=gdC();if(!c.on||k<c.start||k>today())return '';var g=gdS();if(g.ex[k])return '';
+  var rn=c.nn?gdRun(k,1):0,rp=c.pn?gdRun(k,2):0,need=0;if(c.nn&&rn>=c.nn)need=1;if(c.pn&&rp>=c.pn)need=2;if(!need)return '';
+  var L=g.log[k]||{};if(L.man||clLevel(k)>=need)return need===2?'z':'k';return '';}
 function gdPu(){var g=gdS();g.pu=g.pu||{};return g.pu;}
 function gdItems(){var c=gdC(),pu=gdPu(),g=gdS(),e={k:0,z:0,u:0},u={k:0,z:0,u:+g.uu||0},k=c.start,td=today(),i=0;
   if(/^\d{4}-\d{2}-\d{2}$/.test(k))while(k<=td&&i++<800){var l=clLevel(k);if(l>=6)e.u++;else if(l===5)e.z++;else if(l===4)e.k++;k=gdNext(k);}
