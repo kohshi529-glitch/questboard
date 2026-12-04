@@ -819,7 +819,7 @@
     <div class="two"><div><label>本の名前</label><input id="d_rdTitle" type="text" placeholder="赤毛のアン"></div><div><label>全ページ数（わかれば）</label><input id="d_rdTotal" type="number" inputmode="numeric" min="0" placeholder="例 400"></div></div>
     <div class="two"><div><label>1日の目標</label><select id="d_readMin"><option value="5">5ページ</option><option value="10">10ページ</option><option value="15">15ページ</option><option value="20">20ページ</option></select></div><div><label>しおり（いまのページ）</label><input id="d_rdPage" type="number" inputmode="numeric" min="0"></div></div>
     <label style="margin-top:10px">📅 がんばりカレンダーの手直し（過去の日）</label>
-    <p class="hint">機能を追加した日など、判定が実際とずれた過去の日を書きかえます。今日の分は自動で決まります。</p>
+    <p class="hint">機能を追加した日など、判定が実際とずれた過去の日を書きかえます。今日をえらぶと、今日の段階を「少なくともこの段階」にできます（自動の判定がそれより上なら上のほう）。</p>
     <div class="two"><div><input id="d_clDate" type="date"></div><div><select id="d_clLv"><option value="0">お休み</option><option value="1">👍 ナイス</option><option value="2">🌟 パーフェクト</option><option value="3">🌈 レインボー</option><option value="4">💜 アメジスト</option><option value="5">👑 GOD 神セレブレーション</option><option value="6">🦄 ユニコーン</option></select></div></div>
     <button class="btn gray" onclick="clEdit()">📅 この日の判定を書きかえる</button>
     <label style="margin-top:12px">🟥 ケータイお休みルール</label>
@@ -829,6 +829,10 @@
     <label style="margin-top:6px">おやすみ日（大会・発熱・家族の行事など。連続の数に入れない）　※娘の申請はコミットタブで承認できます</label>
     <div class="two"><div><input id="d_gEx" type="date"></div><div style="flex:0 0 auto"><button class="btn gray" style="width:auto;padding:8px 12px" onclick="gdExAdd()">追加</button></div></div>
     <div id="gdExList" class="hint"></div>
+    <label style="margin-top:8px">🦠 お休みの記録の手直し（カレンダーのカビ・ゾンビの印を、日付をえらんで書きかえ）</label>
+    <div class="two"><div><input id="d_gOvD" type="date"></div><div><select id="d_gOv"><option value="">自動（ルールどおり）</option><option value="none">お休みの日にしない（印なし）</option><option value="kf">🦠🔓 カビの日・その日に解除</option><option value="k">🦠 カビの日・解除できなかった</option><option value="zf">🧟🔓 ゾンビの日・その日に解除</option><option value="z">🧟 ゾンビの日・解除できなかった</option></select></div></div>
+    <button class="btn gray" style="margin-top:6px" onclick="gdOvSet()">🦠 この日のお休みの記録を書きかえる</button>
+    <div id="gdOvList" class="hint"></div>
     <label style="margin-top:10px">🔔 申請をパパのスマホにプッシュ通知（ntfy アプリ）</label>
     <p class="hint">iPhone に無料アプリ「ntfy」を入れ、下の通知トピック名を購読すると、娘が申請した瞬間に通知が届きます。トピック名は合言葉なので「生成」で作った推測されにくい名前を使ってください。</p>
     <div class="two"><div><input id="d_ntfy" placeholder="例: qb-xxxxxxxx"></div><div style="flex:0 0 auto"><button class="btn gray" style="width:auto;padding:8px 12px" onclick="genNtfy()">生成</button></div></div>
@@ -1816,11 +1820,11 @@ function ksOpenRender(){var el=document.getElementById('ksBody');if(!el||documen
   el.innerHTML=h;
   ksCompose(m,l).then(function(u){var e=document.getElementById('ksPrevImg');if(e&&u)e.src=u;});}
 
-function clRecord(l){S.clog=S.clog||{};var td=today();if(SYNC.on&&!SYNC.astatReady)return;var _ka=kseGrant(td,l);if(_ka){save();maybeSync();setTimeout(function(){try{showCheer('👗 '+_ka+' ゲット！');}catch(e){}},900);}if(l!==(+S.clog[td]||0)){if(l)S.clog[td]=l;else delete S.clog[td];var ks=Object.keys(S.clog).sort();while(ks.length>400)delete S.clog[ks.shift()];save();maybeSync();setTimeout(function(){try{render();}catch(e){}},0);}}
+function clRecord(l){S.clog=S.clog||{};var td=today();l=Math.max(+l||0,+((S.clman||{})[td])||0); /* 今日をパパが手直しした段階より下にはしない（2026-12-05） */if(SYNC.on&&!SYNC.astatReady)return;var _ka=kseGrant(td,l);if(_ka){save();maybeSync();setTimeout(function(){try{showCheer('👗 '+_ka+' ゲット！');}catch(e){}},900);}if(l!==(+S.clog[td]||0)){if(l)S.clog[td]=l;else delete S.clog[td];var ks=Object.keys(S.clog).sort();while(ks.length>400)delete S.clog[ks.shift()];save();maybeSync();setTimeout(function(){try{render();}catch(e){}},0);}}
 /* パパの手直し：過去の日のカレンダー判定を書きかえる（今日は自動判定のまま） */
 function clEdit(){var k=(document.getElementById('d_clDate').value||'').trim(),lv=+document.getElementById('d_clLv').value||0;if(!/^\d{4}-\d{2}-\d{2}$/.test(k)){alert('日付をえらんでください');return;}
-  if(k>=today()){alert('今日の分は、その日の達成状況で自動で決まります');return;}var nm=['お休み','👍 ナイス','🌟 パーフェクト','🌈 レインボー','💜 アメジスト','👑 GOD 神セレブレーション','🦄 ユニコーン'][lv];if(!confirm(k+' を「'+nm+'」に書きかえますか？'))return;
-  S.clog=S.clog||{};S.clp=S.clp||{};if(lv)S.clog[k]=lv;else delete S.clog[k];kseGrant(k,lv);if(lv>=3){if(!S.clp[k])S.clp[k]={h0:0,n:1};}else delete S.clp[k];
+  if(k>today()){alert('先の日は えらべません');return;}var isT=(k===today());var nm=['お休み','👍 ナイス','🌟 パーフェクト','🌈 レインボー','💜 アメジスト','👑 GOD 神セレブレーション','🦄 ユニコーン'][lv];if(!confirm(k+' を「'+nm+'」に書きかえますか？'))return;
+  S.clog=S.clog||{};S.clp=S.clp||{};if(isT){S.clman=S.clman||{};if(lv)S.clman[k]=lv;else delete S.clman[k];}if(lv)S.clog[k]=lv;else delete S.clog[k];kseGrant(k,lv);if(lv>=3){if(!S.clp[k])S.clp[k]={h0:0,n:1};}else delete S.clp[k];
   save();maybeSync();render();alert(k+' を「'+nm+'」にしました');}
 function clLevel(k){return +((S.clog||{})[k])||0;}
 /* 🌈レインボー（パーフェクト＋宿題1つ以上）でパーティモード。到達した瞬間＋その後宿題が1つ増えるたびに1回。回数は日ごとに記録 */
@@ -2445,7 +2449,7 @@ function render(){
   dl.addEventListener('contextmenu',e=>e.preventDefault());
 })();
 function fillExport(){document.getElementById('d_export').value=cfgExport();}
-function dadOpen(){try{var _t=tkgS();document.getElementById('d_tkgOn').checked=!!_t.on;document.getElementById('d_tkgList').value=_t.list.join('\n');}catch(e){}try{var _k=phwS().kz,_s=document.getElementById('d_kzNext');_s.innerHTML=KZ_T.map(function(t,i){return '<option value="'+i+'">'+kzName(i)+'</option>';}).join('');_s.value=String(Math.min(_k.ng,KZ_T.length-1));document.getElementById('d_kzOn').checked=!!_k.on;document.getElementById('d_kzBook').value=_k.book||'';document.getElementById('d_kzN').value=String(_k.n||2);}catch(e){}try{var _p=phwS();document.getElementById('d_phwOn').checked=!!_p.on;document.getElementById('d_phwBook').value=_p.book||'';var _q=phwPg(_p.ng);document.getElementById('d_phwKai').value=_q.k;document.getElementById('d_phwHalf').value=String(_q.i);document.getElementById('d_phwMax').value=_p.max||20;}catch(e){}try{var _cd=document.getElementById('d_clDate');_cd.value=yesterday();_cd.max=yesterday();document.getElementById('d_clLv').value=String(clLevel(yesterday()));_cd.onchange=function(){document.getElementById('d_clLv').value=String(clLevel(_cd.value));};}catch(e){}
+function dadOpen(){try{gdOvList();}catch(e){}try{var _t=tkgS();document.getElementById('d_tkgOn').checked=!!_t.on;document.getElementById('d_tkgList').value=_t.list.join('\n');}catch(e){}try{var _k=phwS().kz,_s=document.getElementById('d_kzNext');_s.innerHTML=KZ_T.map(function(t,i){return '<option value="'+i+'">'+kzName(i)+'</option>';}).join('');_s.value=String(Math.min(_k.ng,KZ_T.length-1));document.getElementById('d_kzOn').checked=!!_k.on;document.getElementById('d_kzBook').value=_k.book||'';document.getElementById('d_kzN').value=String(_k.n||2);}catch(e){}try{var _p=phwS();document.getElementById('d_phwOn').checked=!!_p.on;document.getElementById('d_phwBook').value=_p.book||'';var _q=phwPg(_p.ng);document.getElementById('d_phwKai').value=_q.k;document.getElementById('d_phwHalf').value=String(_q.i);document.getElementById('d_phwMax').value=_p.max||20;}catch(e){}try{var _cd=document.getElementById('d_clDate');_cd.value=yesterday();_cd.max=yesterday();document.getElementById('d_clLv').value=String(clLevel(yesterday()));_cd.onchange=function(){document.getElementById('d_clLv').value=String(clLevel(_cd.value));};}catch(e){}
   document.getElementById('d_meName').value=S.me.name;document.getElementById('d_meEmoji').value=S.me.emoji;
   document.getElementById('d_paName').value=S.pa.name;document.getElementById('d_paEmoji').value=S.pa.emoji;
   document.getElementById('d_fixed').value=S.cfg.fixed.join('\n');
@@ -2508,13 +2512,13 @@ function restoreAuto(){var b;try{b=JSON.parse(localStorage.getItem('qb_backup')|
 function restoreUndo(){var u;try{u=JSON.parse(localStorage.getItem('qb_undo')||'null');}catch(e){}if(!u||!u.s){alert('取り消せる操作がありません');return;}if(!confirm('直前の状態（'+_fmtTs(u.t)+'）に戻します。よろしいですか？'))return;if(restoreFrom(u.s)){alert('直前の状態に戻しました');dadClose();}}
 
 /* ---- two-device sync (Firebase Realtime DB) ---- */
-function snapshotState(){return {me:S.me,pa:S.pa,cfg:S.cfg,season:S.season,day:S.day,prog:S.prog,rewards:S.rewards,history:S.history,photoDays:S.photoDays,reactions:S.reactions,papaHistory:S.papaHistory,homework:S.homework,phw:S.phw,bank:S.bank,hwAllSig:S.hwAllSig,bonusLog:S.bonusLog,clog:S.clog,clp:S.clp,kj:S.kj,rd:S.rd,cday:S.cday,kse:S.kse,cfgVer:S.cfgVer,gd:S.gd,ksPa:S.ksPa,tkg:S.tkg,dbg:S.dbg};}
+function snapshotState(){return {me:S.me,pa:S.pa,cfg:S.cfg,season:S.season,day:S.day,prog:S.prog,rewards:S.rewards,history:S.history,photoDays:S.photoDays,reactions:S.reactions,papaHistory:S.papaHistory,homework:S.homework,phw:S.phw,bank:S.bank,hwAllSig:S.hwAllSig,bonusLog:S.bonusLog,clog:S.clog,clp:S.clp,kj:S.kj,rd:S.rd,cday:S.cday,kse:S.kse,cfgVer:S.cfgVer,gd:S.gd,ksPa:S.ksPa,tkg:S.tkg,dbg:S.dbg,clman:S.clman};}
 /* 2026-11-22：同期の巻き戻し対策。
    以前は「最後に送った端末の状態で全部上書き」だったので、しばらく通信が切れていた端末（古い状態のまま）が
    日付が変わった時などに自動で送信すると、ほかの端末の新しい記録（パパの宿題のOKなど）が消えていた。
    いまは「前回そろった状態（base）」と「サーバーの今」と「この端末の今」をくらべ、変わった所だけを合わせて送る（3方向マージ）。
    送信はトランザクション（サーバーの最新を見てから書く仕組み）で行うので、古い状態で上書きできない。 */
-var SKEYS=['me','pa','cfg','season','day','prog','rewards','history','photoDays','reactions','papaHistory','homework','phw','bank','hwAllSig','bonusLog','clog','clp','kj','rd','cday','kse','cfgVer','gd','ksPa','tkg','dbg'];
+var SKEYS=['me','pa','cfg','season','day','prog','rewards','history','photoDays','reactions','papaHistory','homework','phw','bank','hwAllSig','bonusLog','clog','clp','kj','rd','cday','kse','cfgVer','gd','ksPa','tkg','dbg','clman'];
 function _sEmp(x){return x===undefined||x===null||(typeof x==='object'&&(Array.isArray(x)?x.length===0:Object.keys(x).length===0));}
 function _sObj(x){return !!x&&typeof x==='object'&&!Array.isArray(x);}
 function _sEq(a,b){if(a===b)return true;if(_sEmp(a)&&_sEmp(b))return true;if(!a||!b||typeof a!=='object'||typeof b!=='object')return false;
@@ -2824,7 +2828,7 @@ function gdNext(k,n){var p=k.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);d.setDat
 /* day の前の日からさかのぼって、段階が need 未満の日が何日続いているか（おやすみ日は飛ばす） */
 function gdRun(day,need){var c=gdC(),g=gdS(),k=gdPrev(day),n=0,i=0;
   while(i++<90&&k>=c.start){if(g.ex[k]){k=gdPrev(k);continue;}if(clLevel(k)<need){n++;k=gdPrev(k);}else break;}return n;}
-function gdState(){var c=gdC();if(!c.on)return {st:'off'};var td=today();if(td<c.start)return {st:'off'};var g=gdS();if(g.ex[td])return {st:'ex'};
+function gdState(){var c=gdC();if(!c.on)return {st:'off'};var td=today();if(td<c.start)return {st:'off'};var g=gdS();if(g.ex[td]||gdOv(td)==='none')return {st:'ex'};
   var lv=clLevel(td),f=+window._passN||_gdN||0,rn=c.nn?gdRun(td,1):0,rp=c.pn?gdRun(td,2):0,L=g.log[td]||{},need=0;
   if(c.nn&&rn>=c.nn)need=1;if(c.pn&&rp>=c.pn)need=2;
   var potN=!!c.nn&&rn+1>=c.nn,potP=!!c.pn&&rp+1>=c.pn,rN=potN&&lv<1,rP=potP&&lv<2;
@@ -2899,11 +2903,20 @@ function gdCheer(st,isPapa){if(isPapa)return;var k='qb_gdcheer',v=today()+':'+st
    カビの日＝👍ナイスなしで入ったケータイお休みの日（緑ヘドロ）で、その日のうちに解除できなかった日。ゾンビの日＝🌟パーフェクトなしで入った同じような日。
    浄化アイテム（ルールの開始日からの がんばりカレンダーで たまる）：💜アメジストの日 → 🧴カビ浄化 1つ ／ 👑GODの日 → 🔆ゾンビ浄化 1つ ／ 🦄ユニコーンの日 → 🦄まとめて浄化 1つ（直近7日の カビ・ゾンビを ぜんぶ）。
    🔆ゾンビ浄化は カビの日にも使える。浄化は カレンダーの記録だけを きれいにする（ケータイお休みルールの数え方は 変わらない）。今日の分は 次の日から浄化できる。 */
-function gdDayKind(k){var c=gdC();if(!c.on||k<c.start||k>today())return '';var g=gdS();if(g.ex[k])return '';
+function gdDayKind(k){var c=gdC();if(!c.on||k<c.start||k>today())return '';var o=gdOv(k);if(o)return (o==='k'||o==='z')?o:'';var g=gdS();if(g.ex[k])return '';
   var rn=c.nn?gdRun(k,1):0,rp=c.pn?gdRun(k,2):0,need=0;if(c.nn&&rn>=c.nn)need=1;if(c.pn&&rp>=c.pn)need=2;if(!need)return '';
   var L=g.log[k]||{};if(L.man||clLevel(k)>=need)return '';return need===2?'z':'k';}
 /* お休みの日だったけど、その日のうちに解除できた日（ナイス・パーフェクトに届いた、またはパパが解除）→ 'k'|'z'。カレンダーにうすく残す（2026-12-04） */
-function gdDayFreed(k){var c=gdC();if(!c.on||k<c.start||k>today())return '';var g=gdS();if(g.ex[k])return '';
+/* パパの手直し（2026-12-05）：S.gd.ov[日付] = 'none'|'k'|'kf'|'z'|'zf'。ルールの計算より優先してカレンダーの印を決める。今日に「解除」「しない」を入れると、今日のロックも外れる */
+function gdOv(k){var g=gdS();return (g.ov&&g.ov[k])||'';}
+var GD_OVN={none:'お休みの日にしない',k:'🦠 カビの日・解除できなかった',kf:'🦠🔓 カビの日・その日に解除',z:'🧟 ゾンビの日・解除できなかった',zf:'🧟🔓 ゾンビの日・その日に解除'};
+function gdOvSet(){var k=(document.getElementById('d_gOvD').value||'').trim(),v=document.getElementById('d_gOv').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(k)){alert('日付をえらんでください');return;}if(k>today()){alert('先の日は えらべません');return;}
+  var g=gdS();g.ov=g.ov||{};if(!confirm(k+' のお休みの記録を「'+(v?GD_OVN[v]:'自動（ルールどおり）')+'」にしますか？'))return;
+  if(v)g.ov[k]=v;else delete g.ov[k];if(k===today()&&(v==='none'||v==='kf'||v==='zf')){g.log[k]=g.log[k]||{};g.log[k].man=1;}
+  save();maybeSync();render();gdOvList();alert(k+' を「'+(v?GD_OVN[v]:'自動（ルールどおり）')+'」にしました');}
+function gdOvDel(k){var g=gdS();if(g.ov)delete g.ov[k];save();maybeSync();render();gdOvList();}
+function gdOvList(){var el=document.getElementById('gdOvList');if(!el)return;var o=gdS().ov||{},ks=Object.keys(o).sort().reverse();el.innerHTML=ks.length?ks.map(function(k){return k+'：'+GD_OVN[o[k]]+' <a href="#" onclick="gdOvDel(\''+k+'\');return false">自動にもどす</a>';}).join('<br>'):'';}
+function gdDayFreed(k){var c=gdC();if(!c.on||k<c.start||k>today())return '';var o=gdOv(k);if(o)return o==='kf'?'k':o==='zf'?'z':'';var g=gdS();if(g.ex[k])return '';
   var rn=c.nn?gdRun(k,1):0,rp=c.pn?gdRun(k,2):0,need=0;if(c.nn&&rn>=c.nn)need=1;if(c.pn&&rp>=c.pn)need=2;if(!need)return '';
   var L=g.log[k]||{};if(L.man||clLevel(k)>=need)return need===2?'z':'k';return '';}
 function gdPu(){var g=gdS();g.pu=g.pu||{};return g.pu;}
