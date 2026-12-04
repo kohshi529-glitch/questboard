@@ -829,8 +829,8 @@
     <label style="margin-top:6px">おやすみ日（大会・発熱・家族の行事など。連続の数に入れない）　※娘の申請はコミットタブで承認できます</label>
     <div class="two"><div><input id="d_gEx" type="date"></div><div style="flex:0 0 auto"><button class="btn gray" style="width:auto;padding:8px 12px" onclick="gdExAdd()">追加</button></div></div>
     <div id="gdExList" class="hint"></div>
-    <label style="margin-top:8px">🦠 カビ・ゾンビの日とロック（🔓🔒）の手直し（日付をえらんで書きかえ）</label>
-    <div class="two"><div><input id="d_gOvD" type="date"></div><div><select id="d_gOv"><option value="">自動（ルールどおり）</option><option value="m:k">🦠 カビの日にする</option><option value="m:z">🧟 ゾンビの日にする</option><option value="m:none">カビ・ゾンビの印なし</option><option value="l:f">🔓 ロックを解除した日にする</option><option value="l:l">🔒 ロックを解除できなかった日にする</option><option value="l:none">ロックの印なし（お休みの日にしない）</option></select></div></div>
+    <label style="margin-top:8px">🦠 カビ・ゾンビの日とお休み（ロック）の手直し（日付をえらんで書きかえ）</label>
+    <div class="two"><div><input id="d_gOvD" type="date"></div><div><select id="d_gOv"><option value="">自動（ルールどおり）</option><option value="m:k">🦠 カビの日にする</option><option value="m:z">🧟 ゾンビの日にする</option><option value="m:none">カビ・ゾンビの印なし</option><option value="l:f">ロックを解除したことにする</option><option value="l:none">お休み（ロック）の日にしない</option></select></div></div>
     <button class="btn gray" style="margin-top:6px" onclick="gdOvSet()">🦠 この日のお休みの記録を書きかえる</button>
     <div id="gdOvList" class="hint"></div>
     <label style="margin-top:10px">🔔 申請をパパのスマホにプッシュ通知（ntfy アプリ）</label>
@@ -2309,7 +2309,7 @@ function frameClass(level){return 'flvl-'+Math.min(10,Math.max(1,level));}
 function frameOrn(level){var t=Math.min(10,level),o='';var topE=t>=9?'🌟':'⭐',botE=t>=9?'💎':'✨';if(t>=3)o+='<span class="orn tl">'+topE+'</span><span class="orn tr">'+topE+'</span>';if(t>=6)o+='<span class="orn bl">'+botE+'</span><span class="orn br">'+botE+'</span>';if(t>=7)o+='<span class="orn crown">👑</span>';return o;}
 function calHTML(){
   const N=16,base=new Date(),tk=today();let cells='';
-  for(let c=1;c<=N;c++){const daysAgo=N-c;const d=new Date(base);d.setDate(base.getDate()-daysAgo);const k=dstr(d);const lvl=clLevel(k);const pic=!!(S.photoDays&&S.photoDays[k]);const rc=!!(S.reactions&&S.reactions[k]);const pn=(lvl>=3)?partyCount(k):0;let gk='',gpu='',glk='';try{gk=gdDayKind(k);gpu=gk&&gdPu()[k];glk=gdLockKind(k);}catch(e){}cells+='<div class="hcell'+(lvl>=6?' uni':lvl>=5?' god':lvl===4?' amethyst':lvl===3?' rainbow':lvl===2?' star':lvl===1?' on':'')+(k===tk?' today':'')+(pic?' pic':'')+(rc?' react':'')+(gk&&!gpu?(gk==='z'?' gdz':' gdk'):'')+(glk==='l'?' gdlk':'')+'" title="'+k+'" onclick="viewPhoto(\''+k+'\')">'+(pn?pn:'')+(gk?'<span class="gdb">'+(gpu?'✨':(gk==='z'?'🧟':'🦠'))+'</span>':'')+(glk?'<span class="gdl">'+(glk==='f'?'🔓':'🔒')+'</span>':'')+'</div>';}
+  for(let c=1;c<=N;c++){const daysAgo=N-c;const d=new Date(base);d.setDate(base.getDate()-daysAgo);const k=dstr(d);const lvl=clLevel(k);const pic=!!(S.photoDays&&S.photoDays[k]);const rc=!!(S.reactions&&S.reactions[k]);const pn=(lvl>=3)?partyCount(k):0;let gk='',gpu='';try{gk=gdDayKind(k);gpu=gk&&gdPu()[k];}catch(e){} /* ロックの🔓🔒はカレンダーに出さない（2026-12-05：解除はナイス以上で必ず起きるので、GODなどの達成の表示をじゃましない） */cells+='<div class="hcell'+(lvl>=6?' uni':lvl>=5?' god':lvl===4?' amethyst':lvl===3?' rainbow':lvl===2?' star':lvl===1?' on':'')+(k===tk?' today':'')+(pic?' pic':'')+(rc?' react':'')+(gk&&!gpu?(gk==='z'?' gdz':' gdk'):'')+'" title="'+k+'" onclick="viewPhoto(\''+k+'\')">'+(pn?pn:'')+(gk?'<span class="gdb">'+(gpu?'✨':(gk==='z'?'🧟':'🦠'))+'</span>':'')+'</div>';}
   const lab=(col,txt,al)=>'<span style="grid-column:'+col+(al?';justify-self:'+al:'')+'">'+txt+'</span>';
   const labels=lab(1,'15日前','start')+lab(6,'10日前')+lab(11,'5日前')+lab(16,'今日','end');
   return '<div class="callabels">'+labels+'</div><div class="calgrid">'+cells+'</div><a class="kiroku-link" href="./kiroku.html">📈 がんばり記録を見る</a>';
@@ -2426,7 +2426,7 @@ function render(){
       </div></div>`;
     stage.innerHTML=`<div class="card"><div style="font-weight:800;font-size:.95rem;text-align:center">📅 がんばりカレンダー</div>
         <div class="calwrap">${rsafe('がんばりカレンダー',calHTML)}</div>${rsafe('浄化アイテム',function(){return (typeof gdPureCardHTML==='function')?gdPureCardHTML():'';})}
-        <div class="legend"><span><i class="l-on"></i>👍ナイス</span><span><i class="l-star"></i>🌟パーフェクト</span><span><i class="l-rainbow"></i>🌈レインボー</span><span><i class="l-amethyst"></i>💜アメジスト</span><span><i class="l-god"></i>👑GOD</span><span><i class="l-uni"></i>🦄ユニコーン</span><span><i class="l-off"></i>お休み</span><span><i class="l-today"></i>今日</span><span>🦠カビの日</span><span>🧟ゾンビの日</span><span>🔓お休みを解除</span><span>🔒解除できず</span><span>✨浄化ずみ</span></div>
+        <div class="legend"><span><i class="l-on"></i>👍ナイス</span><span><i class="l-star"></i>🌟パーフェクト</span><span><i class="l-rainbow"></i>🌈レインボー</span><span><i class="l-amethyst"></i>💜アメジスト</span><span><i class="l-god"></i>👑GOD</span><span><i class="l-uni"></i>🦄ユニコーン</span><span><i class="l-off"></i>お休み</span><span><i class="l-today"></i>今日</span><span>🦠カビの日</span><span>🧟ゾンビの日</span><span>✨浄化ずみ</span></div>
         <div class="mini">この16日で ナイス ${histCount(1)}日（うち 🌟パーフェクト ${histCount(2)}日・🌈レインボー ${histCount(3)}日・💜アメジスト ${histCount(4)-histCount(5)}日・👑GOD ${histCount(5)-histCount(6)}日${histCount(6)?'・🦄ユニコーン '+histCount(6)+'日':''}）${partySum()?'<br>🥳 パーティ 合計 '+partySum()+'回':''}</div></div>
       <div class="card"><div style="font-weight:800;font-size:.95rem;text-align:center">${S.pa.emoji} ${S.pa.name}のがんばり</div><div class="calwrap">${rsafe('パパのカレンダー',papaCalHTML)}</div><div class="mini">連続 ${papaStreak()}日 ／ この16日で ${papaCount()}日</div><div class="mini" style="margin-top:2px;display:flex;gap:12px;justify-content:center;align-items:center"><span><b style="color:var(--coral)">b</b>＝ビーモン</span><span style="display:inline-flex;align-items:center;gap:3px"><span style="background:var(--coral);border-radius:3px;padding:1px 3px;display:inline-flex">${CAR}</span>＝送迎</span><span><b class="ru-g" style="color:#2f5fb3">Р</b>＝ロシア語</span></div></div>
       <div class="card" style="text-align:center"><div style="font-weight:800;font-size:.95rem">📸 今日の記録</div>${loadPhotos()[today()]?('<img src="'+loadPhotos()[today()]+'" style="max-width:100%;border-radius:10px;margin-top:8px" onclick="viewPhoto(\''+today()+'\')">'):'<div class="mini">音読動画やドリルの写真を残そう</div>'}<div><label class="btn gray" style="display:inline-block;width:auto;padding:10px 14px;margin-top:8px">📷 写真を選ぶ<input type="file" accept="image/*" style="display:none" onchange="addPhoto(event)"></label></div></div>`;
@@ -2913,7 +2913,7 @@ function gdDayKind(k){var c=gdC();if(!c.on||k<c.start||k>=today())return '';var 
 function gdMig(){var g=gdS();if(g.ovv===2)return g;g.ovv=2;var o=g.ov||{},n={},l=g.ol||{};for(var k in o){var v=o[k];if(v==='kf'||v==='k')n[k]='k';else if(v==='zf'||v==='z')n[k]='z';else if(v==='none')l[k]='none';}g.ov=n;g.ol=l;return g;}
 function gdOv(k){var g=gdMig();return (g.ov&&g.ov[k])||'';}
 function gdOl(k){var g=gdMig();return (g.ol&&g.ol[k])||'';}
-var GD_OVN={k:'🦠 カビの日にする',z:'🧟 ゾンビの日にする',none:'カビ・ゾンビの印なし'},GD_OLN={f:'🔓 ロックを解除した日にする',l:'🔒 ロックを解除できなかった日にする',none:'ロックの印なし（お休みの日にしない）'};
+var GD_OVN={k:'🦠 カビの日にする',z:'🧟 ゾンビの日にする',none:'カビ・ゾンビの印なし'},GD_OLN={f:'ロックを解除したことにする',l:'ロック解除できなかったことにする',none:'お休み（ロック）の日にしない'};
 function gdOvSet(){var k=(document.getElementById('d_gOvD').value||'').trim(),v=document.getElementById('d_gOv').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(k)){alert('日付をえらんでください');return;}if(k>today()){alert('先の日は えらべません');return;}
   var g=gdMig(),nm=v===''?'自動（ルールどおり）':v.charAt(0)==='m'?GD_OVN[v.slice(2)]:GD_OLN[v.slice(2)];if(!confirm(k+' を「'+nm+'」にしますか？'))return;g.ov=g.ov||{};g.ol=g.ol||{};
   if(v===''){delete g.ov[k];delete g.ol[k];}else if(v.charAt(0)==='m')g.ov[k]=v.slice(2);else{g.ol[k]=v.slice(2);if(k===today()&&(v==='l:f'||v==='l:none')){g.log[k]=g.log[k]||{};g.log[k].man=1;}}
@@ -2994,7 +2994,7 @@ function renderGuardRule(){var el=document.getElementById('gdRuleCard');if(!el)r
     +'・お休みの日は 📱スマホ時間の「パパにお願いする」も お休み。<b>ためた時間は 消えないよ</b>。<br>'
     +'・解除の条件に とどいたら、その場で解除！「緑ヘドロをやっつけた！」「ゾンビをやっつけた！」が出て、パパに知らせが とどくよ（ケータイのロックは パパが外すよ）。</div>'
     +'<div class="rl-n" style="margin-top:10px">🧪 <b>カビの日・ゾンビの日と 浄化アイテム</b></div>'
-    +'<div class="rl-n" style="margin:0 0 6px">次の日がケータイお休みになった日は、がんばりカレンダーに <b>🦠カビの日</b>（👍ナイスなしだった日）・<b>🧟ゾンビの日</b>（🌟パーフェクトなしが続いた日）として のこるよ。お休みの日は、その日のうちに解除できたら <b>🔓</b>、できなかったら <b>🔒</b>。アイテムを使うと ✨ きれいにできる。</div>'
+    +'<div class="rl-n" style="margin:0 0 6px">次の日がケータイお休みになった日は、がんばりカレンダーに <b>🦠カビの日</b>（👍ナイスなしだった日）・<b>🧟ゾンビの日</b>（🌟パーフェクトなしが続いた日）として のこるよ。アイテムを使うと ✨ きれいにできる。</div>'
     +'<table class="rl-t"><tr><th>カレンダー</th><th>もらえるアイテム</th><th>きれいにできる日</th></tr>'
     +'<tr><td>💜アメジスト</td><td>🧴カビ浄化 1つ</td><td>🦠カビの日 1日</td></tr>'
     +'<tr><td>👑GOD</td><td>🔆ゾンビ浄化 1つ</td><td>🧟ゾンビの日 か 🦠カビの日 1日</td></tr>'
