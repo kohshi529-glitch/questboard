@@ -148,6 +148,24 @@ window.QB_APP='ruvocab';
   .sc-bar{flex:1;height:9px;background:var(--line);border-radius:999px;overflow:hidden}
   .sc-fill{height:100%;background:var(--sc);width:0%;transition:width .4s}
   .sc-clear{font-size:13px;color:var(--good);font-weight:800}
+  /* ユニット一覧（ページ上） */
+  .uidx{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:10px 10px 9px;margin:0 0 12px}
+  .uidx-h{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;color:var(--ink-soft);margin:0 2px 8px}
+  .uidx-h small{font-size:10.5px;color:var(--ink-faint);font-weight:700}
+  .uidx-c{white-space:nowrap}
+  .uidx-g{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+  .uchip{position:relative;overflow:hidden;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:4px 0 6px;font-family:var(--body);cursor:pointer;text-align:center;color:var(--ink);line-height:1.15}
+  .uchip b{display:block;font-size:14px;font-weight:800}
+  .uchip span{display:block;font-size:10.5px;font-weight:800;color:var(--ink-faint)}
+  .uchip i{position:absolute;left:0;bottom:0;height:4px;background:var(--sc)}
+  .uchip.clr{border-color:var(--sc)}
+  .uchip.clr span{color:var(--good)}
+  .uchip.nx{outline:2.5px solid var(--sc);outline-offset:1px}
+  .uchip:active{transform:translateY(1px)}
+  .stage-card.flash{animation:scFlash 1.3s ease-out}
+  @keyframes scFlash{0%,40%{box-shadow:0 0 0 4px var(--sc)}100%{box-shadow:var(--shadow)}}
+  .uup{position:fixed;right:14px;bottom:18px;z-index:60;border:none;border-radius:999px;padding:10px 14px;font-weight:800;font-size:13px;background:#283042;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s;font-family:var(--body)}
+  .uup.show{opacity:.92;pointer-events:auto}
   .home-tip{text-align:center;font-size:13.5px;color:var(--ink-faint);margin-top:18px;line-height:1.6}
 
   /* study */
@@ -242,8 +260,10 @@ window.QB_APP='ruvocab';
     <h1 id="h1">ロシア語クエスト 🇷🇺</h1>
   </header>
 
+  <button id="uupBtn" class="uup" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ 一覧</button>
   <!-- HOME -->
   <div id="home">
+    <div class="uidx" id="unitIdx"></div>
     <div class="goalbox">
       <div class="goal-top"><span>🎯 日常会話の目安</span><span class="goal-v">約1,000語</span></div>
       <div class="goal-main"><span id="ovCount">0</span> <span class="goal-unit">語 覚えた</span></div>
@@ -1398,7 +1418,7 @@ function renderHome(){
   var html=STAGES.map(function(s,i){
     var k=stageKnown(s), t=s.words.length, pct=Math.round(k/t*100), clear=(k===t);
     var stars='★'.repeat(s.stars)+'☆'.repeat(5-s.stars);
-    return '<button class="stage-card" style="--sc:'+s.color+'" onclick="openStage('+i+')">'
+    return '<button class="stage-card" id="st'+i+'" style="--sc:'+s.color+'" onclick="openStage('+i+')">'
       +'<div class="sc-top"><span class="sc-name">'+s.name+'</span><span class="sc-stars">'+stars+'</span></div>'
       +'<div class="sc-sub">'+s.sub+' ・ '+t+'語</div>'
       +'<div class="sc-prog"><span>覚えた '+k+' / '+t+'</span><div class="sc-bar"><div class="sc-fill" style="width:'+pct+'%"></div></div>'
@@ -1406,7 +1426,20 @@ function renderHome(){
       +'</button>';
   }).join('');
   document.getElementById('stageList').innerHTML=html;
+  renderUnitIdx();
 }
+/* ユニット一覧（ページ上の進みぐあい・タップでそのユニットへジャンプ）2026-12-05 */
+var UNIT_WORD=((STAGES[0].name.match(/^(\D+?)\d/)||[])[1]||'ユニット');
+function renderUnitIdx(){var el=document.getElementById('unitIdx');if(!el)return;var clr=0,nx=-1;
+  var g=STAGES.map(function(s,i){var k=stageKnown(s),t=s.words.length,pct=Math.round(k/t*100),c=(k===t);if(c)clr++;else if(nx<0)nx=i;
+    var num=(s.name.match(/\d+/)||[String(i+1)])[0];
+    return '<button class="uchip'+(c?' clr':'')+'" style="--sc:'+s.color+'" title="'+s.name+'" onclick="goUnit('+i+')"><b>'+num+'</b><span>'+(c?'⭐':pct+'%')+'</span><i style="width:'+pct+'%"></i></button>';});
+  if(nx>=0)g[nx]=g[nx].replace('class="uchip','class="uchip nx');
+  el.innerHTML='<div class="uidx-h"><span>📚 '+UNIT_WORD+'の進みぐあい <small>タップでジャンプ</small></span><span class="uidx-c">クリア '+clr+'/'+STAGES.length+'</span></div><div class="uidx-g" style="grid-template-columns:repeat('+((STAGES.length%5===0&&STAGES.length%6!==0)?5:6)+',1fr)">'+g.join('')+'</div>';
+  uupCheck();}
+function goUnit(i){var e=document.getElementById('st'+i);if(!e)return;e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash');}
+function uupCheck(){var b=document.getElementById('uupBtn'),el=document.getElementById('unitIdx'),h=document.getElementById('home');if(!b||!el)return;var on=h&&!h.hidden&&window.scrollY>el.offsetTop+el.offsetHeight;b.classList.toggle('show',!!on);}
+window.addEventListener('scroll',uupCheck,{passive:true});
 
 function openStage(i){si=i;order=STAGES[i].words.map(function(_,n){return n;});idx=0;filterOn=false;
   document.getElementById('home').hidden=true;document.getElementById('study').hidden=false;

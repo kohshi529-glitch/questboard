@@ -148,6 +148,24 @@ window.QB_APP='vocab';
   .sc-bar{flex:1;height:9px;background:var(--line);border-radius:999px;overflow:hidden}
   .sc-fill{height:100%;background:var(--sc);width:0%;transition:width .4s}
   .sc-clear{font-size:13px;color:var(--good);font-weight:800}
+  /* ユニット一覧（ページ上） */
+  .uidx{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:10px 10px 9px;margin:0 0 12px}
+  .uidx-h{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;color:var(--ink-soft);margin:0 2px 8px}
+  .uidx-h small{font-size:10.5px;color:var(--ink-faint);font-weight:700}
+  .uidx-c{white-space:nowrap}
+  .uidx-g{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+  .uchip{position:relative;overflow:hidden;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:4px 0 6px;font-family:var(--body);cursor:pointer;text-align:center;color:var(--ink);line-height:1.15}
+  .uchip b{display:block;font-size:14px;font-weight:800}
+  .uchip span{display:block;font-size:10.5px;font-weight:800;color:var(--ink-faint)}
+  .uchip i{position:absolute;left:0;bottom:0;height:4px;background:var(--sc)}
+  .uchip.clr{border-color:var(--sc)}
+  .uchip.clr span{color:var(--good)}
+  .uchip.nx{outline:2.5px solid var(--sc);outline-offset:1px}
+  .uchip:active{transform:translateY(1px)}
+  .stage-card.flash{animation:scFlash 1.3s ease-out}
+  @keyframes scFlash{0%,40%{box-shadow:0 0 0 4px var(--sc)}100%{box-shadow:var(--shadow)}}
+  .uup{position:fixed;right:14px;bottom:18px;z-index:60;border:none;border-radius:999px;padding:10px 14px;font-weight:800;font-size:13px;background:#283042;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s;font-family:var(--body)}
+  .uup.show{opacity:.92;pointer-events:auto}
   .home-tip{text-align:center;font-size:13.5px;color:var(--ink-faint);margin-top:18px;line-height:1.6}
 
   /* study */
@@ -232,6 +250,7 @@ window.QB_APP='vocab';
   .q-again{background:var(--accent);color:#fff;box-shadow:0 3px 0 var(--accent-d)}
   .q-home{background:var(--card2);color:var(--ink-soft);border:1.5px solid var(--line2)}
   .q-again:active,.q-home:active{transform:translateY(1px)}
+.qmedal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:999;pointer-events:none;background:rgba(255,248,225,.55);animation:qmBg 1.9s ease forwards}.qmedal .box{text-align:center;background:#fff;border-radius:24px;padding:22px 26px 18px;box-shadow:0 10px 30px rgba(183,121,31,.35);border:3px solid #f2c94c;animation:qmPop 1.9s cubic-bezier(.2,1.4,.4,1) forwards;max-width:84vw}.qmedal .md{font-size:84px;line-height:1;display:inline-block;animation:qmSpin 1s ease-out}.qmedal .t1{font-weight:900;font-size:22px;color:#b7791f;margin-top:8px}.qmedal .t2{font-weight:800;font-size:18px;color:#333;margin-top:4px;word-break:break-word}.qmedal .t3{font-weight:700;font-size:13px;color:#8a7d64;margin-top:6px}@keyframes qmPop{0%{transform:scale(.3);opacity:0}18%{transform:scale(1.08);opacity:1}30%{transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:scale(.96)}}@keyframes qmSpin{0%{transform:rotateY(0) scale(.6)}100%{transform:rotateY(720deg) scale(1)}}@keyframes qmBg{0%{opacity:0}12%{opacity:1}85%{opacity:1}100%{opacity:0}}
 </style>
 
 <div class="wrap">
@@ -241,8 +260,10 @@ window.QB_APP='vocab';
     <h1 id="h1">単語カード 🔤</h1>
   </header>
 
+  <button id="uupBtn" class="uup" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ 一覧</button>
   <!-- HOME -->
   <div id="home">
+    <div class="uidx" id="unitIdx"></div>
     <div class="goalbox">
       <div class="goal-top"><span>🎯 合格までの目標</span><span class="goal-v">約1,900語</span></div>
       <div class="goal-main"><span id="ovCount">0</span> <span class="goal-unit">語 覚えた</span></div>
@@ -1186,7 +1207,7 @@ function renderHome(){
   var html=STAGES.map(function(s,i){
     var k=stageKnown(s), t=s.words.length, pct=Math.round(k/t*100), clear=(k===t);
     var stars='★'.repeat(s.stars)+'☆'.repeat(5-s.stars);
-    return '<button class="stage-card" style="--sc:'+s.color+'" onclick="openStage('+i+')">'
+    return '<button class="stage-card" id="st'+i+'" style="--sc:'+s.color+'" onclick="openStage('+i+')">'
       +'<div class="sc-top"><span class="sc-name">'+s.name+'</span><span class="sc-stars">'+stars+'</span></div>'
       +'<div class="sc-sub">'+s.sub+' ・ '+t+'語</div>'
       +'<div class="sc-prog"><span>覚えた '+k+' / '+t+'</span><div class="sc-bar"><div class="sc-fill" style="width:'+pct+'%"></div></div>'
@@ -1194,7 +1215,20 @@ function renderHome(){
       +'</button>';
   }).join('');
   document.getElementById('stageList').innerHTML=html;
+  renderUnitIdx();
 }
+/* ユニット一覧（ページ上の進みぐあい・タップでそのユニットへジャンプ）2026-12-05 */
+var UNIT_WORD=((STAGES[0].name.match(/^(\D+?)\d/)||[])[1]||'ユニット');
+function renderUnitIdx(){var el=document.getElementById('unitIdx');if(!el)return;var clr=0,nx=-1;
+  var g=STAGES.map(function(s,i){var k=stageKnown(s),t=s.words.length,pct=Math.round(k/t*100),c=(k===t);if(c)clr++;else if(nx<0)nx=i;
+    var num=(s.name.match(/\d+/)||[String(i+1)])[0];
+    return '<button class="uchip'+(c?' clr':'')+'" style="--sc:'+s.color+'" title="'+s.name+'" onclick="goUnit('+i+')"><b>'+num+'</b><span>'+(c?'⭐':pct+'%')+'</span><i style="width:'+pct+'%"></i></button>';});
+  if(nx>=0)g[nx]=g[nx].replace('class="uchip','class="uchip nx');
+  el.innerHTML='<div class="uidx-h"><span>📚 '+UNIT_WORD+'の進みぐあい <small>タップでジャンプ</small></span><span class="uidx-c">クリア '+clr+'/'+STAGES.length+'</span></div><div class="uidx-g" style="grid-template-columns:repeat('+((STAGES.length%5===0&&STAGES.length%6!==0)?5:6)+',1fr)">'+g.join('')+'</div>';
+  uupCheck();}
+function goUnit(i){var e=document.getElementById('st'+i);if(!e)return;e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash');}
+function uupCheck(){var b=document.getElementById('uupBtn'),el=document.getElementById('unitIdx'),h=document.getElementById('home');if(!b||!el)return;var on=h&&!h.hidden&&window.scrollY>el.offsetTop+el.offsetHeight;b.classList.toggle('show',!!on);}
+window.addEventListener('scroll',uupCheck,{passive:true});
 
 function openStage(i){si=i;order=STAGES[i].words.map(function(_,n){return n;});idx=0;filterOn=false;
   document.getElementById('home').hidden=true;document.getElementById('study').hidden=false;
@@ -1311,16 +1345,21 @@ function renderQ(){
   document.getElementById('qPos').textContent=(QZ.i+1)+' / '+QZ.qs.length;
   document.getElementById('qRight').textContent='正解 '+QZ.right;
   document.getElementById('qFill').style.width=(QZ.i/QZ.qs.length*100)+'%';}
+/* 🏅 3回つづけて正解した瞬間に マスターのメダルを表示（2026-11-28） */
+function qMedalShow(w){var o=document.getElementById('qMedal');if(o)o.remove();o=document.createElement('div');o.id='qMedal';o.className='qmedal';
+  o.innerHTML='<div class="box"><div class="md">🏅</div><div class="t1">マスター達成！</div><div class="t2">'+w+'</div><div class="t3">3回つづけて正解 → もう検問に出ないよ</div></div>';
+  document.body.appendChild(o);try{if(navigator.vibrate)navigator.vibrate([60,40,120]);}catch(e){}setTimeout(function(){try{o.remove();}catch(e){}},1950);}
 function answerQ(t,btn){
   if(QZ.answered)return;QZ.answered=true;
   var c=QZ.qs[QZ.i],correct=QANS(c);
   var btns=document.querySelectorAll('#qChoices .q-choice');
   for(var k=0;k<btns.length;k++){btns[k].disabled=true;if(btns[k].textContent===correct)btns[k].classList.add('ok');}
   QZ.res.push([c.w,t===correct?1:0]);
-  if(t===correct){QZ.right++;document.getElementById('qFb').textContent='⭕ 正解！';}
+  var _mNow=false;if(t===correct){var _mv=(loadQuiz().m||{})[c.w];if(typeof _mv!=='number'||_mv<0)_mv=0;_mNow=(_mv+1>=QM_N);}
+  if(t===correct){QZ.right++;document.getElementById('qFb').textContent=_mNow?'⭕ 正解！ 🏅 マスター達成！':'⭕ 正解！';if(_mNow)qMedalShow(c.w);}
   else{btn.classList.add('ng');document.getElementById('qFb').innerHTML='❌ 正解は「'+correct+'」';}
   document.getElementById('qRight').textContent='正解 '+QZ.right;
-  setTimeout(function(){QZ.i++;if(QZ.i<QZ.qs.length)renderQ();else finishQuiz();},1000);}
+  setTimeout(function(){QZ.i++;if(QZ.i<QZ.qs.length)renderQ();else finishQuiz();},_mNow?2000:1000);}
 function finishQuiz(){
   var n=QZ.qs.length,r=QZ.right,pct=Math.round(r/n*100);
   var q=loadQuiz();q.tests=(q.tests||0)+1;if(r===n)q.perfects=(q.perfects||0)+1;q.bestPct=Math.max(q.bestPct||0,pct);q.last={s:r,t:n};q.updated=Date.now();var _hd=qTodayStr();if(!q.hist||q.hist.d!==_hd)q.hist={d:_hd,r:[]};q.hist.r.push([r,n,q.updated]);if(q.hist.r.length>30)q.hist.r=q.hist.r.slice(-30);
