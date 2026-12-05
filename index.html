@@ -1787,7 +1787,10 @@ var FRC={};
 function frSrc(id){var ids=frLookIds(id),base='./fr-'+frNm(id)+'.png';if(!ids.length)return base;var key=id+'|'+ids.join(',');if(FRC[key])return FRC[key];frCompose(id,ids,key);return base;}
 function frCompose(id,ids,key){Promise.all(['./fr-'+frNm(id)+'.png'].concat(ids.map(function(p){return './fr-'+frNm(id)+'-'+p+'.png';})).map(ksLoad)).then(function(ims){if(!ims[0])return;var c=document.createElement('canvas');c.width=ims[0].width;c.height=ims[0].height;var g=c.getContext('2d');
   ims.forEach(function(im){if(im)g.drawImage(im,0,0,c.width,c.height);});try{FRC[key]=c.toDataURL('image/png');}catch(e){return;}document.querySelectorAll('img[data-fr="'+id+'"]').forEach(function(e){e.src=FRC[key];});});}
-function frImgHTML(cls){var c=frCur();if(!c)return '';var im='<img class="'+cls+'" data-fr="'+c+'" src="'+frSrc(c)+'" alt="" onerror="this.remove()">';
+/* 絵の左右に余白を足した子（はみ出す飾りのため）は、余白の分だけ外側へずらして、体の位置をほかの子とそろえる。値＝片側の余白÷絵の高さ（2026-12-05） */
+var FR_SIDE={fr_scoot:140/512};
+function frSideStyle(c,cls){var r=FR_SIDE[c]||0;if(!r)return '';var h=cls==='hero-fr'?70:(cls==='fr-prev'?138:0);if(!h)return '';var m=Math.round(r*h);return ' style="margin-left:-'+m+'px;margin-right:-'+m+'px"';}
+function frImgHTML(cls){var c=frCur();if(!c)return '';var im='<img class="'+cls+'" data-fr="'+c+'" src="'+frSrc(c)+'" alt=""'+frSideStyle(c,cls)+' onerror="this.remove()">';
   return cls==='hero-fr'?'<span class="hero-frw" id="heroFr" onclick="event.stopPropagation();frCard()">'+im+(_frBub.u>Date.now()?'<span class="fr-bub" style="animation:none">'+esc(_frBub.t)+'</span>':'')+'</span>':im;}
 var _frBub={t:'',u:0};
 function frSet(id){frS().cur=id;frDyMark();save();maybeSync();ksOpenRender();render();}
@@ -2223,6 +2226,12 @@ function renderPass(){var el=document.getElementById('passCard');if(!el)return;
   /* 🪽 ペガサス（2026-12-05）：🦄ユニコーンの条件 ＋（A ②の検問（英単語か語彙）で満点 または B 20時までに🦄） */
   if(compV&&compK&&Q.c.done)pegMarkComp();var pegA=false,pegB=false;
   if(lvl===6){pegA=['vocab','jvocab'].some(function(k){return qbQuizToday(k).some(function(a){return a[1]>=min&&a[0]===a[1];});});pegB=pegTimeOk();if(pegA||pegB)lvl=7;}
+  /* のこりの わくを クリアしたら 何になるか（宿題OKなど いまの積み上げで見込む）2026-12-05 */
+  var projL=0,projNeed='';if(!all){var _hq={};for(var _i in Q)_hq[_i]=Q[_i].done;var _miss=[];
+    slots.forEach(function(s){if(!s.items.some(function(i){return Q[i].done;})){_hq[s.items[0]]=true;_miss.push(s.items.length>1?s.items.map(function(i){return QNAME[i];}).join(' か '):QNAME[s.items[0]]);}});
+    var _cv=_hq.v&&_hq.j,_ck=kon?(_hq.k&&_hq.r):_hq.r,_pl=_hwN+(_cv?1:0)+(kon&&_ck?1:0);
+    projL=(_pl>=4&&(_cv||_ck))?((_cv&&_ck)?6:5):_pl>=3?4:_pl>=2?3:2;projNeed=_miss.join('・');}
+  var LVN=['','👍ナイス','🌟パーフェクト','🌈レインボー','💜アメジスト','👑GOD','🦄ユニコーン','🪽ペガサス'];
   clRecord(lvl);flagCheck(lvl);partyTrack(lvl,_hwN);amTrack(lvl);godTrack(lvl);uniTrack(lvl);uniTheme();
   var PL='宿題OKか ②③の のこり';
   var uniNeed=[compV?'':'②の '+remV,compK?'':'③の '+remK].filter(Boolean).join('・');
@@ -2233,8 +2242,8 @@ function renderPass(){var el=document.getElementById('passCard');if(!el)return;
     :lvl===4?(isPapa?'<div class="ps-msg am">💜 今日はアメジスト・パーティ '+partyCount(today())+'回・'+godNeed+'で👑GOD</div>':'<div class="ps-msg am">💜 アメジスト！最高の一日 🏆<br><span style="font-size:.8rem">'+godNeed+'で 👑GOD 神セレブレーション</span></div>')
     :lvl===3?(isPapa?'<div class="ps-msg">🌈 今日はレインボー・パーティ '+partyCount(today())+'回・あと1つ（'+PL+'）で💜</div>':'<div class="ps-msg">🌈 レインボー！パーティ '+partyCount(today())+'回目 🥳<br><span style="font-size:.8rem">あと1つ（'+PL+'）で 💜アメジスト</span></div>')
     :lvl===2?(isPapa?'<div class="ps-msg">🌟 今日はパーフェクト・あと'+(2-plus)+'つ（'+PL+'）でレインボー</div>':'<div class="ps-msg">🌟 パーフェクト！<br><span style="font-size:.8rem">あと'+(2-plus)+'つ（'+PL+'）で 🌈レインボー</span></div>')
-    :lvl===1?(isPapa?'<div class="ps-msg">👍 今日はナイス・あと1つでパーフェクト</div>':'<div class="ps-msg">👍 ナイス！あと1つでパーフェクト🌟</div>')
-    :'<div class="ps-tip">2つで👍ナイス・3つで🌟パーフェクト</div>';
+    :lvl===1?(isPapa?'<div class="ps-msg">👍 今日はナイス・あと1つ（'+projNeed+'）で'+LVN[projL]+(projL>2?'（宿題OK・②③の のこりの積み上げで パーフェクトをとびこえ）':'')+'</div>':'<div class="ps-msg">👍 ナイス！あと1つ（'+projNeed+'）で '+LVN[projL]+'！'+(projL>2?'<br><span style="font-size:.8rem">宿題OKや ②③の のこりの 積み上げで パーフェクトを とびこえるよ</span>':'')+'</div>')
+    :'<div class="ps-tip">2つで👍ナイス・3つで'+(projL>2?LVN[projL]+'（宿題OK・②③の のこりの積み上げで パーフェクトをとびこえ）':'🌟パーフェクト')+'</div>';
   window._passN=n;_gdN=n;setTimeout(renderTabs,0);
   el.innerHTML='<div class="card pscard'+(all?' on':'')+'"><div class="v-h"><span>🎯 今日のコミットライン</span><span class="v-count">'+n+' / 3</span></div><div class="ps-line">3つのわくをクリア（くわしくは📋ルールのタブ）</div>'+rowsH+msg+bonusHTML(n,all,isPapa)+'</div>';
   bonusCheer(isPapa);
