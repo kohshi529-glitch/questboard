@@ -1735,8 +1735,8 @@ function kseTotal(){return kseEarnedN();}
    絵：fr-<id>.png（リポジトリ直下）。絵ができた子の id を FR_READY に足すと ガチャに入る（アバター作成セッションの担当）。
    記録：S.kse.fr = {gl:{記録キー:id}, cur:'つれて歩く id'} */
 var FR_START='2026-12-05';
-var FRIENDS=[{id:'fr_rain',n:'あまつぶ',e:'☔',d:'黄色いレインコートの 雨の日カピ'},{id:'fr_yuzu',n:'ゆずまる',e:'🍋',d:'ゆず湯あがりの ほかほかカピ'},{id:'fr_chef',n:'ピッツァ',e:'🍕',d:'ピザが とくいな コックさん'},{id:'fr_star',n:'きらり',e:'⭐',d:'星のマントの 魔法つかい'},{id:'fr_dance',n:'ステップ',e:'💃',d:'くるくる おどる ダンサー'},{id:'fr_baby',n:'ねむねむ',e:'🍼',d:'いつも ねむい 赤ちゃんカピ'}];
-var FR_READY=['fr_rain','fr_yuzu','fr_chef','fr_star','fr_dance','fr_baby'];
+var FRIENDS=[{id:'fr_rain',n:'あまつぶ',e:'☔',d:'黄色いレインコートの 雨の日カピ'},{id:'fr_yuzu',n:'ゆずまる',e:'🍋',d:'ゆず湯あがりの ほかほかカピ'},{id:'fr_chef',n:'ピッツァ',e:'🍕',d:'ピザが とくいな コックさん'},{id:'fr_star',n:'きらり',e:'⭐',d:'星のマントの 魔法つかい'},{id:'fr_dance',n:'ステップ',e:'💃',d:'くるくる おどる ダンサー'},{id:'fr_baby',n:'ねむねむ',e:'🍼',d:'いつも ねむい 赤ちゃんカピ'},{id:'fr_scoot',n:'ブンブン',e:'🛵',d:'スクーターで どこでも いく カピ'}];
+var FR_READY=['fr_rain','fr_yuzu','fr_chef','fr_star','fr_dance','fr_baby','fr_scoot'];
 /* --- なかよし度・なかまのきせかえ（2026-12-05 第2段） ---
    なかよしポイント：その日の最後につれていた なかまに、カレンダー段階 🌟ナイス=1・パーフェクト以上=2（S.kse.fr.dy と S.clog から毎回計算、保存しない）
    ハート ♡1〜♡5（3・8・15・25・40ポイント）。♡が1つ上がるごとに そのなかまの部品を1つもらえる（FR_PARTS の順）
@@ -1750,8 +1750,9 @@ var FR_PARTS={ /* [部品id, 名前, 絵文字]。並び＝もらう順（♡1�
   fr_chef:[['f_grin','にんまり','😏'],['h_tomato','トマトのピン','🍅'],['n_scarf','赤いチェックのスカーフ','🧣'],['f_wow','びっくり','😲'],['h_basil','バジルの葉の飾り','🌿']],
   fr_star:[['f_wink','ウインク','😉'],['h_tiara','三日月のティアラ','🌙'],['n_pendant','星のペンダント','⭐'],['f_sparkle','きらきら目','🤩'],['h_pin','星のヘアピン','✨']],
   fr_dance:[['f_cool','すまし顔','😌'],['h_rose','バラの髪かざり','🌹'],['n_pearl','パールのネックレス','⚪'],['f_wink','ウインク','😉'],['h_tiara','小さなティアラ','👑']],
-  fr_baby:[['f_awake','おめめぱっちり','👀'],['h_nightcap','ナイトキャップ','🌙'],['n_bib','星もようのよだれかけ','⭐'],['f_yawn','あくび','🥱'],['h_chick','ひよこ','🐣']]};
-var FR_PART_READY=['fr_rain:f_smile','fr_rain:h_hydrangea','fr_rain:n_scarf','fr_rain:f_wow','fr_rain:h_crown','fr_yuzu:f_dreamy','fr_yuzu:h_leaf','fr_yuzu:n_bell','fr_yuzu:f_wink','fr_yuzu:h_duck','fr_chef:f_grin','fr_chef:h_tomato','fr_chef:n_scarf','fr_chef:f_wow','fr_chef:h_basil','fr_star:f_wink','fr_star:h_tiara','fr_star:n_pendant','fr_star:f_sparkle','fr_star:h_pin','fr_dance:f_cool','fr_dance:f_wink','fr_dance:h_rose','fr_dance:n_pearl','fr_dance:h_tiara','fr_baby:f_awake','fr_baby:h_nightcap','fr_baby:n_bib','fr_baby:f_yawn','fr_baby:h_chick'];
+  fr_baby:[['f_awake','おめめぱっちり','👀'],['h_nightcap','ナイトキャップ','🌙'],['n_bib','星もようのよだれかけ','⭐'],['f_yawn','あくび','🥱'],['h_chick','ひよこ','🐣']],
+  fr_scoot:[['f_smile','にっこり','😄'],['h_helmet','ヘルメット','⛑️'],['n_muffler','なびくマフラー','🧣'],['f_breeze','かぜの かお','🌬️'],['h_goggles','ゴーグル','🥽']]};
+var FR_PART_READY=['fr_rain:f_smile','fr_rain:h_hydrangea','fr_rain:n_scarf','fr_rain:f_wow','fr_rain:h_crown','fr_yuzu:f_dreamy','fr_yuzu:h_leaf','fr_yuzu:n_bell','fr_yuzu:f_wink','fr_yuzu:h_duck','fr_chef:f_grin','fr_chef:h_tomato','fr_chef:n_scarf','fr_chef:f_wow','fr_chef:h_basil','fr_star:f_wink','fr_star:h_tiara','fr_star:n_pendant','fr_star:f_sparkle','fr_star:h_pin','fr_dance:f_cool','fr_dance:f_wink','fr_dance:h_rose','fr_dance:n_pearl','fr_dance:h_tiara','fr_baby:f_awake','fr_baby:h_nightcap','fr_baby:n_bib','fr_baby:f_yawn','fr_baby:h_chick','fr_scoot:f_smile','fr_scoot:h_helmet','fr_scoot:n_muffler','fr_scoot:f_breeze','fr_scoot:h_goggles'];
 var FR_CATS=[['f','かお','😊'],['h','あたま','🎀'],['n','くび','🧣']];
 var FR_LINES={
   fr_rain:{hi:['きょうも いっしょに いこうね☔','あめでも はれでも だいじょうぶ！'],up:['あめ、やんだね！','やったね！ にじが でたよ🌈','すごい！ ケロケロ〜🐸']},
@@ -1759,7 +1760,8 @@ var FR_LINES={
   fr_chef:{hi:['きょうの メニューは なにかな？🍕','おいしい いちにちに しよう！'],up:['やきあがり！ かんぺき🍕','ボーノ！ すごいよ','おかわり したいくらい すごい！']},
   fr_star:{hi:['きょうも まほうを かけちゃうよ⭐','きらりん！ じゅんび できた？'],up:['きらりーん！ まほう みたい✨','ほしが ふえたよ⭐','すごい まりょく！']},
   fr_dance:{hi:['ワン・ツー・スリー！ いこう💃','きょうも くるっと がんばろ！'],up:['ブラボー！ 💃','くるくる〜 さいこう！','ステップ アップ だね！']},
-  fr_baby:{hi:['…むにゃ… おはよ…🍼','…いっしょに いく…'],up:['…むにゃ、すごい…','…ぱちっ！ えらい…','…ねむいけど うれしい…']}};
+  fr_baby:{hi:['…むにゃ… おはよ…🍼','…いっしょに いく…'],up:['…むにゃ、すごい…','…ぱちっ！ えらい…','…ねむいけど うれしい…']},
+  fr_scoot:{hi:['ブンブン！ きょうは どこへ いく？🛵','のって いこう！ しゅっぱーつ！'],up:['ブンブーン！ ぜっこうちょう！','かぜが きもちいいね🌬️','すごい！ ぐんぐん すすんでる！']}};
 function frS(){var k=kseS();k.fr=k.fr||{};k.fr.gl=k.fr.gl||{};return k.fr;}
 function frItem(id){for(var i=0;i<FRIENDS.length;i++)if(FRIENDS[i].id===id)return FRIENDS[i];return null;}
 function frNm(id){return id.replace('fr_','');}
