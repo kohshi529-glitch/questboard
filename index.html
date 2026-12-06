@@ -2221,14 +2221,16 @@ function renderPass(){var el=document.getElementById('passCard');if(!el)return;
   _bonusRows=3;var all=(n===3);
   /* カレンダーの段階（2026-11-23 改定③）
      👍ナイス＝わく2つ ／ 🌟パーフェクト＝わく3つ（①＋②のどちらか＋③のどちらか）
-     プラス＝その日の宿題OKの数（先生・パパの計算・パパの国語、1つOKごとに1つ）＋②の のこり＋③の のこり
+     プラス＝その日の宿題OKの数（先生・パパの計算・パパの国語、1つOKごとに1つ）＋漢字の2つ目からのパート（1つごとに1つ）＋②の のこり＋③の のこり
      🌈レインボー＝🌟＋プラス2つ ／ 💜アメジスト＝🌟＋プラス3つ（ここまでは宿題の積み上げだけで行ける）
      👑GOD＝🌟＋プラス4つ ＋ ②か③のどちらかをコンプ（両方クリア）
      🦄ユニコーン＝👑GOD の条件 ＋ ②も③もコンプ（夜おそくなっても 読書までやり切るごほうび） */
   var _hwN=bonusHw().n;
+  /* ✍️ 漢字の2回目から（2026-12-06）：その日に2つ目・3つ目…のパートを終えるたびに プラス1つ（1つ目は③のわく・③のこりで数える） */
+  var _kjX=(kon&&_kj)?Math.max(0,(_kj.d||0)-1):0;
   var compV=Q.v.done&&Q.j.done,compK=kon?(Q.k.done&&Q.r.done):Q.r.done;
   var remV=Q.v.done?QNAME.j:Q.j.done?QNAME.v:QNAME.v+'と'+QNAME.j,remK=!kon?QNAME.r:Q.k.done?QNAME.r:Q.r.done?QNAME.k:QNAME.k+'と'+QNAME.r;
-  var plus=_hwN+(compV?1:0)+(kon&&compK?1:0);
+  var plus=_hwN+_kjX+(compV?1:0)+(kon&&compK?1:0);
   var lvl;if(!all)lvl=(n>=2?1:0);else if(plus>=4&&(compV||compK))lvl=(compV&&compK)?6:5;else if(plus>=3)lvl=4;else if(plus>=2)lvl=3;else lvl=2;
   /* 🪽 ペガサス（2026-12-05）：🦄ユニコーンの条件 ＋（A ②の検問（英単語か語彙）で満点 または B 20時までに🦄） */
   if(compV&&compK&&Q.c.done)pegMarkComp();var pegA=false,pegB=false;
@@ -2236,11 +2238,11 @@ function renderPass(){var el=document.getElementById('passCard');if(!el)return;
   /* のこりの わくを クリアしたら 何になるか（宿題OKなど いまの積み上げで見込む）2026-12-05 */
   var projL=0,projNeed='';if(!all){var _hq={};for(var _i in Q)_hq[_i]=Q[_i].done;var _miss=[];
     slots.forEach(function(s){if(!s.items.some(function(i){return Q[i].done;})){_hq[s.items[0]]=true;_miss.push(s.items.length>1?s.items.map(function(i){return QNAME[i];}).join(' か '):QNAME[s.items[0]]);}});
-    var _cv=_hq.v&&_hq.j,_ck=kon?(_hq.k&&_hq.r):_hq.r,_pl=_hwN+(_cv?1:0)+(kon&&_ck?1:0);
+    var _cv=_hq.v&&_hq.j,_ck=kon?(_hq.k&&_hq.r):_hq.r,_pl=_hwN+_kjX+(_cv?1:0)+(kon&&_ck?1:0);
     projL=(_pl>=4&&(_cv||_ck))?((_cv&&_ck)?6:5):_pl>=3?4:_pl>=2?3:2;projNeed=_miss.join('・');}
   var LVN=['','👍ナイス','🌟パーフェクト','🌈レインボー','💜アメジスト','👑GOD','🦄ユニコーン','🪽ペガサス'];
-  clRecord(lvl);flagCheck(lvl);partyTrack(lvl,_hwN);amTrack(lvl);godTrack(lvl);uniTrack(lvl);uniTheme();
-  var PL='宿題OKか ②③の のこり';
+  clRecord(lvl);flagCheck(lvl);partyTrack(lvl,_hwN+_kjX);amTrack(lvl);godTrack(lvl);uniTrack(lvl);uniTheme();
+  var PL='宿題OKか 2回目からの漢字か ②③の のこり';
   var uniNeed=[compV?'':'②の '+remV,compK?'':'③の '+remK].filter(Boolean).join('・');
   var godNeed=(plus<4?'あと'+(4-plus)+'つ（'+PL+'）':'')+(!(compV||compK)?(plus<4?'＋':'')+'②か③をコンプ（'+remV+' か '+remK+'）':'');
   var msg=lvl>=7?(isPapa?'<div class="ps-msg peg">🪽 今日は ペガサス・セレブレーション・パーティ '+partyCount(today())+'回（'+(pegB?'20時までに🦄':'')+(pegA&&pegB?'・':'')+(pegA?'検問で満点':'')+'）</div>':'<div class="ps-msg peg">🪽 ペガサス降臨 ☁️<br><span>ユニコーンをこえて 空へ！'+(pegB?'（20時までに🦄）':'（検問で満点）')+'</span></div>')
@@ -2249,8 +2251,8 @@ function renderPass(){var el=document.getElementById('passCard');if(!el)return;
     :lvl===4?(isPapa?'<div class="ps-msg am">💜 今日はアメジスト・パーティ '+partyCount(today())+'回・'+godNeed+'で👑GOD</div>':'<div class="ps-msg am">💜 アメジスト！最高の一日 🏆<br><span style="font-size:.8rem">'+godNeed+'で 👑GOD 神セレブレーション</span></div>')
     :lvl===3?(isPapa?'<div class="ps-msg">🌈 今日はレインボー・パーティ '+partyCount(today())+'回・あと1つ（'+PL+'）で💜</div>':'<div class="ps-msg">🌈 レインボー！パーティ '+partyCount(today())+'回目 🥳<br><span style="font-size:.8rem">あと1つ（'+PL+'）で 💜アメジスト</span></div>')
     :lvl===2?(isPapa?'<div class="ps-msg">🌟 今日はパーフェクト・あと'+(2-plus)+'つ（'+PL+'）でレインボー</div>':'<div class="ps-msg">🌟 パーフェクト！<br><span style="font-size:.8rem">あと'+(2-plus)+'つ（'+PL+'）で 🌈レインボー</span></div>')
-    :lvl===1?(isPapa?'<div class="ps-msg">👍 今日はナイス・あと1つ（'+projNeed+'）で'+LVN[projL]+(projL>2?'（宿題OK・②③の のこりの積み上げで パーフェクトをとびこえ）':'')+'</div>':'<div class="ps-msg">👍 ナイス！あと1つ（'+projNeed+'）で '+LVN[projL]+'！'+(projL>2?'<br><span style="font-size:.8rem">宿題OKや ②③の のこりの 積み上げで パーフェクトを とびこえるよ</span>':'')+'</div>')
-    :'<div class="ps-tip">2つで👍ナイス・3つで'+(projL>2?LVN[projL]+'（宿題OK・②③の のこりの積み上げで パーフェクトをとびこえ）':'🌟パーフェクト')+'</div>';
+    :lvl===1?(isPapa?'<div class="ps-msg">👍 今日はナイス・あと1つ（'+projNeed+'）で'+LVN[projL]+(projL>2?'（宿題OK・漢字・②③の のこりの積み上げで パーフェクトをとびこえ）':'')+'</div>':'<div class="ps-msg">👍 ナイス！あと1つ（'+projNeed+'）で '+LVN[projL]+'！'+(projL>2?'<br><span style="font-size:.8rem">宿題OKや 漢字、②③の のこりの 積み上げで パーフェクトを とびこえるよ</span>':'')+'</div>')
+    :'<div class="ps-tip">2つで👍ナイス・3つで'+(projL>2?LVN[projL]+'（宿題OK・漢字・②③の のこりの積み上げで パーフェクトをとびこえ）':'🌟パーフェクト')+'</div>';
   window._passN=n;_gdN=n;setTimeout(renderTabs,0);
   el.innerHTML='<div class="card pscard'+(all?' on':'')+'"><div class="v-h"><span>🎯 今日のコミットライン</span><span class="v-count">'+n+' / 3</span></div><div class="ps-line">3つのわくをクリア（くわしくは📋ルールのタブ）</div>'+rowsH+msg+bonusHTML(n,all,isPapa)+'</div>';
   bonusCheer(isPapa);
@@ -2293,7 +2295,7 @@ function renderCalRule(){var el=document.getElementById('calRuleCard');if(!el)re
     +'👑 GOD＝🌟＋プラス4つ ＋ ②か③のどちらかをコンプ（両方クリア）<br>'
     +'🦄 ユニコーン＝👑GOD ＋ ②も③もコンプ（夜おそくなっても 読書までやり切ろう！）<br>'
     +'🪽 ペガサス＝🦄ユニコーン ＋（20時までに🦄 または 英単語か語彙の検問で満点）。20時までは 宿題の写真を出した時刻で数えるよ。ごほうびは 🐾なかま券（くわしくは ルール表の「🐾 なかま」）<br>'
-    +'※ プラス＝その日の宿題OKの数（👨‍🏫先生の宿題・<img class="pface" src="./papa-face.png" alt="">パパの宿題の計算・国語、1つOKごとに1つ）＋②の のこり＋③の のこり。💜アメジストまでは 宿題の積み上げだけで行けるよ<br>※ 毎日タスク（がんばりタスク）＝📘語彙トレ・👨‍🏫先生の宿題・<img class="pface" src="./papa-face.png" alt="">パパの宿題（語彙トレは語彙クエストのノルマクリアで、宿題はその日に1つOKで、自動で ✓。出ている宿題がない日は数えない）。1つ ✓ でアバターの経験値 +10、3つ全部で その日クリア（🔥連続・🎁ガチャにつながる）だよ</div></div>';}
+    +'※ プラス＝その日の宿題OKの数（👨‍🏫先生の宿題・<img class="pface" src="./papa-face.png" alt="">パパの宿題の計算・国語、1つOKごとに1つ）＋✍️漢字の2つ目からのパート（1つ終えるごとに1つ）＋②の のこり＋③の のこり。💜アメジストまでは 宿題や漢字の積み上げだけで行けるよ<br>※ 毎日タスク（がんばりタスク）＝📘語彙トレ・👨‍🏫先生の宿題・<img class="pface" src="./papa-face.png" alt="">パパの宿題（語彙トレは語彙クエストのノルマクリアで、宿題はその日に1つOKで、自動で ✓。出ている宿題がない日は数えない）。1つ ✓ でアバターの経験値 +10、3つ全部で その日クリア（🔥連続・🎁ガチャにつながる）だよ</div></div>';}
 function renderRules(){renderCalRule();var el=document.getElementById('rulesCard');if(!el)return;var c=S.cfg,kon=kjOn(),pct=+c.passPct||50,min=+c.passMin||10,bon=!!c.bonusOn;
   function m(v){return bon&&+v?'+'+(+v)+'分':'–';}
   var cdt=['','（ふつう以上）','（むずかしい）'][+c.calcDiff||0];
