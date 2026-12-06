@@ -148,6 +148,26 @@ window.QB_APP='ruvocab';
   .sc-bar{flex:1;height:9px;background:var(--line);border-radius:999px;overflow:hidden}
   .sc-fill{height:100%;background:var(--sc);width:0%;transition:width .4s}
   .sc-clear{font-size:13px;color:var(--good);font-weight:800}
+  /* 🔍 ことば検索 */
+  .srch{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:8px 10px;margin:0 0 8px}
+  .srch:focus-within{border-color:var(--s1)}
+  .srch-i{font-size:18px}
+  #srchIn{flex:1;min-width:0;border:none;outline:none;background:transparent;font-size:16px;font-weight:700;font-family:var(--body);color:var(--ink)}
+  #srchIn::placeholder{font-size:12.5px;color:var(--ink-faint);font-weight:700}
+  #srchIn::-webkit-search-cancel-button{display:none}
+  #srchX{border:none;background:var(--line);color:var(--ink-soft);border-radius:999px;width:26px;height:26px;font-size:12px;cursor:pointer}
+  .sr-box{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin:0 0 12px;overflow:hidden}
+  .sr-it{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:none;border-bottom:1px solid var(--line);border-left:5px solid var(--sc);padding:9px 10px;font-family:var(--body);cursor:pointer;color:var(--ink)}
+  .sr-it:last-child{border-bottom:none}
+  .sr-it:active{background:rgba(0,0,0,.04)}
+  .sr-e{font-size:22px;width:28px;text-align:center}
+  .sr-t{flex:1;min-width:0;display:flex;flex-direction:column}
+  .sr-t b{font-size:16px;font-weight:800}
+  .sr-t small{font-size:11.5px;color:var(--ink-faint);font-weight:700}
+  .sr-t i{font-style:normal;font-size:12px;color:var(--ink-soft);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sr-u{font-size:10.5px;color:var(--ink-faint);font-weight:800;text-align:right;white-space:nowrap;display:flex;flex-direction:column;gap:2px}
+  .sr-u em{font-style:normal;color:var(--good)}
+  .sr-none,.sr-more{padding:10px 12px;font-size:12.5px;font-weight:700;color:var(--ink-faint)}
   /* ユニット一覧（ページ上） */
   .uidx{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:10px 10px 9px;margin:0 0 12px}
   .uidx-h{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;color:var(--ink-soft);margin:0 2px 8px}
@@ -263,6 +283,8 @@ window.QB_APP='ruvocab';
   <button id="uupBtn" class="uup" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ 一覧</button>
   <!-- HOME -->
   <div id="home">
+    <div class="srch"><span class="srch-i">🔍</span><input id="srchIn" type="search" enterkeyhint="search" placeholder="ロシア語を さがす（ロシア語でも 日本語の意味でも・とちゅうまででも OK）" oninput="renderSearch()" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button id="srchX" type="button" hidden onclick="var i=document.getElementById('srchIn');i.value='';renderSearch();i.focus()">✖</button></div>
+    <div id="srchRes"></div>
     <div class="uidx" id="unitIdx"></div>
     <div class="goalbox">
       <div class="goal-top"><span>🎯 日常会話の目安</span><span class="goal-v">約1,000語</span></div>
@@ -1426,8 +1448,23 @@ function renderHome(){
       +'</button>';
   }).join('');
   document.getElementById('stageList').innerHTML=html;
-  renderUnitIdx();
+  renderUnitIdx();renderSearch();
 }
+/* 🔍 ことば検索（2026-12-06）：収録している語を、入力のとちゅうでも部分一致でさがす。タップでその語のカード（意味の面）を開く */
+function sEsc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function sNorm(t){t=String(t||'').toLowerCase().replace(/<[^>]*>/g,'').replace(/[́']/g,'').replace(/ё/g,'е').replace(/[\s　・]/g,'');return t.replace(/[ァ-ヶ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0x60);});}
+var SIDX=null;
+function sIndex(){if(SIDX)return SIDX;SIDX=[];STAGES.forEach(function(s,si){s.words.forEach(function(c,n){SIDX.push({si:si,n:n,c:c,k:[sNorm(c.w)].concat(QB_APP==='jvocab'?[sNorm(c.pos)]:[]),j:sNorm(c.jp)});});});return SIDX;}
+function sFind(q){q=sNorm(q);if(!q)return [];var r=[];sIndex().forEach(function(x){var sc=9;x.k.forEach(function(k){if(k===q)sc=Math.min(sc,0);else if(k.indexOf(q)===0)sc=Math.min(sc,1);else if(k.indexOf(q)>=0)sc=Math.min(sc,2);});if(sc===9&&x.j.indexOf(q)>=0)sc=3;if(sc<9)r.push([sc,x]);});
+  r.sort(function(a,b){return a[0]-b[0]||a[1].si-b[1].si||a[1].n-b[1].n;});return r;}
+function renderSearch(){var inp=document.getElementById('srchIn'),box=document.getElementById('srchRes');if(!inp||!box)return;var q=inp.value,r=sFind(q);
+  var x=document.getElementById('srchX');if(x)x.hidden=!q;
+  if(!sNorm(q)){box.innerHTML='';return;}
+  if(!r.length){box.innerHTML='<div class="sr-box"><div class="sr-none">「'+sEsc(q)+'」は まだ 収録されていないよ</div></div>';return;}
+  box.innerHTML='<div class="sr-box">'+r.slice(0,10).map(function(a){var x=a[1],c=x.c,s=STAGES[x.si],sub=(QB_APP==='jvocab'&&c.pos&&c.pos!==c.w)?c.pos:'';
+    return '<button class="sr-it" style="--sc:'+s.color+'" onclick="srchGo('+x.si+','+x.n+')"><span class="sr-e">'+c.e+'</span><span class="sr-t"><b>'+sEsc(c.w)+'</b>'+(sub?'<small>'+sEsc(sub)+'</small>':'')+'<i>'+sEsc(c.jp)+'</i></span><span class="sr-u">'+sEsc(s.name.split(' ')[0])+(known[c.w]?'<em>✓覚えた</em>':'')+'</span></button>';}).join('')
+    +(r.length>10?'<div class="sr-more">ほかに '+(r.length-10)+'こ。もう少し 入れると しぼれるよ</div>':'')+'</div>';}
+function srchGo(si,n){openStage(si);var p=order.indexOf(n);idx=p<0?0:p;render();setTimeout(function(){if(!flipped)flip();},280);}
 /* ユニット一覧（ページ上の進みぐあい・タップでそのユニットへジャンプ）2026-12-05 */
 var UNIT_WORD=((STAGES[0].name.match(/^(\D+?)\d/)||[])[1]||'ユニット');
 function renderUnitIdx(){var el=document.getElementById('unitIdx');if(!el)return;var clr=0,nx=-1;
