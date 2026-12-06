@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#d6504e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon-180.png">
-<script src="./kanji-data.js?v=20261115b"></script>
-<script src="./kanji-strokes.js?v=20261114a"></script>
+<script src="./kanji-data.js?v=20261206a"></script>
+<script src="./kanji-strokes.js?v=20261206a"></script>
 <title>漢字カード</title>
 <style>
   :root{--paper:#fdf3e3;--ink:#3a3226;--soft:#8a7d64;--line:#e9c9c5;--red:#d6504e;--red-d:#b23a37;--red-ink:#8a3330;--card:#fffdf7}
@@ -94,7 +94,7 @@ function render(){
   document.querySelector('.nav').style.display='';
   if(!U.length){document.getElementById('card').innerHTML='<div class="empty">漢字データを読みこめませんでした</div>';return;}
   var P=prog(),tot=0,ms=0;U.forEach(function(u){u.k.forEach(function(x){tot++;if(P[x[0]]&&P[x[0]].m)ms++;});});
-  document.getElementById('sum').textContent='予習シリーズ 漢字とことば 4年上 ・ '+tot+'字（マスター '+ms+'字）';
+  document.getElementById('sum').textContent='予習シリーズ 漢字とことば 4年上・下 ・ '+tot+'字（マスター '+ms+'字）';
   var UD=udone();document.getElementById('units').innerHTML=U.map(function(u,i){var m=u.k.filter(function(x){return P[x[0]]&&P[x[0]].m;}).length;return '<button class="ub'+(i===ui?' on':'')+'" onclick="pickU('+i+')">'+(UD[i]?'✅':'')+u.u+(m?'<small>⭐'+m+'</small>':'')+'</button>';}).join('');
   var u=U[ui];document.getElementById('grid').innerHTML=u.k.map(function(x,i){var b=badge(P[x[0]]);return '<button class="gk'+(i===ki?' on':'')+'" onclick="pickK('+i+')">'+x[0]+(b[0]?'<span class="bd">'+b[0]+'</span>':'')+'</button>';}).join('');
   var x=u.k[ki],r=P[x[0]],b=badge(r),m=x[3].match(/［([^］]*)］/),yomi=m?k2h(m[1]):'',SD=(window.KANJI_STROKES||{})[x[0]],so=soMode&&SD;

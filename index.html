@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon-180.png">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="./kanji-data.js?v=20261115b"></script>
+<script src="./kanji-data.js?v=20261206a"></script>
 <title>わたしのクエスト</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
 <style>
@@ -1489,15 +1489,18 @@ function kjNextPart(){var U=window.KANJI_UNITS||[],ud=kjUD();for(var i=0;i<U.len
 function kjFinish(t){t.st='done';t.dd=today();if(t.mode==='p'){var ud=kjUD();if(!ud[t.u])ud[t.u]=t.dd;}if(t.mode==='s'){var sd=kjSD();if(!sd[t.n])sd[t.n]=t.dd;}}
 /* 5回ごとの総合（第5回・第10回・第15回…）：収録している回の番号のすき間から自動で決める。範囲＝直前の4回 */
 function kjSD(){var K=kjS();K.sd=K.sd||{};return K.sd;}
-function kjSougou(){var U=window.KANJI_UNITS||[],has={},mx=0;U.forEach(function(u){var m=String(u.u).match(/\d+/);if(m){has[+m[0]]=1;mx=Math.max(mx,+m[0]);}});var o=[];for(var n=5;n<=mx;n+=5){if(!has[n])o.push(n);}return o;}
-function kjSName(n){return '第'+n+'回 総合';}
+function kjSougou(){if(window.KANJI_SG&&window.KANJI_SG.length)return window.KANJI_SG.slice(); /* 4年下：100＋回の番号（2026-12-06） */var U=window.KANJI_UNITS||[],has={},mx=0;U.forEach(function(u){var m=String(u.u).match(/\d+/);if(m){has[+m[0]]=1;mx=Math.max(mx,+m[0]);}});var o=[];for(var n=5;n<=mx;n+=5){if(!has[n])o.push(n);}return o;}
+function kjSName(n){n=+n;return (n>100?'下 ':'')+'第'+(n%100)+'回 総合';}
+/* 総合が まとめる回（第5回→第1〜4回、下 第19回→下 第16〜18回） */
+function kjSShort(n){n=+n;return n>100?'下'+(n%100):''+n;}
+function kjSRange(n){n=+n;var m=n%100,p=n>100?'下 ':'',a=Math.floor((m-1)/5)*5+1;return p+'第'+a+'〜'+(m-1)+'回のまとめ';}
 /* 娘側：総合テストを始めるボタン（つぎにやる総合を大きく。ほかの回は下の小さいボタンから。済んだ回は もう一度） */
 function kjSgBox(isPapa){if(isPapa)return '';var SG=kjSougou(),sd=kjSD();if(!SG.length)return '';
   var nx=SG.filter(function(n){return !sd[n];})[0];
   return '<div class="kj-sg"><div class="kj-sg-h">🏁 総合テスト（5回ごとのまとめ）</div><div class="kj-sg-m">テキスト「漢字とことば」の総合の問題を解いて、写真をパパに送ろう。まちがえた漢字は5回ずつ書いて合格！</div>'
-    +(nx?'<button class="kj-btn sg" onclick="kjSgGo('+nx+')">🏁 '+kjSName(nx)+'をはじめる<div style="font-size:.74rem;font-weight:800;opacity:.9">第'+(nx-4)+'〜'+(nx-1)+'回のまとめ</div></button>':'<div class="kj-sg-m" style="margin-top:6px">🎉 総合テストはぜんぶ合格！</div>')
-    +'<div class="kj-sg-row">'+SG.filter(function(n){return n!==nx;}).map(function(n){return '<button class="'+(sd[n]?'on':'')+'" onclick="kjSgGo('+n+')">'+(sd[n]?'✅ '+n+' 総合 もう一度':n+' 総合をはじめる')+'</button>';}).join('')+'</div></div>';}
-function kjSgGo(n){if(!confirm(kjSName(n)+'（第'+(n-4)+'〜'+(n-1)+'回のまとめ）をはじめる？'+(kjSD()[n]?'\n（合格ずみ。もう一度チャレンジするよ）':'')))return;kjStartS(n);}
+    +(nx?'<button class="kj-btn sg" onclick="kjSgGo('+nx+')">🏁 '+kjSName(nx)+'をはじめる<div style="font-size:.74rem;font-weight:800;opacity:.9">'+kjSRange(nx)+'</div></button>':'<div class="kj-sg-m" style="margin-top:6px">🎉 総合テストはぜんぶ合格！</div>')
+    +'<div class="kj-sg-row">'+SG.filter(function(n){return n!==nx;}).map(function(n){return '<button class="'+(sd[n]?'on':'')+'" onclick="kjSgGo('+n+')">'+(sd[n]?'✅ '+kjSShort(n)+' 総合 もう一度':kjSShort(n)+' 総合をはじめる')+'</button>';}).join('')+'</div></div>';}
+function kjSgGo(n){if(!confirm(kjSName(n)+'（'+kjSRange(n)+'）をはじめる？'+(kjSD()[n]?'\n（合格ずみ。もう一度チャレンジするよ）':'')))return;kjStartS(n);}
 function kjStartS(n){if(!kjOn())return;if(kjBusy()){alert('いまのテストを先に出してね');return;}var K=kjS();
   K.tests.push({id:'t'+Date.now().toString(36),d:today(),st:'take',mode:'s',n:n,q:[],at:Date.now()});while(K.tests.length>40)K.tests.shift();
   save();maybeSync();renderKanji();sTick();setTimeout(function(){var e=document.getElementById('kjCard');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});},50);}
@@ -1637,15 +1640,15 @@ function renderKanji(){var el=document.getElementById('kanjiCard');if(!el)return
     +'<div class="v-sub" style="color:#7a4a46">テストした字 '+tested+' / '+total+'字・にがて '+nig+'字'+(qbRotOff().k?'<br>🔁 今日は📕 読書の日（漢字は昨日やったので、パーフェクトカウント外）'+(kt.d?'・パートクリア'+(kt.d>1?kt.d+'回':''):''):(kt.d?'<br>🎯 今日のパート <b>クリア！</b>'+(kt.d>1?'（'+kt.d+'回）':''):'<br>🎯 今日のパート：まだ（パートをクリアするとコミットラインの③クリア）'))+'</div>';
   /* 📘 テキスト「漢字とことば 4年上」の完了進捗（パートクリア＝10字） */
   var _ud=kjUD(),_dn=U.filter(function(u,i){return _ud[i];}).length,_pc=Math.round(_dn/U.length*100);
-  h+='<div class="kj-book"><div class="kj-bk-h"><span>📘 予習シリーズ 漢字とことば 4年上</span><b>'+_dn+' / '+U.length+' 回・'+(_dn*10)+' / '+(U.length*10)+'字（'+_pc+'%）</b></div>'
+  h+='<div class="kj-book"><div class="kj-bk-h"><span>📘 予習シリーズ 漢字とことば 4年上・下</span><b>'+_dn+' / '+U.length+' 回・'+(_dn*10)+' / '+(U.length*10)+'字（'+_pc+'%）</b></div>'
     +'<div class="kj-bk-bar"><i style="width:'+_pc+'%"></i></div>'
     +'<div class="kj-bk-chips">'+U.map(function(u,i){return '<span class="'+(_ud[i]?'on':'')+'" title="'+u.u+'">'+u.u.replace(/[第回]/g,'')+'</span>';}).join('')+'</div>'
     +(function(){var SG=kjSougou(),sd=kjSD();if(!SG.length)return '';var dn=SG.filter(function(n){return sd[n];}).length;
-      return '<div class="kj-bk-h" style="margin-top:8px"><span>🏁 総合テスト（5回ごと）</span><b>'+dn+' / '+SG.length+' 回</b></div><div class="kj-bk-chips sg">'+SG.map(function(n){return '<span class="'+(sd[n]?'on':'')+'"'+(isPapa?' style="cursor:pointer" onclick="kjSdToggle('+n+')"':'')+'>'+n+' 総合</span>';}).join('')+'</div>'+(isPapa?'<div class="kj-mini" style="margin-top:4px">パパ：総合のチップをタップすると 完了／まだ を切りかえられます</div>':'');})()+'</div>';
+      return '<div class="kj-bk-h" style="margin-top:8px"><span>🏁 総合テスト（5回ごと）</span><b>'+dn+' / '+SG.length+' 回</b></div><div class="kj-bk-chips sg">'+SG.map(function(n){return '<span class="'+(sd[n]?'on':'')+'"'+(isPapa?' style="cursor:pointer" onclick="kjSdToggle('+n+')"':'')+'>'+kjSShort(n)+' 総合</span>';}).join('')+'</div>'+(isPapa?'<div class="kj-mini" style="margin-top:4px">パパ：総合のチップをタップすると 完了／まだ を切りかえられます</div>':'');})()+'</div>';
   var act=kjActive().slice().reverse();
   act.forEach(function(t){var qs=kjItems(t),PM=t.mode==='p',PN=PM?((U[t.u]||{}).u||'')+' 文章テスト':'書き取りテスト（10問）';
     if(t.mode==='s'&&t.st==='take'){
-      h+='<div class="kj-test"><div class="kj-th">✍️ '+kjSName(t.n)+'（第'+(t.n-4)+'〜'+(t.n-1)+'回のまとめ）'+(t.d!==today()?' <span class="kj-mini">'+t.d.slice(5).replace('-','/')+' から</span>':'')+'</div>'
+      h+='<div class="kj-test"><div class="kj-th">✍️ '+kjSName(t.n)+'（'+kjSRange(t.n)+'）'+(t.d!==today()?' <span class="kj-mini">'+t.d.slice(5).replace('-','/')+' から</span>':'')+'</div>'
         +(t.note?'<div class="hw-st ng">↩ '+esc(t.note)+'</div>':'')
         +'<div class="kj-rule">📘 テキスト「漢字とことば」の <b>'+kjSName(t.n)+'</b> の問題を解いてね。解いたページの写真をパパに送ろう</div>'
         +(isPapa?'<div class="kj-mini">娘が総合の問題を解いています。写真が届くと丸つけできます。</div><button class="kj-btn live" onclick="kjLive(\''+t.id+'\')">👀 その場で丸つけする（写真なし）</button><div class="kj-mini">そばで娘のノートを直接見るときに使います。通知は来ません</div>':'<button class="kj-btn" onclick="kjSnap(\''+t.id+'\',\'test\')">📷 解けたら写真をとってパパに送る</button><button class="kj-link" onclick="kjCancel(\''+t.id+'\')">やめる</button>')
