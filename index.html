@@ -2216,7 +2216,7 @@ function renderPass(){var el=document.getElementById('passCard');if(!el)return;
   var slots=[{t:'計算',items:['c']},{t:'ことば',items:slotAllow('v','j'),pair:['v','j']},{t:kon?'漢字か読書':'読書',items:kon?slotAllow('k','r'):['r'],pair:kon?['k','r']:['r']}];
   var n=0,rowsH='';
   slots.forEach(function(s,si){var done=s.items.some(function(i){return Q[i].done;});if(done)n++;var only=(s.pair&&s.pair.length===2&&s.items.length===1)?s.items[0]:null;
-    var body=(!s.pair)?'<div class="ps-chips">'+Q[s.items[0]].chips+'</div>':(s.pair).map(function(i){var off=s.items.indexOf(i)<0;return '<div class="ps-it'+(off?' off':'')+(Q[i].done&&!off?' ok':'')+'"><span class="ps-in">'+QNAME[i]+'</span>'+(off?'<span class="ps-offt">昨日やったので今日はパーフェクトカウント外</span>':'<div class="ps-chips">'+Q[i].chips+'</div>')+'</div>';}).join(s.items.length>1?'<div class="ps-or">または</div>':'');
+    var body=(!s.pair)?'<div class="ps-chips">'+Q[s.items[0]].chips+'</div>':(s.pair).map(function(i){var off=s.items.indexOf(i)<0;return '<div class="ps-it'+(off?' off':'')+(Q[i].done&&!off?' ok':'')+'"><span class="ps-in">'+QNAME[i]+'</span>'+(off?(Q[i].done?'<div class="ps-chips">'+Q[i].chips+'</div><span class="ps-offt" style="color:#2f9e5e">✨ '+(s.items.some(function(x){return Q[x].done;})?(si===1?'②':'③')+'の のこりで プラス1つ':QNAME[s.items[0]]+'も クリアすると '+(si===1?'②':'③')+'の のこりで プラス1つ')+(i==='k'?'（2パート目からは 1つごとに プラス1）':'')+'</span>':'<span class="ps-offt">昨日やったので今日はパーフェクトカウント外</span>'):'<div class="ps-chips">'+Q[i].chips+'</div>')+'</div>';}).join(s.items.length>1?'<div class="ps-or">または</div>':'');
     rowsH+='<div class="ps-row'+(done?' ok':'')+'"><span class="ps-q">'+'①②③'.charAt(si)+' '+s.t+(done?' クリア！':'')+(only?' <span class="ps-day">今日は'+QNAME[only]+'の日</span>':'')+'</span>'+body+'</div>';});
   _bonusRows=3;var all=(n===3);
   /* カレンダーの段階（2026-11-23 改定③）
@@ -2334,7 +2334,11 @@ function frRuleHTML(){return '<div class="rl-h">🐾 なかま（🪽ペガサ�
 /* スマホ時間ボーナス：クリア数に応じてたまる → 娘が申請 → パパが Family Link で追加して「付与した」 */
 var _bonusN=0,_bonusAll=false,_bonusRows=3;
 function bonusDay(){var b=(S.day&&S.day.date===today()&&S.day.bonus)||{};return {req:_num(b.req),reqAt:_num(b.reqAt),grant:_num(b.grant),grantAt:_num(b.grantAt),nt:b.nt};}
-function bonusHw(){var d=(S.day&&S.day.date===today())?S.day:{};return {n:_num(d.hwOk),all:!!d.hwAll};}
+/* 宿題OKの数（2026-12-06）：数えるだけの S.day.hwOk は、端末どうしの同期で消えることがあるので、
+   今日OKになった宿題そのもの（先生・パパの宿題・TKG）からも数えて、多いほうを使う */
+function hwOkFromItems(){var td=today(),n=0;function c(it){if(it&&it.st==='ok'&&it.okDate===td)n++;}(S.homework||[]).forEach(c);((S.tkg&&S.tkg.items)||[]).forEach(c);
+  var p=S.phw||{},pi=0;((p.items)||[]).forEach(function(it){if(it&&it.st==='ok'&&it.okDate===td)pi++;});var pl=((p.log||{})[td]||[]).length;return n+Math.max(pi,pl);}
+function bonusHw(){var d=(S.day&&S.day.date===today())?S.day:{};return {n:Math.max(_num(d.hwOk),hwOkFromItems()),all:!!d.hwAll};}
 function bonusEarned(n,all){if(!S.cfg.bonusOn)return 0;var w=bonusHw();return n*(+S.cfg.bonusPer||0)+(all?(+S.cfg.bonusAll||0):0)+w.n*(+S.cfg.hwPer||0)+(w.all?(+S.cfg.hwAll||0):0)+qbPbToday()*(+S.cfg.pbPer||0)+dtGoiN()*(+S.cfg.taskPer||0)+qbKanjiToday().min;}
 /* がんばりタスク（娘の今日のタスク）の達成数 */
 function taskBonusMemo(){var tp=+S.cfg.taskPer||0;if(!S.cfg.bonusOn||!tp)return '';var n=qbTaskDone();
