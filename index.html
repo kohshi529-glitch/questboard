@@ -63,6 +63,25 @@
  .hero-tkw{position:absolute;right:6px;top:2px;z-index:7;cursor:pointer;animation:tkFloat 3.2s ease-in-out infinite}
   .hero-tk{display:block;height:42px;width:auto;filter:drop-shadow(0 0 6px rgba(200,180,255,.9)) drop-shadow(0 2px 3px rgba(0,0,0,.15))}
   @keyframes tkFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+  .hero-tkw.g1 .hero-tk{filter:drop-shadow(0 0 5px var(--tg)) drop-shadow(0 0 11px var(--tg)) drop-shadow(0 2px 3px rgba(0,0,0,.15))}
+  .hero-tkw.m3 .hero-tk,.hero-tkw.m3 .tk-box{animation:tkKurun 7s ease-in-out infinite}
+  @keyframes tkKurun{0%,78%{transform:rotate(0)}90%{transform:rotate(360deg)}100%{transform:rotate(360deg)}}
+  .hero-tkw.big .hero-tk{transform-origin:100% 0}
+  .hero-tkw.st4::before{content:'⭐';position:absolute;left:50%;top:50%;font-size:11px;line-height:1;margin:-6px 0 0 -6px;animation:tkOrbit 3s linear infinite;pointer-events:none}
+  @keyframes tkOrbit{from{transform:rotate(0) translateX(28px) rotate(0)}to{transform:rotate(360deg) translateX(28px) rotate(-360deg)}}
+  .tk-bub{position:absolute;right:100%;top:0;margin-right:4px;background:#fff;border:2px solid #c8b4ff;color:#335;border-radius:12px;padding:4px 8px;font-size:11px;font-weight:700;line-height:1.35;width:max-content;max-width:150px;box-shadow:0 2px 6px rgba(0,0,0,.12);animation:frBub .3s ease-out;pointer-events:none}
+  .tk-box{position:relative;display:inline-block;vertical-align:top;line-height:0}
+  .hero-tkw.m3 .tk-box .hero-tk{animation:none}
+  .tk-acc{position:absolute;pointer-events:none;transform:scale(var(--s,1.4));line-height:0}
+  .tk-acc img{display:block;width:100%;height:auto;animation:tkAura 2.4s ease-in-out infinite}
+  @keyframes tkAura{0%,100%{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 3px var(--tg)) drop-shadow(0 0 6px var(--tg))}50%{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px var(--tg)) drop-shadow(0 0 11px var(--tg)) brightness(1.1)}}
+  .tk-acc::before,.tk-acc::after{content:'✦';position:absolute;color:#fffbe0;font-size:7px;line-height:1;text-shadow:0 0 3px var(--tg),0 0 5px #fff;animation:tkTw 1.8s ease-in-out infinite}
+  .tk-acc::before{left:-30%;top:-25%}
+  .tk-acc::after{right:-30%;bottom:-10%;font-size:5px;animation-delay:.9s}
+  @keyframes tkTw{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1.1) rotate(45deg)}}
+  .ks-prev .tk-prevw{position:absolute;right:5%;top:6%;height:26%;display:block;filter:drop-shadow(0 0 8px rgba(200,180,255,.9));animation:tkFloat 3.2s ease-in-out infinite}
+  .tk-prevw .tk-pimg{display:block;height:100%;width:auto}
+  .tk-prevw .tk-acc::before{font-size:12px}.tk-prevw .tk-acc::after{font-size:9px}
   .ks-prev img.tk-prev{position:absolute;right:5%;top:6%;height:26%;width:auto;filter:drop-shadow(0 0 8px rgba(200,180,255,.9));animation:tkFloat 3.2s ease-in-out infinite}
   .ks-gb.tk{background:linear-gradient(135deg,#c9b8ff,#8fd3ff)}
   .ks-gb.fr.pt{background:linear-gradient(135deg,#ffb3d1,#c9a7ff)}
@@ -2001,34 +2020,118 @@ function tkNm(id){return id.replace('tk_','');}
 function tkOwn(){var o={},g=tkS().gl;for(var t in g)o[g[t]]=1;return o;}
 function tkParties(){var c=0,P=S.clp||{};for(var d in P)if(d>=TK_START)c+=_num(P[d].n);return c;}
 function tkEarned(){return Math.floor(tkParties()/TK_PARTY);}
-function tkLeft(){return Math.max(0,tkEarned()-Object.keys(tkS().gl).length);}
+function tkLeft(){var ts=tkS();return Math.max(0,tkEarned()-Object.keys(ts.gl).length-Object.keys(ts.bo||{}).length);}
 function tkPool(){var own=tkOwn();return TK_READY.filter(function(id){return !own[id]&&tkItem(id);});}
 function tkCur(){var c=tkS().cur,own=tkOwn();return (c&&own[c]&&TK_READY.indexOf(c)>=0)?c:'';}
-function tkImgHTML(cls){var c=tkCur();if(!c)return '';var sc=TK_SCALE[c]||1,st=sc===1?'':(cls==='hero-tk'?' style="height:'+Math.round(42*sc)+'px"':' style="height:'+(26*sc).toFixed(1)+'%"');var im='<img class="'+cls+'" src="./tk-'+tkNm(c)+'.png" alt=""'+st+' onerror="this.remove()">';
-  return cls==='hero-tk'?'<span class="hero-tkw" onclick="event.stopPropagation();tkCard()">'+im+'</span>':im;}
-function tkSet(id){tkS().cur=id;save();maybeSync();ksOpenRender();render();}
+function tkImgHTML(cls){var c=tkCur();if(!c)return '';var h=tkMoon(tkPts()[c]),sc=(TK_SCALE[c]||1)*(h>=5?1.15:1),st=sc===1?'':(cls==='hero-tk'?' style="height:'+Math.round(42*sc)+'px"':' style="height:'+(26*sc).toFixed(1)+'%"');var im='<img class="'+cls+'" data-tk="'+c+'" src="'+tkSrc(c)+'" alt=""'+st+' onerror="this.remove()">',ah=tkAccHTML(c,h);
+  if(ah){if(cls==='hero-tk')im='<span class="tk-box" style="--tg:'+(TK_GLOW[c]||'#ffe58a')+'">'+im+ah+'</span>';else im='<span class="tk-prevw" style="--tg:'+(TK_GLOW[c]||'#ffe58a')+';aspect-ratio:'+TK_BW[c]+'/512'+(sc===1?'':';height:'+(26*sc).toFixed(1)+'%')+'"><img class="tk-pimg" src="'+tkSrc(c)+'" alt="">'+ah+'</span>';}
+  if(cls!=='hero-tk')return im;if(!_tkAR){_tkAR=1;setTimeout(function(){try{tkAfterRender();}catch(e){_tkAR=0;}},0);}
+  return '<span class="hero-tkw'+tkCls(c,h)+'" id="heroTk" style="--tg:'+tkGlowCol(c,h)+'" onclick="event.stopPropagation();tkCard()">'+im+(_tkBub.u>Date.now()?'<span class="tk-bub" style="animation:none">'+esc(_tkBub.t)+'</span>':'')+'</span>';}
+function tkSet(id){tkS().cur=id;tkDyMark();save();maybeSync();ksOpenRender();render();}
 function tkSpin(){var left=tkLeft(),pool=tkPool();if(left<=0){alert('🎐つくもの鈴が まだ ないよ（パーティ '+TK_PARTY+'回ごとに 1つ）');return;}if(!pool.length){alert('いま会える つくもは ぜんいん いるよ！');return;}
   var pick=pool[Math.floor(Math.random()*pool.length)],f=tkItem(pick),ts=tkS();ts.gl[Date.now().toString(36)+Math.random().toString(36).slice(2,4)]=pick;if(!ts.cur)ts.cur=pick;save();maybeSync();
   var box=document.getElementById('ksGacha');box.innerHTML='<div class="ksg-cap">🎐</div><div class="ksg-t">ちりん… だれかな…</div>';box.style.display='flex';try{sTick();}catch(e){}
   setTimeout(function(){box.innerHTML='<div class="ksg-in fr-in" onclick="event.stopPropagation()"><img class="fr-big" src="./tk-'+tkNm(pick)+'.png" alt="" onerror="this.outerHTML=\'<div class=ksg-e>'+f.e+'</div>\'"><div class="ksg-t">つくもが あらわれた！</div><div class="ksg-n">'+esc(f.n)+'</div><div class="kj-mini">'+esc(f.d)+'</div>'
     +'<button class="btn" onclick="tkSet(\''+pick+'\');ksGachaClose()">🎐 いっしょに いてもらう</button><button class="btn gray" style="margin-top:6px" onclick="ksGachaClose()">とじる</button></div>';try{sWin();burst(30,true,['🎐','✨','🌙','💫']);}catch(e){}ksOpenRender();},1300);}
-function tkTabHTML(){var own=tkOwn(),cur=tkCur(),left=tkLeft(),pl=tkPool().length,pt=tkParties(),prog=pt-TK_PARTY*Math.floor(pt/TK_PARTY);
+function tkTabHTML(){var own=tkOwn(),cur=tkCur(),left=tkLeft(),pl=tkPool().length,pt=tkParties(),prog=pt-TK_PARTY*Math.floor(pt/TK_PARTY),P=tkPts();
   var h='<div class="ks-gbs" style="grid-template-columns:1fr"><button class="ks-gb tk"'+((left&&pl)?'':' disabled')+' onclick="tkSpin()"><b>🎐 つくもを よぶ</b><span>'+(left?'鈴 '+left+'こ':'パーティ '+prog+' / '+TK_PARTY)+'</span><i>'+(left&&!pl?(TK_READY.length?'ぜんいん いるよ！':'つくもの絵を じゅんび中'):'🥳パーティ '+TK_PARTY+'回ごとに 鈴が 1つ')+'</i></button></div>';
+  if(left&&!pl&&cur)h+='<button class="btn" style="margin:6px 0" onclick="tkBoost()">🎐 鈴で 「'+esc(tkItem(cur).n)+'」に やどり＋'+TK_BOOST+'</button>';
   h+='<div class="ks-grid"><button class="ks-it'+(cur?'':' on')+'" onclick="tkSet(\'\')"><b>🌙</b><span>おやすみ中</span></button>'+TSUKUMO.map(function(f){var ready=TK_READY.indexOf(f.id)>=0,ok=own[f.id]&&ready;
-    if(ok)return '<button class="ks-it'+(cur===f.id?' on':'')+'" onclick="tkSet(\''+f.id+'\')"><img class="fr-th" src="./tk-'+tkNm(f.id)+'.png" alt="" onerror="this.outerHTML=\'<b>'+f.e+'</b>\'"><span>'+esc(f.n)+'</span></button>';
-    return '<div class="ks-it lock"><b>'+(ready?'🔒':'⏳')+'</b><span>'+(ready?'？？？':esc(f.n))+'</span><i>'+(ready?'鈴で よべるよ':'じゅんび中')+'</i></div>';}).join('')+'</div>'
-    +'<div class="ks-note" style="background:#f3efff;color:#5a4a8e">🎐 つくも＝ビカの たいせつな もちものに 心が 宿った つくも神。なかま とは べつに、アバターの 右上に ふわふわ うかぶよ。<br>🥳 パーティ（🌈レインボー以上の日）の回数を あわせて '+TK_PARTY+'回ごとに 🎐つくもの鈴 が 1つ。</div>';
+    if(ok)return '<button class="ks-it'+(cur===f.id?' on':'')+'" onclick="tkSet(\''+f.id+'\')"><img class="fr-th" data-tk="'+f.id+'" src="'+tkSrc(f.id)+'" alt="" onerror="this.outerHTML=\'<b>'+f.e+'</b>\'"><span>'+esc(f.n)+'</span><i class="fr-hs">'+tkMoons(tkMoon(P[f.id]))+'</i></button>';
+    return '<div class="ks-it lock"><b>'+(ready?'🔒':'⏳')+'</b><span>'+(ready?'？？？':esc(f.n))+'</span><i>'+(ready?'鈴で よべるよ':'じゅんび中')+'</i></div>';}).join('')+'</div>';
+  if(cur){var f=tkItem(cur),yp=P[cur]||0,hh=tkMoon(yp),lk=tkLook(cur),R=tkRewards(cur);
+    h+='<div class="fr-sec"><div class="fr-sec-h">'+(hh>=5?'🌕':'🎐')+' '+esc(f.n)+' <span class="fr-hs">'+tkMoons(hh)+'</span></div><div class="kj-mini">やどりポイント '+yp+'・'+tkNextTxt(yp)+'</div>'
+      +'<div class="kj-mini" style="margin-top:4px">'+R.map(function(r,i){return (hh>i?r[0]:'🔒')+' 🌙'+(i+1)+' '+esc(r[1]);}).join('<br>')+'</div>';
+    if(TK_NOIMG[cur]){h+='<div class="kj-mini" style="margin-top:6px">🌈 ひかりの色（🌙2で えらべる）</div><div class="ks-grid">'+TK_GLOW3.map(function(g,i){var on=(+lk.c||0)===i;
+        return hh>=2?'<button class="ks-it'+(on?' on':'')+'" onclick="tkSetCol(\''+cur+'\','+i+')"><b style="color:'+g[0]+';text-shadow:0 0 6px '+g[0]+'">●</b><span>'+g[1]+'</span></button>':'<div class="ks-it lock"><b>🔒</b><span>'+g[1]+'</span><i>🌙2で えらべる</i></div>';}).join('')+'</div>';}
+    else{h+='<div class="kj-mini" style="margin-top:6px">🎀 かざり（1つ えらぶ）</div><div class="ks-grid"><button class="ks-it'+(lk.a?'':' on')+'" onclick="tkSetAcc(\''+cur+'\',\'\')"><b>✖</b><span>なし</span></button>'
+        +(TK_PARTS[cur]||[]).map(function(p,i){var need=i?4:2,have=hh>=need,rd=tkPartReady(cur,p[0]);
+          if(have&&rd)return '<button class="ks-it'+(lk.a===p[0]?' on':'')+'" onclick="tkSetAcc(\''+cur+'\',\''+p[0]+'\')"><b>'+p[2]+'</b><span>'+esc(p[1])+'</span></button>';
+          return '<div class="ks-it lock"><b>'+(have?'⏳':'🔒')+'</b><span>'+(have?esc(p[1]):'？？？')+'</span><i>'+(have?'じゅんび中':'🌙'+need+'で もらえる')+'</i></div>';}).join('')+'</div>';}
+    h+='</div>';}
+  h+='<div class="ks-note" style="background:#f3efff;color:#5a4a8e">🎐 つくも＝ビカの たいせつな もちものに 心が 宿った つくも神。なかま とは べつに、アバターの 右上に ふわふわ うかぶよ。<br>🥳 パーティ（🌈レインボー以上の日）の回数を あわせて '+TK_PARTY+'回ごとに 🎐つくもの鈴 が 1つ。<br>🌙 やどりポイント：その日の さいごに いっしょにいた つくもに、🌟ナイス 1・パーフェクト以上 2、その日の🥳パーティ 1回ごとに ＋1。🌙が 上がるたびに ごほうびが ふえるよ（🌙1〜🌙5）。</div>';
   return h;}
-function tkCard(){var c=tkCur();if(!c)return;var f=tkItem(c),el=document.getElementById('frCardBox'),pt=tkParties();
+function tkCard(){var c=tkCur();if(!c)return;var f=tkItem(c),el=document.getElementById('frCardBox'),pt=tkParties(),P=tkPts(),yp=P[c]||0,h=tkMoon(yp),R=tkRewards(c);
   if(!el){el=document.createElement('div');el.id='frCardBox';el.onclick=function(){el.style.display='none';};document.body.appendChild(el);}
-  el.innerHTML='<div class="frc-in" onclick="event.stopPropagation()"><img class="fr-big" src="./tk-'+tkNm(c)+'.png" alt=""><div class="ksg-n">🎐 '+esc(f.n)+'</div><div class="kj-mini">'+esc(f.d)+'</div>'
+  el.innerHTML='<div class="frc-in" onclick="event.stopPropagation()"><img class="fr-big" data-tk="'+c+'" src="'+tkSrc(c,h)+'" alt=""><div class="ksg-n">'+(h>=5?'🌕 ':'🎐 ')+esc(f.n)+'</div><div class="kj-mini">'+esc(f.d)+'</div>'
+    +'<div class="frc-h">'+tkMoons(h)+'</div><div class="kj-mini">やどりポイント '+yp+'<br>'+tkNextTxt(yp)+'</div>'
+    +'<div class="frc-ps">'+R.map(function(r,i){var have=h>i,rd=!r[2]||tkPartReady(c,r[2][0]);return '<span class="'+(have?'on':'')+'">'+(have?r[0]+' '+esc(r[1])+(rd?'':'（じゅんび中）'):'🔒 🌙'+(i+1))+'</span>';}).join('')+'</div>'
     +'<div class="kj-mini" style="margin-top:6px">つぎの 鈴まで：パーティ あと '+(TK_PARTY-(pt%TK_PARTY))+'回</div>'
     +'<button class="btn" onclick="document.getElementById(\'frCardBox\').style.display=\'none\';_ksTab=\'tk\';ksOpen()">🎐 つくもを えらぶ</button><button class="btn gray" style="margin-top:6px" onclick="document.getElementById(\'frCardBox\').style.display=\'none\'">とじる</button></div>';
   el.style.display='flex';}
 function tkRuleHTML(){return '<div class="rl-h">🎐 つくも（もちものに 宿った つくも神）</div><table class="rl-t"><tr><th>なに</th><th>どうなる</th></tr>'
   +'<tr><td>🎐つくもの鈴</td><td>🥳パーティ（🌈レインボー以上の日の パーティ）の回数を あわせて '+TK_PARTY+'回ごとに 1つ</td></tr>'
-  +'<tr><td>よぶ</td><td>きせかえの「🎐つくも」で 鈴を使うと、まだいない つくもが1体くる</td></tr>'
-  +'<tr><td>ボード</td><td>えらんだ つくもが、アバターの 右上に ふわふわ うかぶ（なかま と いっしょに つれて歩ける）</td></tr></table>';}
+  +'<tr><td>よぶ</td><td>きせかえの「🎐つくも」で 鈴を使うと、まだいない つくもが1体くる。みんな そろったら いっしょに いる つくもに やどり＋'+TK_BOOST+'</td></tr>'
+  +'<tr><td>ボード</td><td>えらんだ つくもが、アバターの 右上に ふわふわ うかぶ（なかま と いっしょに つれて歩ける）</td></tr>'
+  +'<tr><td>🌙やどりポイント</td><td>その日の さいごに いっしょにいた つくもに 🌟ナイス 1・パーフェクト以上 2、その日の🥳パーティ 1回ごとに ＋1</td></tr>'
+  +'<tr><td>🌙やどり度</td><td>'+FR_HT.map(function(t,i){return '🌙'+(i+1)+'＝'+t;}).join('・')+'ポイント。✨ひかりの わ → 🎀かざり① → 💫くるん → 🎀かざり② → 🌕大つくも（少し大きく なる）</td></tr></table>';}
+/* ===== 🎐つくもの やどり度（フェーズA、2026-12-08 アバターセッション）=====
+   なかまの なかよしポイントと同じ考え方。その日の さいごに いっしょにいた つくもに やどりポイント。
+   🌟ナイス 1・パーフェクト以上 2、その日の🥳パーティ 1回ごとに ＋1。しきい値は なかまと同じ FR_HT（🌙1〜🌙5）。
+   記録：S.kse.tk.dy（日付→id）・bo（鈴で＋5）・lk（id→{a:'a1'|'a2'|'', c:色番号}）。数えはじめは この機能を入れた日から。
+   つくもの もとの絵は変えない。かざり（tk-<名前>-a1/a2.png）は もとの絵と同じ大きさの透明PNGを重ねるだけ。 */
+var TK_BOOST=5;
+var TK_PARTS={
+ tk_pine:[['a1','トロピカルジュース','🍹'],['a2','ウクレレ','🎸']],
+ tk_kame:[['a1','花かんむり','💐'],['a2','水色リボン','🎀']],
+ tk_block:[['a1','ブロックの旗','🚩'],['a2','ブロックの王冠','👑']],
+ tk_amimi:[['a1','毛糸玉と あみ棒','🧶'],['a2','手あみマフラー','🧣']],
+ tk_tora:[['a1','星のヘアピン','⭐'],['a2','ポシェット','👜']],
+ tk_ice:[['a1','さくらんぼ','🍒'],['a2','しずくのリボン','💧']]};
+var TK_PART_READY=['tk_amimi:a1','tk_amimi:a2','tk_block:a1','tk_block:a2','tk_ice:a1','tk_ice:a2','tk_kame:a1','tk_kame:a2','tk_pine:a1','tk_pine:a2','tk_tora:a1','tk_tora:a2'];
+var TK_BW={tk_pine:403,tk_kame:694,tk_block:453,tk_amimi:174,tk_tora:413,tk_ice:353};
+// かざりの重ね位置: [左%,上%,幅%(つくもの絵に対して), 倍率, 大きくする中心x%,y%]
+var TK_ACC={'tk_pine:a1':[87.47,57.56,14.39,1.6,50,50],'tk_pine:a2':[72.36,62.93,27.3,1.3,50,100],'tk_kame:a1':[33.59,-2.71,36.02,1.3,50,100],'tk_kame:a2':[19.37,56.88,29.25,1.15,50,50],'tk_block:a1':[82.36,71.52,23.62,1.4,50,100],'tk_block:a2':[36.93,-3.42,23.84,1.5,50,100],'tk_amimi:a1':[80.23,83.48,47.7,1.5,50,100],'tk_amimi:a2':[24.25,25.66,59.77,1.1,50,30],'tk_tora:a1':[66.3,15.9,14.29,1.7,50,50],'tk_tora:a2':[26.08,51.58,56.9,1.2,0,0],'tk_ice:a1':[-17.31,12.46,20.68,1.6,100,60],'tk_ice:a2':[36.18,81.21,28.05,1.2,50,50]};
+var TK_GLOW={tk_pine:'#ffd34d',tk_kame:'#b48cff',tk_block:'#ffa64d',tk_amimi:'#ff9ad5',tk_tora:'#ff9f40',tk_pompom:'#c58cff',tk_radio:'#9fd6ff',tk_punch:'#ff6b6b',tk_ice:'#7fdcff'};
+var TK_GLOW3=[['#ffd34d','きいろ'],['#ff9ad5','ピンク'],['#7fdcff','みずいろ']];
+var TK_NOIMG={tk_pompom:1,tk_radio:1,tk_punch:1};
+var TK_LINES={
+ tk_pine:{hi:['あまーい いちにちに しよ🍍','ふかふか じゅんび OK！'],up:['トロピカル〜！','あまさ ばくはつ！']},
+ tk_kame:{hi:['ゆっくり いこうね🐢','きょうも きらきら'],up:['のんびり すごい！','ガラスが ぴかぴか✨']},
+ tk_block:{hi:['カチッと はじめよう🧱','つみあげて いこう！'],up:['ブロック 1こ アップ！','かんせい まで あと すこし！']},
+ tk_amimi:{hi:['ひと目ずつ いこうね🧶','きょうも あったか'],up:['すてきに あめたね！','ぽかぽか うれしい']},
+ tk_tora:{hi:['がおー！ いくよ🐯','きょうも げんき！'],up:['がおがおー！ すごい！','とらパワー ぜんかい！']},
+ tk_ice:{hi:['しゅわっと スタート🍦','ひんやり がんばろ'],up:['しゅわしゅわ〜！','とけちゃうくらい うれしい！']},
+ tk_pompom:{hi:['フレー！ フレー！📣','きょうも おうえん するよ'],up:['ポンポン ふりふり！','だいせいえん！']},
+ tk_radio:{hi:['ボリューム アップで いこう📻','きょうの 1きょく めは？'],up:['ヒットチャート 1い！','ノリノリ！']},
+ tk_punch:{hi:['きょうも 1ページ かこう🥊','ペン、じゅんび OK'],up:['ワン・ツー！ きまった！','かきごたえ ばつぐん！']}};
+var TK_BIGLINE='🌕 ビカの おかげで、すっかり 宿ったよ。ずっと いっしょ';
+function tkDyMark(){var ts=tkS(),td=today(),c=tkCur()||'-';ts.dy=ts.dy||{};if(ts.dy[td]===c)return;if(c==='-'&&!Object.keys(ts.dy).length)return;ts.dy[td]=c;var ks=Object.keys(ts.dy).sort();while(ks.length>400)delete ts.dy[ks.shift()];save();maybeSync();}
+function tkPts(){var ts=tkS(),dy=ts.dy||{},ks=Object.keys(dy).sort(),p={};if(ks.length){var cl=S.clog||{},cp=S.clp||{},last='-',td=today();
+    Object.keys(cl).concat(Object.keys(cp),ks).filter(function(d,i,a){return a.indexOf(d)===i&&d>=ks[0]&&d<=td;}).sort().forEach(function(d){if(dy[d])last=dy[d];if(last==='-')return;var l=+cl[d]||0,v=(l>=1?(l>=2?2:1):0)+(cp[d]?_num(cp[d].n):0);if(v)p[last]=(p[last]||0)+v;});}
+  var bo=ts.bo||{};for(var b in bo)p[bo[b]]=(p[bo[b]]||0)+TK_BOOST;return p;}
+function tkMoon(pt){return frHeart(pt);}
+function tkMoons(h){var s='';for(var i=0;i<FR_HT.length;i++)s+=i<h?'🌙':'🌑';return s;}
+function tkNextTxt(pt){var h=tkMoon(pt);return h>=FR_HT.length?'🌕 大つくも！ すっかり 宿ったよ':'つぎの 🌙まで あと '+(FR_HT[h]-pt)+'ポイント';}
+function tkLook(id){var ts=tkS();ts.lk=ts.lk||{};ts.lk[id]=ts.lk[id]||{};return ts.lk[id];}
+function tkPartReady(id,a){return TK_PART_READY.indexOf(id+':'+a)>=0;}
+function tkPartName(id,a){var L=TK_PARTS[id]||[];for(var i=0;i<L.length;i++)if(L[i][0]===a)return L[i];return null;}
+/* 🌙ごとの ごほうび（絵のいらない3体は 🌙2＝ひかりの色、🌙4＝まわる星） */
+function tkRewards(id){var no=TK_NOIMG[id],a1=tkPartName(id,'a1'),a2=tkPartName(id,'a2');
+  return [['✨','ひかりの わ'],no?['🌈','ひかりの色を えらべる']:['🎀',a1?a1[1]:'かざり①',a1],['💫','くるん と まわる'],no?['⭐','まわる 星']:['🎀',a2?a2[1]:'かざり②',a2],['🌕','大つくも']];}
+function tkAccHTML(id,h){var a=tkAcc(id,h),p=a&&TK_ACC[id+':'+a];if(!p)return '';return '<span class="tk-acc" style="left:'+p[0]+'%;top:'+p[1]+'%;width:'+p[2]+'%;--s:'+p[3]+';transform-origin:'+p[4]+'% '+p[5]+'%"><img src="./tk-'+tkNm(id)+'-'+a+'.png" alt="" onerror="this.parentNode.remove()"></span>';}
+function tkAcc(id,h){var a=tkLook(id).a;if(TK_NOIMG[id]||!a)return '';var need=a==='a1'?2:4;return (h>=need&&tkPartReady(id,a))?a:'';}
+function tkSrc(id){return './tk-'+tkNm(id)+'.png';}
+function tkGlowCol(id,h){if(TK_NOIMG[id]&&h>=2){var ci=+tkLook(id).c||0;return (TK_GLOW3[ci]||TK_GLOW3[0])[0];}return TK_GLOW[id]||'#c8b4ff';}
+function tkCls(id,h){return (h>=1?' g1':'')+(h>=3?' m3':'')+(h>=4&&TK_NOIMG[id]?' st4':'')+(h>=5?' big':'');}
+function tkSetAcc(id,a){tkLook(id).a=a;save();maybeSync();ksOpenRender();render();}
+function tkSetCol(id,ci){tkLook(id).c=ci;save();maybeSync();ksOpenRender();render();}
+function tkBoost(){var c=tkCur();if(!c){alert('さきに いっしょに いる つくもを えらんでね');return;}if(tkPool().length){alert('まだ よべる つくもが いるよ。鈴は つくもを よぶのに 使ってね');return;}if(tkLeft()<=0)return;
+  var f=tkItem(c);if(!confirm('🎐つくもの鈴 1こで 「'+f.n+'」に やどりポイント＋'+TK_BOOST+'？'))return;var ts=tkS();ts.bo=ts.bo||{};ts.bo[Date.now().toString(36)]=c;save();maybeSync();try{burst(18,false,['🎐','🌙','✨']);}catch(e){}ksOpenRender();render();}
+var _tkBub={t:'',u:0},_tkAR=0;
+function tkSay(t,ms){ms=ms||3800;_tkBub={t:t,u:Date.now()+ms};var w=document.getElementById('heroTk');if(!w)return;var o=w.querySelector('.tk-bub');if(o)o.remove();var b=document.createElement('span');b.className='tk-bub';b.textContent=t;w.appendChild(b);
+  setTimeout(function(){var e=document.querySelector('#heroTk .tk-bub');if(e&&_tkBub.u<=Date.now())e.remove();},ms+50);}
+function tkLine(c,k){var L=(TK_LINES[c]||{})[k]||['🎐'];return L[Math.floor(Math.random()*L.length)];}
+/* ボードを描くたびに1回（tkImgHTML から呼ぶ）。なかまが先、つくもは 2.5秒あと */
+function tkAfterRender(){_tkAR=0;var c=tkCur();if(!c)return;tkDyMark();var P=tkPts(),hh=tkMoon(P[c]),f=tkItem(c),seen={},td=today(),j=function(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+  try{seen=JSON.parse(localStorage.getItem('qb_tkms')||'{}');}catch(e){}
+  var lv=+((S.clog||{})[td])||0,pl={};try{pl=JSON.parse(localStorage.getItem('qb_tklv')||'{}');}catch(e){}j('qb_tklv',{d:td,l:lv});
+  if(seen[c]===undefined){seen[c]=hh;j('qb_tkms',seen);}
+  else if(hh>seen[c]){seen[c]=hh;j('qb_tkms',seen);try{localStorage.setItem('qb_tkhi',td);}catch(e){}var r=tkRewards(c)[hh-1],t=hh>=5?TK_BIGLINE:'🌙'+hh+' に なったよ！ ありがとう';
+    setTimeout(function(){tkSay(t,5000);try{burst(24,false,['🌙','✨','🎐','💫']);showCheer('🎐 '+f.n+' が 🌙'+hh+' に！'+(r?'「'+r[1]+'」':''));}catch(e){}},3700);return;}
+  if(pl.d===td&&lv>(+pl.l||0)){setTimeout(function(){tkSay(tkLine(c,'up'));},3200);return;}
+  var hi='';try{hi=localStorage.getItem('qb_tkhi')||'';}catch(e){}if(hi!==td){try{localStorage.setItem('qb_tkhi',td);}catch(e){}setTimeout(function(){if(_tkBub.u<=Date.now())tkSay(tkLine(c,'hi'));},3700);}}
+
 function frTabHTML(){var own=frOwn(),cur=frCur(),left=frLeft(),pl=frPool().length,P=frPts(),sp=frSurplus(P),pleft=frPtLeft(P),prog=sp-FR_PSUM*Math.floor(sp/FR_PSUM);
   var h='<div class="ks-gbs" style="grid-template-columns:1fr 1fr"><button class="ks-gb fr"'+((left&&pl)?'':' disabled')+' onclick="frSpin()"><b>🐾 なかま券で よぶ</b><span>券 '+left+'まい</span><i>'+(left&&!pl?'ぜんいん いるよ！':'🪽ペガサスの日に 1まい')+'</i></button>'
     +'<button class="ks-gb fr pt"'+((pleft&&pl)?'':' disabled')+' onclick="frSpin(\'pt\')"><b>💞 あまりポイントで よぶ</b><span>'+(pleft?'よべる！ '+pleft+'回':prog+' / '+FR_PSUM)+'</span><i>大なかよし（♡5）の あとの ポイント</i></button></div>';
