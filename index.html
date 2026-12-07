@@ -242,6 +242,19 @@
   .eb-bk{display:flex;flex-direction:column;gap:2px;text-align:left;border:2px solid #d6c6ef;background:#fff;border-radius:12px;padding:9px 10px;font:inherit;color:#3d2a63;cursor:pointer}
   .eb-bk b{font-size:.9rem;line-height:1.25}
   .eb-bk span{font-size:.72rem;color:#7a68a0;font-weight:700}
+  .ebcard .phw-sub{color:#5a3f8a;margin-top:10px}.eb-cnt{font-size:.7rem;font-weight:700;color:#8a78ad;margin-left:4px}
+  .dn-x{border:0;background:none;color:#a08cc4;font-size:1.1rem;font-weight:900;padding:0 6px;cursor:pointer}
+  .dn-add{width:100%;margin-top:6px;border:2px dashed #b9a3e0;background:#fff;color:#5a3f8a;border-radius:12px;padding:10px;font:inherit;font-weight:900;cursor:pointer}
+  .dn-form{margin-top:6px;background:#fff;border:2px solid #d6c6ef;border-radius:12px;padding:10px}
+  .dn-g{font-size:.78rem;font-weight:900;color:#5a3f8a;margin:6px 0 4px}
+  .dn-ks,.dn-hs{display:flex;flex-wrap:wrap;gap:6px}
+  .dn-k{border:2px solid #d6c6ef;background:#faf7ff;color:#3d2a63;border-radius:999px;padding:6px 10px;font:inherit;font-size:.82rem;font-weight:800;cursor:pointer}
+  .dn-k.on{background:#7b5bb5;border-color:#7b5bb5;color:#fff}
+  .dn-h{border:1px solid #e0d4f2;background:#fff;color:#7a68a0;border-radius:999px;padding:4px 8px;font:inherit;font-size:.72rem;cursor:pointer}
+  .dn-form input{width:100%;box-sizing:border-box;margin:2px 0 6px;padding:8px;border:2px solid #d6c6ef;border-radius:10px;font:inherit}
+  .dn-btns{display:flex;gap:8px;margin-top:8px}
+  .hcell .dnm{position:absolute;right:-4px;top:-7px;font-size:.6rem;line-height:1;pointer-events:none;filter:drop-shadow(0 1px 0 #fff)}
+  .quest.dn-row{border-style:dashed}
     .hw-h{font-weight:800;font-size:1.05rem;display:flex;align-items:center;gap:6px;justify-content:space-between}
   .hw-count{font-size:.82rem;color:#6a4b97;font-weight:800}
   .hw-list{margin-top:10px;display:grid;gap:7px}
@@ -858,7 +871,8 @@
   <div class="sec">
     <h3>📚 ビカのセルフ宿題（英語の本）</h3>
     <p class="hint">Sweet Cherry Publishing のシャーロック・ホームズ（子ども向け）のまだ読んでいない8冊から、娘が一覧で読みたい本を選びます。1日1回分ずつ出します。180ページ以上の本（A Study in Scarlet・The Sign of the Four）は4日で1冊、それより少ない本は2日で1冊。その日のページを読んだら、ショートエッセイを写真でパパに出し、パパOKで宿題1つに数えます。OKした次の日に、次の回が出ます。ページ数は本と違っていたら直してください（1日のページ数が計算し直されます）。</p>
-    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="d_ebOn" style="width:auto"> 表示する</label>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="d_ebOn" style="width:auto"> 英語の本を表示する</label>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="d_dnOn" style="width:auto"> ダンス（自分で決めるノルマ・宿題の数には入れない）を表示する</label>
     <label>いま読んでいる本（ふだんは娘が一覧から選ぶ。直すときだけ変える）</label><select id="d_ebBook" onchange="ebPick()"></select>
     <label>次に出す日</label><select id="d_ebDay"></select>
     <label>この本のページ数</label><input id="d_ebPg" type="number" min="1" oninput="ebPick(1)">
@@ -1291,13 +1305,59 @@ function ebPick(keep){var g=function(id){return document.getElementById(id);},i=
   var pg=keep?(parseInt(g('d_ebPg').value)||ebPages(i)):ebPages(i);if(!keep)g('d_ebPg').value=pg;
   var n=pg>=180?4:2,per=Math.ceil(pg/n),v=g('d_ebDay').value;g('d_ebDay').innerHTML=Array.from({length:n},function(_,k){return '<option value="'+k+'">'+(k+1)+'日目（p.'+(k*per+1)+'〜'+Math.min(pg,(k+1)*per)+'）</option>';}).join('');if(keep&&+v<n)g('d_ebDay').value=v;}
 function ebSave(){var p=phwS(),e=ebS(),g=function(id){return document.getElementById(id);};
-  e.on=g('d_ebOn').checked?1:0;var bi=+g('d_ebBook').value,pg=parseInt(g('d_ebPg').value)||0;
+  e.on=g('d_ebOn').checked?1:0;dnS().on=g('d_dnOn').checked?1:0;var bi=+g('d_ebBook').value,pg=parseInt(g('d_ebPg').value)||0;
   if(bi>=0){if(pg>0&&pg!==EB_BOOKS[bi][1])e.pp[bi]=pg;else delete e.pp[bi];}
   EB_BOOKS.forEach(function(_,i){var c=g('d_ebDone'+i);if(c){if(c.checked)e.done[i]=1;else delete e.done[i];}});
   var d=bi>=0?Math.min(+g('d_ebDay').value||0,ebDays(bi)-1):0,rd=ebReading(),od=ebOpen()[0]?ebOpen()[0].d:e.d;
   if(bi!==rd||(bi>=0&&d!==od)){var msg=bi>=0?'「'+EB_BOOKS[bi][0]+'」の'+(d+1)+'日目から出しますか？':'いま読んでいる本をやめて、娘が一覧から選ぶ形にもどしますか？';
     if(confirm('まだ終わっていない英語の本の項目を消して、'+msg)){p.items=p.items.filter(function(x){if(x.t===6&&x.st!=='ok'){if(x.ph)hwPhDel(x.ph);return false;}return true;});e.cur=bi;e.d=bi>=0?d:0;}}
   phwFill();save();maybeSync();render();alert('英語の本（セルフ宿題）を保存しました'+(e.on?'':'（お休み中）'));}
+/* 2026-12-07：ビカのセルフ宿題（ダンス）。ボールルーム5種目・ラテン5種目から娘が種目を選び、自分でノルマを決めて、できたら自分で✓。
+   自分へのコミット用。宿題の数・カレンダーの段階・ごほうびの時間には数えない。記録は S.dn.d[日付]＝[{id,k,q,ok,at}]（同期・120日分） */
+var DN_DANCES=[['W','ワルツ','b'],['T','タンゴ','b'],['V','ヴェニーズワルツ','b'],['F','スローフォックストロット','b'],['Q','クイックステップ','b'],
+  ['S','サンバ','l'],['C','チャチャチャ','l'],['R','ルンバ','l'],['P','パソドブレ','l'],['J','ジャイブ','l']];
+var DN_HINT=['ルーティン通し 3回','ベーシック 10回','15分 練習','苦手なステップを 5回','鏡の前で 通し 2回'];
+var _dnF=null;
+function dnS(){if(!S.dn)S.dn={on:1,d:{}};S.dn.d=S.dn.d||{};return S.dn;}
+function dnName(k){var x=DN_DANCES.find(function(d){return d[0]===k;});return x?x[1]:k;}
+function dnToday(){var d=dnS().d,td=today();return (d[td]||[]).filter(function(x){return x;});}
+function dnSet(list){var n=dnS(),td=today();n.d[td]=list;var ks=Object.keys(n.d).sort();while(ks.length>120)delete n.d[ks.shift()];save();maybeSync();dnXpSync();render();}
+function dnOpenForm(){_dnF={k:'',q:''};renderPhw();}
+function dnCloseForm(){_dnF=null;renderPhw();}
+function dnPickK(k){if(!_dnF)return;_dnF.k=k;var i=document.getElementById('dnQ');if(i)_dnF.q=i.value;renderPhw();}
+function dnHintQ(t){var i=document.getElementById('dnQ');if(i){i.value=t;if(_dnF)_dnF.q=t;}}
+function dnAdd(){if(!_dnF)return;var i=document.getElementById('dnQ'),q=((i&&i.value)||'').trim();if(!_dnF.k){alert('種目をえらんでね');return;}if(!q){alert('ノルマを書いてね');return;}
+  var l=dnToday();l.push({id:'d'+Date.now().toString(36),k:_dnF.k,q:q,ok:0});_dnF=null;dnSet(l);}
+function dnTap(id){if(calcOwner()==='papa')return;var l=dnToday(),x=l.find(function(y){return y.id===id;});if(!x)return;
+  if(x.ok){if(!confirm('「'+dnName(x.k)+'：'+x.q+'」を まだに もどす？'))return;x.ok=0;delete x.at;}else{x.ok=1;x.at=Date.now();try{showCheer('💃 '+dnName(x.k)+' ノルマ達成！');sTick();}catch(e){}}dnSet(l);}
+function dnDel(id){var l=dnToday(),x=l.find(function(y){return y.id===id;});if(!x||x.ok)return;if(!confirm('「'+dnName(x.k)+'：'+x.q+'」を けす？'))return;dnSet(l.filter(function(y){return y.id!==id;}));}
+/* この週（月曜はじまり）にできた種目 */
+function dnWeek(){var d=dnS().d,t=new Date(today()+'T00:00:00'),w=(t.getDay()+6)%7,ks={},n=0;
+  for(var i=0;i<=w;i++){var x=new Date(t);x.setDate(t.getDate()-i);var k=x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2);(d[k]||[]).forEach(function(y){if(y&&y.ok){n++;ks[y.k]=1;}});}
+  return {n:n,ks:ks};}
+/* ダンスの経験値：今日 ✓ にしたノルマ1こにつき +5（1日4こ＝+20まで）。娘の端末だけで加算し、S.dn.x[日付]＝加算ずみの量で二重加算を防ぐ。
+   がんばりタスクの3つ（シーズンのクリア・カレンダー・ごほうびの時間）には入れない */
+var DN_XP=5,DN_XPMAX=4;
+function dnOkN(k){return ((dnS().d[k||today()])||[]).filter(function(x){return x&&x.ok;}).length;}
+function dnXpSync(){if(calcOwner()==='papa'||!S.me)return;var n=dnS(),td=today(),x=n.x=n.x||{},tgt=Math.min(DN_XPMAX,dnOkN(td))*DN_XP,aw=+x[td]||0;if(tgt===aw)return;
+  var before=lv(S.me.xp);S.me.xp=Math.max(0,S.me.xp+tgt-aw);x[td]=tgt;var ks=Object.keys(x).sort();while(ks.length>30)delete x[ks.shift()];save();maybeSync();
+  var after=lv(S.me.xp);if(after>before){try{heroLevelUp(before,after);}catch(e){}}}
+function dnRowHTML(){if(!dnS().on)return '';var n=dnOkN(),g=Math.min(DN_XPMAX,n)*DN_XP;
+  return '<div class="quest dt dn-row'+(n?' done':'')+'" onclick="tabGo(\'hw\')"><div class="chk">'+(n?'✓':'')+'</div><div>💃 ダンス（自分で決めたノルマ）<span class="dt-sub">'+(n?'今日 '+n+'こ できた → 経験値 +'+g+(n>=DN_XPMAX?'（今日の上限）':''):'セルフ宿題でノルマを決めて ✓ すると 1こ 経験値+'+DN_XP+'（1日'+DN_XPMAX+'こまで）')+'</span></div></div>';}
+function dnHTML(isPapa){var l=dnToday(),wk=dnWeek();
+  var rows=l.map(function(x){var idq="'"+x.id+"'";return '<div class="hw-item'+(x.ok?' done':'')+'" onclick="dnTap('+idq+')"><div class="hw-box">'+(x.ok?'✓':'')+'</div><div class="hw-body"><div class="hw-txt"><b>'+esc(dnName(x.k))+'</b>：'+esc(x.q)+'</div></div>'+(!x.ok&&!isPapa?'<button class="dn-x" onclick="event.stopPropagation();dnDel('+idq+')">×</button>':'')+'</div>';}).join('');
+  var chips=function(g){return DN_DANCES.filter(function(d){return d[2]===g;}).map(function(d){return '<button class="dn-k'+(_dnF&&_dnF.k===d[0]?' on':'')+'" onclick="dnPickK(\''+d[0]+'\')">'+d[1]+'</button>';}).join('');};
+  var form='';
+  if(!isPapa){form=_dnF?'<div class="dn-form"><div class="dn-g">🎩 ボールルーム</div><div class="dn-ks">'+chips('b')+'</div><div class="dn-g">🌶️ ラテン</div><div class="dn-ks">'+chips('l')+'</div>'
+      +'<div class="dn-g">ノルマ（自分で決めよう）</div><input id="dnQ" maxlength="40" oninput="if(_dnF)_dnF.q=this.value" placeholder="例：ルーティン通し 3回" value="'+esc(_dnF.q||'')+'">'
+      +'<div class="dn-hs">'+DN_HINT.map(function(t){return '<button class="dn-h" onclick="dnHintQ(\''+t+'\')">'+t+'</button>';}).join('')+'</div>'
+      +'<div class="dn-btns"><button class="hw-ab" onclick="dnAdd()">💃 決めた！</button><button class="hw-ab ng" onclick="dnCloseForm()">やめる</button></div></div>'
+      :'<button class="dn-add" onclick="dnOpenForm()">＋ 今日のダンスのノルマを決める</button>';}
+  var wks=DN_DANCES.filter(function(d){return wk.ks[d[0]];}).map(function(d){return d[1];});
+  var sum='<div class="hw-tip">今週できた ノルマ '+wk.n+'こ'+(wks.length?'（'+wks.join('・')+'）':'')+'</div>';
+  return '<div class="phw-sub">💃 ダンス <span class="eb-cnt">自分へのコミット・宿題の数には入らないよ</span></div>'
+    +(l.length?'':'<div class="hw-tip">'+(isPapa?'今日のノルマはまだ決めていません':'ボールルームとラテンの10種目から えらんで、自分でノルマを決めよう。できたら タップで ✓')+'</div>')
+    +'<div class="hw-list">'+rows+'</div>'+form+sum;}
 function phwLast(p){return (+p.max||20)*PHW_PP-1;}
 function phwFinished(){var p=phwS();return p.ng>phwLast(p)&&!p.items.some(function(x){return x.t!==5&&x.t!==6&&x.st!=='ok';});}
 var PHW_H=['①','②','③'],PHW_H2=['①〜④','⑤〜⑦'];
@@ -1334,7 +1394,7 @@ function phwNg(id){var it=phwFind(id);if(!it)return;var note=prompt('やり直�
 function phwUnok(id){var p=phwS(),it=phwFind(id);if(!it)return;rollover();if(it.t===6&&it.d>=ebDays(it.b)-1)delete ebS().done[it.b];if(it.okDate===today()&&_num(S.day.hwOk)>0)S.day.hwOk=_num(S.day.hwOk)-1;
   var lg=p.log&&p.log[today()];if(lg){var k=lg.indexOf(phwLabel(it));if(k>=0)lg.splice(k,1);}it.st='';delete it.okDate;save();maybeSync();render();}
 function phwOkToday(){var td=today();return phwS().items.filter(function(x){return x.st==='ok'&&x.okDate===td;}).length;}
-function renderPhw(){var el=document.getElementById('phwCard');if(!el)return;var p=phwS(),eb=ebS();if(!p.on&&!p.kz.on&&!eb.on){el.innerHTML='';return;}
+function renderPhw(){var el=document.getElementById('phwCard');if(!el)return;var p=phwS(),eb=ebS();if(!p.on&&!p.kz.on&&!eb.on&&!dnS().on){el.innerHTML='';return;}
   var isPapa=(calcOwner()==='papa'),per=+S.cfg.hwPer||0,td=today(),pend=p.items.filter(function(x){return x.st==='sub'&&x.t!==6;}).length,okN=p.items.filter(function(x){return x.st==='ok'&&x.okDate===td&&x.t!==6;}).length;
   var row=function(it){var st=it.st||'',cls=st==='ok'?' done':st==='sub'?' sub':st==='ng'?' ng':'',box=st==='ok'?'✓':st==='sub'?'📷':st==='ng'?'↩':'',info='',idq="'"+it.id+"'";
     if(st==='sub'){if(isPapa){var src=HWPH[it.ph];info='<div class="hw-act">'+(src?'<img class="hw-th" src="'+src+'" onclick="event.stopPropagation();viewHwPhoto(\''+it.ph+'\')">':'<span class="hw-st">📷 写真を読み込み中…</span>')+'<button class="hw-ab" onclick="event.stopPropagation();phwOk('+idq+')">✅ OK</button><button class="hw-ab ng" onclick="event.stopPropagation();phwNg('+idq+')">↩ やり直し</button></div>'+ntfyLine(it.nt);}
@@ -1349,7 +1409,7 @@ function renderPhw(){var el=document.getElementById('phwCard');if(!el)return;var
     :'<div class="hw-tip">📷 1つ終わったら タップして写真をとってパパに送ろう'+(S.cfg.bonusOn&&per?'（OKで +'+per+'分・宿題1つに数えるよ）':'（宿題1つに数えるよ）')+'</div>';
   var fin=(p.on&&phwFinished())?'<div class="hw-tip" style="margin-top:8px;font-weight:900">🎉 第'+(+p.max||20)+'回まで ぜんぶ終わったよ！'+(isPapa?'（次のテキストは保護者メニューで教材名・回を設定してください）':'つぎのテキストはパパが用意するね')+'</div>':'';
   var html=(p.on||p.kz.on)?'<div class="card hwcard phwcard"><div class="hw-h"><span><img class="pface" src="./papa-face.png" alt=""> パパの宿題</span><span class="hw-count">今日OK '+okN+(pend?' ・確認待ち '+pend:'')+'</span></div>'+tip+'<div class="hw-list">'+items+'</div>'+fin+'</div>':'';
-  if(eb.on){var ie=p.items.filter(function(x){return x.t===6;}),ePend=ie.filter(function(x){return x.st==='sub';}).length,eOk=ie.filter(function(x){return x.st==='ok'&&x.okDate===td;}).length;
+  var ebSec='';if(eb.on){var ie=p.items.filter(function(x){return x.t===6;}),ePend=ie.filter(function(x){return x.st==='sub';}).length,eOk=ie.filter(function(x){return x.st==='ok'&&x.okDate===td;}).length;
     var left=ebLeft(),rd=ebReading(),nDone=EB_BOOKS.length-left.length,open=ie.some(function(x){return x.st!=='ok';});
     var eTip=isPapa?(ePend?'<div class="hw-tip">🔔 ショートエッセイが届いています。写真を見て OK／やり直し を押してください</div>':'<div class="hw-tip">娘が一覧から本を選びます。1日1回分（180ページ以上の本は4日、それより少ない本は2日で1冊）。OKした次の日に、次の回が出ます</div>')
       :'<div class="hw-tip">📖 今日のページを読んだら、ショートエッセイを書いて、タップして写真でパパに送ろう'+(S.cfg.bonusOn&&per?'（OKで +'+per+'分・宿題1つに数えるよ）':'（宿題1つに数えるよ）')+'</div>';
@@ -1359,7 +1419,9 @@ function renderPhw(){var el=document.getElementById('phwCard');if(!el)return;var
       +'<div class="eb-list">'+left.map(function(i){return '<button class="eb-bk" onclick="ebChoose('+i+')"><b>'+esc(EB_BOOKS[i][0])+'</b><span>'+ebPages(i)+'ページ・'+ebDays(i)+'日で1冊</span></button>';}).join('')+'</div>';
     else if(!open&&eOk)body+='<div class="hw-tip" style="font-weight:900">✅ 今日の分は おわり！ つぎは あした</div>';
     if(!left.length&&!open)body+='<div class="hw-tip" style="font-weight:900">🎉 シャーロック・ホームズ '+EB_BOOKS.length+'冊 ぜんぶ読んだよ！</div>';
-    html+='<div class="card hwcard phwcard ebcard"><div class="hw-h"><span>📚 ビカのセルフ宿題</span><span class="hw-count">読んだ本 '+nDone+'／'+EB_BOOKS.length+(ePend?' ・確認待ち '+ePend:'')+'</span></div>'+eTip+'<div class="hw-list">'+body+'</div></div>';}
+    ebSec='<div class="phw-sub">📚 英語の本 <span class="eb-cnt">読んだ本 '+nDone+'／'+EB_BOOKS.length+(ePend?' ・確認待ち '+ePend:'')+'</span></div>'+eTip+'<div class="hw-list">'+body+'</div>';}
+  var dnSec=dnS().on?dnHTML(isPapa):'';
+  if(ebSec||dnSec)html+='<div class="card hwcard phwcard ebcard"><div class="hw-h"><span>✨ ビカのセルフ宿題</span></div>'+ebSec+dnSec+'</div>';
   el.innerHTML=html;}
 function kzSave(){var p=phwS(),k=p.kz,g=function(id){return document.getElementById(id);};
   k.on=g('d_kzOn').checked?1:0;k.book=(g('d_kzBook').value||'').trim()||'読解力 7級';k.n=+g('d_kzN').value||2;
@@ -2571,7 +2633,7 @@ function heroLevelUp(before,after){var t0=heroTier(before),t1=heroTier(after),g=
   else{showCheer('⭐ ランクアップ！「'+g.cls+' '+heroRank(sub)+'」 '+heroStars(sub)+'　台座が'+['銅','銀','金','宝石'][Math.min(3,sub-1)]+'に！ 戦闘力 '+heroPower().toLocaleString());sWin();burst();}}
 function dtRowsHTML(){var l=dtList(),av=l.filter(function(x){return x.av;}),dn=av.filter(function(x){return x.done;}).length,tp=+S.cfg.taskPer||0;
   return '<div class="gq-h">✅ がんばりタスク<span>'+dn+' / '+av.length+'・自動で ✓</span></div>'+l.map(function(x){var sub=x.auto?(x.done?'ノルマ クリア！'+((S.cfg.bonusOn&&tp)?' +'+tp+'分':''):'語彙クエストのノルマで ✓'):(!x.av?'今日は宿題なし（数えない）':x.done?'今日OKが出たよ':'1つOKで ✓');
-    return '<div class="quest dt'+(x.done?' done':'')+(x.av?'':' off')+'"><div class="chk">'+(x.done?'✓':'')+'</div><div>'+x.e+' '+x.n+'<span class="dt-sub">'+sub+'</span></div></div>';}).join('');}
+    return '<div class="quest dt'+(x.done?' done':'')+(x.av?'':' off')+'"><div class="chk">'+(x.done?'✓':'')+'</div><div>'+x.e+' '+x.n+'<span class="dt-sub">'+sub+'</span></div></div>';}).join('')+dnRowHTML();}
 /* がんばりタスク（毎日の3つ）の結果を、アバターの経験値（1つ +10）とシーズンのクリア（全部で1日クリア）に反映 */
 var _dtQuiet=false;
 function dtSync(){if(!S.season||!S.season.reward)return;var aw=S.day.dtxp=S.day.dtxp||{},ch=false,before=lv(S.me.xp);
@@ -2690,7 +2752,7 @@ function frameClass(level){return 'flvl-'+Math.min(10,Math.max(1,level));}
 function frameOrn(level){var t=Math.min(10,level),o='';var topE=t>=9?'🌟':'⭐',botE=t>=9?'💎':'✨';if(t>=3)o+='<span class="orn tl">'+topE+'</span><span class="orn tr">'+topE+'</span>';if(t>=6)o+='<span class="orn bl">'+botE+'</span><span class="orn br">'+botE+'</span>';if(t>=7)o+='<span class="orn crown">👑</span>';return o;}
 function calHTML(){
   const N=16,base=new Date(),tk=today();let cells='';
-  for(let c=1;c<=N;c++){const daysAgo=N-c;const d=new Date(base);d.setDate(base.getDate()-daysAgo);const k=dstr(d);const lvl=clLevel(k);const pic=!!(S.photoDays&&S.photoDays[k]);const rc=!!(S.reactions&&S.reactions[k]);const pn=(lvl>=3)?partyCount(k):0;let gk='',gpu='';try{gk=gdDayKind(k);gpu=gk&&gdPu()[k];}catch(e){} /* ロックの🔓🔒はカレンダーに出さない（2026-12-05：解除はナイス以上で必ず起きるので、GODなどの達成の表示をじゃましない） */cells+='<div class="hcell'+(lvl>=7?' peg':lvl>=6?' uni':lvl>=5?' god':lvl===4?' amethyst':lvl===3?' rainbow':lvl===2?' star':lvl===1?' on':'')+(k===tk?' today':'')+(pic?' pic':'')+(rc?' react':'')+(gk&&!gpu?(gk==='z'?' gdz':' gdk'):'')+(gk&&gpu&&lvl<1?' gdpu':'')+'" title="'+k+'" onclick="viewPhoto(\''+k+'\')">'+(pn?pn:'')+(gk?'<span class="gdb">'+(gpu?'✨':(gk==='z'?'🧟':'🦠'))+'</span>':'')+'</div>';}
+  for(let c=1;c<=N;c++){const daysAgo=N-c;const d=new Date(base);d.setDate(base.getDate()-daysAgo);const k=dstr(d);const lvl=clLevel(k);const pic=!!(S.photoDays&&S.photoDays[k]);const rc=!!(S.reactions&&S.reactions[k]);const pn=(lvl>=3)?partyCount(k):0;let gk='',gpu='';try{gk=gdDayKind(k);gpu=gk&&gdPu()[k];}catch(e){} /* ロックの🔓🔒はカレンダーに出さない（2026-12-05：解除はナイス以上で必ず起きるので、GODなどの達成の表示をじゃましない） */cells+='<div class="hcell'+(lvl>=7?' peg':lvl>=6?' uni':lvl>=5?' god':lvl===4?' amethyst':lvl===3?' rainbow':lvl===2?' star':lvl===1?' on':'')+(k===tk?' today':'')+(pic?' pic':'')+(rc?' react':'')+(gk&&!gpu?(gk==='z'?' gdz':' gdk'):'')+(gk&&gpu&&lvl<1?' gdpu':'')+'" title="'+k+'" onclick="viewPhoto(\''+k+'\')">'+(pn?pn:'')+(gk?'<span class="gdb">'+(gpu?'✨':(gk==='z'?'🧟':'🦠'))+'</span>':'')+(dnOkN(k)?'<span class="dnm">💃</span>':'')+'</div>';}
   const lab=(col,txt,al)=>'<span style="grid-column:'+col+(al?';justify-self:'+al:'')+'">'+txt+'</span>';
   const labels=lab(1,'15日前','start')+lab(6,'10日前')+lab(11,'5日前')+lab(16,'今日','end');
   return '<div class="callabels">'+labels+'</div><div class="calgrid">'+cells+'</div><a class="kiroku-link" href="./kiroku.html">📈 がんばり記録を見る</a>';
@@ -2796,7 +2858,7 @@ function render(){
   }else{
     const mq=meQuests();
     const rc=(S.reactions&&S.reactions[today()])?('<div class="card" style="text-align:center;background:#fff0ea;border-color:#f2c3b2"><div style="font-weight:800">💌 パパからの応援</div><div style="font-size:1.7rem;margin:4px 0">'+S.reactions[today()].e+'</div><div>'+S.reactions[today()].m+'</div></div>'):'';
-    rsafe('毎日タスク',dtSync);rsafe('ロシア語・単語の経験値',function(){ruSync();meStudySync();renderRuCard();});
+    rsafe('毎日タスク',dtSync);rsafe('ダンスの経験値',dnXpSync);rsafe('ロシア語・単語の経験値',function(){ruSync();meStudySync();renderRuCard();});
     stageTop.innerHTML=rc+`<div class="row">
       <div class="player"><h3>${S.me.name}</h3>${rsafe('アバター（娘）',function(){return heroHTML('me');})}<button class="ks-herobtn" onclick="ksOpen()">👗 きせかえ<span>${rsafe('きせかえ券（娘）',function(){return kseLeft()?'券'+kseLeft():'';})}</span></button>
         ${rsafe('がんばりタスク',dtRowsHTML)}
@@ -2807,7 +2869,7 @@ function render(){
       </div></div>`;
     stage.innerHTML=`<div class="card"><div style="font-weight:800;font-size:.95rem;text-align:center">📅 がんばりカレンダー</div>
         <div class="calwrap">${rsafe('がんばりカレンダー',calHTML)}</div>${rsafe('浄化アイテム',function(){return (typeof gdPureCardHTML==='function')?gdPureCardHTML():'';})}
-        <div class="legend"><span><i class="l-on"></i>👍ナイス</span><span><i class="l-star"></i>🌟パーフェクト</span><span><i class="l-rainbow"></i>🌈レインボー</span><span><i class="l-amethyst"></i>💜アメジスト</span><span><i class="l-god"></i>👑GOD</span><span><i class="l-uni"></i>🦄ユニコーン</span><span><i class="l-peg"></i>🪽ペガサス</span><span><i class="l-off"></i>お休み</span><span><i class="l-today"></i>今日</span><span>🦠カビの日</span><span>🧟ゾンビの日</span><span><i class="l-pu"></i>✨浄化ずみ</span></div>
+        <div class="legend"><span><i class="l-on"></i>👍ナイス</span><span><i class="l-star"></i>🌟パーフェクト</span><span><i class="l-rainbow"></i>🌈レインボー</span><span><i class="l-amethyst"></i>💜アメジスト</span><span><i class="l-god"></i>👑GOD</span><span><i class="l-uni"></i>🦄ユニコーン</span><span><i class="l-peg"></i>🪽ペガサス</span><span><i class="l-off"></i>お休み</span><span><i class="l-today"></i>今日</span><span>🦠カビの日</span><span>🧟ゾンビの日</span><span><i class="l-pu"></i>✨浄化ずみ</span><span>💃ダンスをした日</span></div>
         <div class="mini">この16日で ナイス ${histCount(1)}日（うち 🌟パーフェクト ${histCount(2)}日・🌈レインボー ${histCount(3)}日・💜アメジスト ${histCount(4)-histCount(5)}日・👑GOD ${histCount(5)-histCount(6)}日${histCount(6)-histCount(7)?'・🦄ユニコーン '+(histCount(6)-histCount(7))+'日':''}${histCount(7)?'・🪽ペガサス '+histCount(7)+'日':''}）${partySum()?'<br>🥳 パーティ 合計 '+partySum()+'回':''}</div></div>
       <div class="card"><div style="font-weight:800;font-size:.95rem;text-align:center">${S.pa.emoji} ${S.pa.name}のがんばり</div><div class="calwrap">${rsafe('パパのカレンダー',papaCalHTML)}</div><div class="mini">連続 ${papaStreak()}日 ／ この16日で ${papaCount()}日</div><div class="mini" style="margin-top:2px;display:flex;gap:12px;justify-content:center;align-items:center"><span><b style="color:var(--coral)">b</b>＝ビーモン</span><span style="display:inline-flex;align-items:center;gap:3px"><span style="background:var(--coral);border-radius:3px;padding:1px 3px;display:inline-flex">${CAR}</span>＝送迎</span><span><b class="ru-g" style="color:#2f5fb3">Р</b>＝ロシア語</span></div></div>
       <div class="card" style="text-align:center"><div style="font-weight:800;font-size:.95rem">📸 今日の記録</div>${loadPhotos()[today()]?('<img src="'+loadPhotos()[today()]+'" style="max-width:100%;border-radius:10px;margin-top:8px" onclick="viewPhoto(\''+today()+'\')">'):'<div class="mini">音読動画やドリルの写真を残そう</div>'}<div><label class="btn gray" style="display:inline-block;width:auto;padding:10px 14px;margin-top:8px">📷 写真を選ぶ<input type="file" accept="image/*" style="display:none" onchange="addPhoto(event)"></label></div></div>`;
@@ -2833,7 +2895,7 @@ function render(){
   dl.addEventListener('contextmenu',e=>e.preventDefault());
 })();
 function fillExport(){document.getElementById('d_export').value=cfgExport();}
-function dadOpen(){try{gdOvList();}catch(e){}try{var _e=ebS(),_b=document.getElementById('d_ebBook'),_r=ebReading();_b.innerHTML='<option value="-1">（娘が一覧から選ぶ）</option>'+EB_BOOKS.map(function(b,i){return '<option value="'+i+'">'+b[0]+'（'+ebPages(i)+'ページ・'+ebDays(i)+'日）</option>';}).join('');_b.value=String(_r);ebPick();var _o=ebOpen()[0];document.getElementById('d_ebDay').value=String(_o?_o.d:_e.d);document.getElementById('d_ebOn').checked=!!_e.on;document.getElementById('d_ebDoneList').innerHTML=EB_BOOKS.map(function(b,i){return '<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="d_ebDone'+i+'" style="width:auto"'+(_e.done[i]?' checked':'')+'> '+b[0]+'</label>';}).join('');}catch(e){}try{var _t=tkgS();document.getElementById('d_tkgOn').checked=!!_t.on;document.getElementById('d_tkgList').value=_t.list.join('\n');}catch(e){}try{var _k=phwS().kz,_s=document.getElementById('d_kzNext');_s.innerHTML=KZ_T.map(function(t,i){return '<option value="'+i+'">'+kzName(i)+'</option>';}).join('');_s.value=String(Math.min(_k.ng,KZ_T.length-1));document.getElementById('d_kzOn').checked=!!_k.on;document.getElementById('d_kzBook').value=_k.book||'';document.getElementById('d_kzN').value=String(_k.n||2);}catch(e){}try{var _p=phwS();document.getElementById('d_phwOn').checked=!!_p.on;document.getElementById('d_phwBook').value=_p.book||'';var _q=phwPg(_p.ng);document.getElementById('d_phwKai').value=_q.k;document.getElementById('d_phwHalf').value=String(_q.i);document.getElementById('d_phwMax').value=_p.max||20;}catch(e){}try{var _cd=document.getElementById('d_clDate');_cd.value=yesterday();_cd.max=yesterday();document.getElementById('d_clLv').value=String(clLevel(yesterday()));_cd.onchange=function(){document.getElementById('d_clLv').value=String(clLevel(_cd.value));};}catch(e){}
+function dadOpen(){try{gdOvList();}catch(e){}try{var _e=ebS(),_b=document.getElementById('d_ebBook'),_r=ebReading();_b.innerHTML='<option value="-1">（娘が一覧から選ぶ）</option>'+EB_BOOKS.map(function(b,i){return '<option value="'+i+'">'+b[0]+'（'+ebPages(i)+'ページ・'+ebDays(i)+'日）</option>';}).join('');_b.value=String(_r);ebPick();var _o=ebOpen()[0];document.getElementById('d_ebDay').value=String(_o?_o.d:_e.d);document.getElementById('d_ebOn').checked=!!_e.on;document.getElementById('d_dnOn').checked=!!dnS().on;document.getElementById('d_ebDoneList').innerHTML=EB_BOOKS.map(function(b,i){return '<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="d_ebDone'+i+'" style="width:auto"'+(_e.done[i]?' checked':'')+'> '+b[0]+'</label>';}).join('');}catch(e){}try{var _t=tkgS();document.getElementById('d_tkgOn').checked=!!_t.on;document.getElementById('d_tkgList').value=_t.list.join('\n');}catch(e){}try{var _k=phwS().kz,_s=document.getElementById('d_kzNext');_s.innerHTML=KZ_T.map(function(t,i){return '<option value="'+i+'">'+kzName(i)+'</option>';}).join('');_s.value=String(Math.min(_k.ng,KZ_T.length-1));document.getElementById('d_kzOn').checked=!!_k.on;document.getElementById('d_kzBook').value=_k.book||'';document.getElementById('d_kzN').value=String(_k.n||2);}catch(e){}try{var _p=phwS();document.getElementById('d_phwOn').checked=!!_p.on;document.getElementById('d_phwBook').value=_p.book||'';var _q=phwPg(_p.ng);document.getElementById('d_phwKai').value=_q.k;document.getElementById('d_phwHalf').value=String(_q.i);document.getElementById('d_phwMax').value=_p.max||20;}catch(e){}try{var _cd=document.getElementById('d_clDate');_cd.value=yesterday();_cd.max=yesterday();document.getElementById('d_clLv').value=String(clLevel(yesterday()));_cd.onchange=function(){document.getElementById('d_clLv').value=String(clLevel(_cd.value));};}catch(e){}
   document.getElementById('d_meName').value=S.me.name;document.getElementById('d_meEmoji').value=S.me.emoji;
   document.getElementById('d_paName').value=S.pa.name;document.getElementById('d_paEmoji').value=S.pa.emoji;
   document.getElementById('d_fixed').value=S.cfg.fixed.join('\n');
@@ -2896,13 +2958,13 @@ function restoreAuto(){var b;try{b=JSON.parse(localStorage.getItem('qb_backup')|
 function restoreUndo(){var u;try{u=JSON.parse(localStorage.getItem('qb_undo')||'null');}catch(e){}if(!u||!u.s){alert('取り消せる操作がありません');return;}if(!confirm('直前の状態（'+_fmtTs(u.t)+'）に戻します。よろしいですか？'))return;if(restoreFrom(u.s)){alert('直前の状態に戻しました');dadClose();}}
 
 /* ---- two-device sync (Firebase Realtime DB) ---- */
-function snapshotState(){return {me:S.me,pa:S.pa,cfg:S.cfg,season:S.season,day:S.day,prog:S.prog,rewards:S.rewards,history:S.history,photoDays:S.photoDays,reactions:S.reactions,papaHistory:S.papaHistory,homework:S.homework,phw:S.phw,bank:S.bank,hwAllSig:S.hwAllSig,bonusLog:S.bonusLog,clog:S.clog,clp:S.clp,kj:S.kj,rd:S.rd,cday:S.cday,kse:S.kse,cfgVer:S.cfgVer,gd:S.gd,ksPa:S.ksPa,tkg:S.tkg,dbg:S.dbg,clman:S.clman,clt:S.clt};}
+function snapshotState(){return {me:S.me,pa:S.pa,cfg:S.cfg,season:S.season,day:S.day,prog:S.prog,rewards:S.rewards,history:S.history,photoDays:S.photoDays,reactions:S.reactions,papaHistory:S.papaHistory,homework:S.homework,phw:S.phw,bank:S.bank,hwAllSig:S.hwAllSig,bonusLog:S.bonusLog,clog:S.clog,clp:S.clp,kj:S.kj,rd:S.rd,cday:S.cday,kse:S.kse,cfgVer:S.cfgVer,gd:S.gd,ksPa:S.ksPa,tkg:S.tkg,dbg:S.dbg,clman:S.clman,clt:S.clt,dn:S.dn};}
 /* 2026-11-22：同期の巻き戻し対策。
    以前は「最後に送った端末の状態で全部上書き」だったので、しばらく通信が切れていた端末（古い状態のまま）が
    日付が変わった時などに自動で送信すると、ほかの端末の新しい記録（パパの宿題のOKなど）が消えていた。
    いまは「前回そろった状態（base）」と「サーバーの今」と「この端末の今」をくらべ、変わった所だけを合わせて送る（3方向マージ）。
    送信はトランザクション（サーバーの最新を見てから書く仕組み）で行うので、古い状態で上書きできない。 */
-var SKEYS=['me','pa','cfg','season','day','prog','rewards','history','photoDays','reactions','papaHistory','homework','phw','bank','hwAllSig','bonusLog','clog','clp','kj','rd','cday','kse','cfgVer','gd','ksPa','tkg','dbg','clman','clt'];
+var SKEYS=['me','pa','cfg','season','day','prog','rewards','history','photoDays','reactions','papaHistory','homework','phw','bank','hwAllSig','bonusLog','clog','clp','kj','rd','cday','kse','cfgVer','gd','ksPa','tkg','dbg','clman','clt','dn'];
 function _sEmp(x){return x===undefined||x===null||(typeof x==='object'&&(Array.isArray(x)?x.length===0:Object.keys(x).length===0));}
 function _sObj(x){return !!x&&typeof x==='object'&&!Array.isArray(x);}
 function _sEq(a,b){if(a===b)return true;if(_sEmp(a)&&_sEmp(b))return true;if(!a||!b||typeof a!=='object'||typeof b!=='object')return false;
