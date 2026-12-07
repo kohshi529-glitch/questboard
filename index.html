@@ -235,6 +235,13 @@
   .gq-h{font-size:.74rem;font-weight:900;color:#8a6a2a;margin:8px 0 4px}.gq-h span{font-size:.64rem;color:var(--soft);font-weight:700;margin-left:4px}
   .phwcard .hw-count,.phwcard .hw-tip{color:#2b5f8a}
   .phwcard .hw-item{border-color:#cfe2f2}
+  .phwcard.ebcard{border-color:#7b5bb5;background:#f5f0fc}
+  .ebcard .hw-count,.ebcard .hw-tip{color:#5a3f8a}
+  .ebcard .hw-item{border-color:#e0d4f2}
+  .eb-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+  .eb-bk{display:flex;flex-direction:column;gap:2px;text-align:left;border:2px solid #d6c6ef;background:#fff;border-radius:12px;padding:9px 10px;font:inherit;color:#3d2a63;cursor:pointer}
+  .eb-bk b{font-size:.9rem;line-height:1.25}
+  .eb-bk span{font-size:.72rem;color:#7a68a0;font-weight:700}
     .hw-h{font-weight:800;font-size:1.05rem;display:flex;align-items:center;gap:6px;justify-content:space-between}
   .hw-count{font-size:.82rem;color:#6a4b97;font-weight:800}
   .hw-list{margin-top:10px;display:grid;gap:7px}
@@ -849,6 +856,17 @@
   </div>
 
   <div class="sec">
+    <h3>📚 ビカのセルフ宿題（英語の本）</h3>
+    <p class="hint">Sweet Cherry Publishing のシャーロック・ホームズ（子ども向け）のまだ読んでいない8冊から、娘が一覧で読みたい本を選びます。1日1回分ずつ出します。180ページ以上の本（A Study in Scarlet・The Sign of the Four）は4日で1冊、それより少ない本は2日で1冊。その日のページを読んだら、ショートエッセイを写真でパパに出し、パパOKで宿題1つに数えます。OKした次の日に、次の回が出ます。ページ数は本と違っていたら直してください（1日のページ数が計算し直されます）。</p>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="d_ebOn" style="width:auto"> 表示する</label>
+    <label>いま読んでいる本（ふだんは娘が一覧から選ぶ。直すときだけ変える）</label><select id="d_ebBook" onchange="ebPick()"></select>
+    <label>次に出す日</label><select id="d_ebDay"></select>
+    <label>この本のページ数</label><input id="d_ebPg" type="number" min="1" oninput="ebPick(1)">
+    <label>読み終わった本（チェックした本は一覧に出ません）</label><div id="d_ebDoneList"></div>
+    <button class="btn gray" style="margin-top:8px" onclick="ebSave()">💾 英語の本を保存</button>
+  </div>
+
+  <div class="sec">
     <h3>🎁 ごほうび（実現できる物だけ）</h3>
     <label>シーズン報酬の選択肢（娘が1つ選ぶ・1行1つ）</label><textarea id="d_rewards"></textarea>
     <label>ガチャの景品（1行1つ）</label><textarea id="d_gacha"></textarea>
@@ -1247,26 +1265,60 @@ function kzName(i){return i<30?(i+1)+'日 '+KZ_T[i]:KZ_T[30];}
 function kzLabel(it,p){var k=(p||phwS()).kz,g=+it.g,n=+it.n||1,nm=[],i;for(i=g;i<g+n;i++)nm.push(kzName(i));
   var last=g+n-1,a=2*(g+1),b=last<30?2*(last+1)+1:64;return (k.book||'読解力')+' '+nm.join('＋')+'（p.'+a+'〜'+b+'）';}
 function kzFinished(){var p=phwS();return p.kz.ng>=KZ_T.length&&!p.items.some(function(x){return x.t===5&&x.st!=='ok';});}
+/* 2026-12-07：ビカのセルフ宿題（英語の本）。Sweet Cherry Publishing のシャーロック・ホームズ（子ども向け）のうち、まだ読んでいない8冊。
+   娘が一覧から読みたい本を選ぶ。180ページ以上の本は4日で1冊、それより少ない本は2日で1冊。1日1回分を出し、読んだらショートエッセイを写真でパパに出す（パパOKで宿題1つ） */
+var EB_BOOKS=[['A Study in Scarlet',216],['The Sign of the Four',256],['The Speckled Band',120],['The Red-Headed League',120],['The Three Students',120],['The Blue Carbuncle',112],['The Reigate Squires',120],['The Veiled Lodger',120]];
+function ebS(){var p=phwS();
+  if(!p.eb||p.eb.v!==2){/* 1回だけ：順番固定の形から「選ぶ形」に切りかえ。まだ終わっていない英語の本の項目は消す */
+    p.items=p.items.filter(function(x){if(x.t===6&&x.st!=='ok'){if(x.ph)hwPhDel(x.ph);return false;}return true;});
+    p.eb={v:2,on:p.eb?p.eb.on:1,cur:-1,d:0,done:{},pp:{}};}
+  var e=p.eb;e.pp=e.pp||{};e.done=e.done||{};if(e.cur==null)e.cur=-1;return e;}
+function ebPages(i){var e=ebS();return +e.pp[i]||(EB_BOOKS[i]||['',120])[1];}
+function ebDays(i){return ebPages(i)>=180?4:2;}
+function ebRange(i,d){var pg=ebPages(i),n=ebDays(i),per=Math.ceil(pg/n);return {a:d*per+1,b:Math.min(pg,(d+1)*per)};}
+function ebLabel(it){var b=EB_BOOKS[it.b]||['?'],r=ebRange(it.b,it.d);return '英語の本 '+b[0]+'（'+(it.d+1)+'日目／'+ebDays(it.b)+'日・p.'+r.a+'〜'+r.b+'）＋ショートエッセイ';}
+function ebOpen(){return phwS().items.filter(function(x){return x.t===6&&x.st!=='ok';});}
+function ebDoneToday(){var td=today();return phwS().items.some(function(x){return x.t===6&&x.st==='ok'&&x.okDate===td;});}
+function ebLeft(){var e=ebS();return EB_BOOKS.map(function(_,i){return i;}).filter(function(i){return !e.done[i];});}
+/* いま読んでいる本：出ている項目の本、なければ選んだ本 */
+function ebReading(){var o=ebOpen()[0];if(o)return o.b;var e=ebS();return e.cur;}
+function ebFill(){var e=ebS(),p=phwS();if(!e.on||e.cur<0||ebOpen().length||ebDoneToday())return false;
+  p.items.push({id:'e'+e.cur+'_'+e.d+'_'+today(),t:6,b:e.cur,d:e.d,st:''});e.d++;if(e.d>=ebDays(e.cur)){e.cur=-1;e.d=0;}return true;}
+function ebChoose(i){var e=ebS();if(e.done[i]||ebOpen().length)return;if(!confirm('「'+EB_BOOKS[i][0]+'」を読む？（'+ebPages(i)+'ページ・'+ebDays(i)+'日で1冊）'))return;
+  e.cur=i;e.d=0;phwFill();save();maybeSync();render();}
+function ebUnchoose(){var e=ebS();if(ebOpen().length)return;e.cur=-1;e.d=0;save();maybeSync();render();}
+function ebPick(keep){var g=function(id){return document.getElementById(id);},i=+g('d_ebBook').value;if(!(i>=0)){g('d_ebDay').innerHTML='<option value="0">1日目</option>';return;}
+  var pg=keep?(parseInt(g('d_ebPg').value)||ebPages(i)):ebPages(i);if(!keep)g('d_ebPg').value=pg;
+  var n=pg>=180?4:2,per=Math.ceil(pg/n),v=g('d_ebDay').value;g('d_ebDay').innerHTML=Array.from({length:n},function(_,k){return '<option value="'+k+'">'+(k+1)+'日目（p.'+(k*per+1)+'〜'+Math.min(pg,(k+1)*per)+'）</option>';}).join('');if(keep&&+v<n)g('d_ebDay').value=v;}
+function ebSave(){var p=phwS(),e=ebS(),g=function(id){return document.getElementById(id);};
+  e.on=g('d_ebOn').checked?1:0;var bi=+g('d_ebBook').value,pg=parseInt(g('d_ebPg').value)||0;
+  if(bi>=0){if(pg>0&&pg!==EB_BOOKS[bi][1])e.pp[bi]=pg;else delete e.pp[bi];}
+  EB_BOOKS.forEach(function(_,i){var c=g('d_ebDone'+i);if(c){if(c.checked)e.done[i]=1;else delete e.done[i];}});
+  var d=bi>=0?Math.min(+g('d_ebDay').value||0,ebDays(bi)-1):0,rd=ebReading(),od=ebOpen()[0]?ebOpen()[0].d:e.d;
+  if(bi!==rd||(bi>=0&&d!==od)){var msg=bi>=0?'「'+EB_BOOKS[bi][0]+'」の'+(d+1)+'日目から出しますか？':'いま読んでいる本をやめて、娘が一覧から選ぶ形にもどしますか？';
+    if(confirm('まだ終わっていない英語の本の項目を消して、'+msg)){p.items=p.items.filter(function(x){if(x.t===6&&x.st!=='ok'){if(x.ph)hwPhDel(x.ph);return false;}return true;});e.cur=bi;e.d=bi>=0?d:0;}}
+  phwFill();save();maybeSync();render();alert('英語の本（セルフ宿題）を保存しました'+(e.on?'':'（お休み中）'));}
 function phwLast(p){return (+p.max||20)*PHW_PP-1;}
-function phwFinished(){var p=phwS();return p.ng>phwLast(p)&&!p.items.some(function(x){return x.t!==5&&x.st!=='ok';});}
+function phwFinished(){var p=phwS();return p.ng>phwLast(p)&&!p.items.some(function(x){return x.t!==5&&x.t!==6&&x.st!=='ok';});}
 var PHW_H=['①','②','③'],PHW_H2=['①〜④','⑤〜⑦'];
 function phwPg(g){return {k:Math.floor(g/PHW_PP)+1,i:g%PHW_PP};}
 function phwRange(g0,n){var out=[],cur=null;for(var g=g0;g<g0+n;g++){var q=phwPg(g);if(!cur||cur.k!==q.k){cur={k:q.k,a:[]};out.push(cur);}cur.a.push(q.i);}
   return out.map(function(r){var t=r.a.length>=3?PHW_C.charAt(r.a[0])+'〜'+PHW_C.charAt(r.a[r.a.length-1]):r.a.map(function(i){return PHW_C.charAt(i);}).join('');return '第'+r.k+'回'+t;}).join('＋');}
-function phwLabel(it,p){p=p||phwS();if(it.t===5)return kzLabel(it,p);var b=(p.book||'計算')+' ';
+function phwLabel(it,p){p=p||phwS();if(it.t===5)return kzLabel(it,p);if(it.t===6)return ebLabel(it);var b=(p.book||'計算')+' ';
   if(it.t===4)return b+phwRange(it.g,it.n);
   return b+'第'+it.k+'回'+(it.h<0?'①〜⑦':((it.t===3?PHW_H:PHW_H2)[it.h]||''));}
-function phwOpen(){return phwS().items.filter(function(x){return x.st!=='ok'&&x.t!==5;});}
+function phwOpen(){return phwS().items.filter(function(x){return x.st!=='ok'&&x.t!==5&&x.t!==6;});}
 function kzOpen(){return phwS().items.filter(function(x){return x.st!=='ok'&&x.t===5;});}
 function phwFill(){var p=phwS(),td=today(),ch=false;
   var keep=p.items.filter(function(x){return !(x.st==='ok'&&x.okDate&&x.okDate<td);});if(keep.length!==p.items.length){p.items=keep;ch=true;}
   var k=p.kz;if(k.on){while(kzOpen().length<(+k.open||1)&&k.ng<KZ_T.length){var kn=Math.min(+k.n||2,KZ_T.length-k.ng);p.items.push({id:'r'+k.ng,g:k.ng,n:kn,t:5,st:''});k.ng+=kn;ch=true;}}
   var last=phwLast(p);if(p.on)while(phwOpen().length<3&&p.ng<=last){var n=Math.min(PHW_N,last-p.ng+1);p.items.push({id:'g'+p.ng,g:p.ng,n:n,t:4,k:phwPg(p.ng).k,st:''});p.ng+=n;ch=true;}
+  if(ebFill())ch=true;
   if(ch){save();maybeSync();}}
 function phwRoll(){phwFill();}
 function phwFind(id){return phwS().items.find(function(x){return x.id===id;});}
 var _phwId=null;
-function phwTap(id){var p=phwS(),it=phwFind(id);if(!it||!(it.t===5?p.kz.on:p.on))return;
+function phwTap(id){var p=phwS(),it=phwFind(id);if(!it||!(it.t===5?p.kz.on:it.t===6?ebS().on:p.on))return;
   if(calcOwner()==='papa'){if(it.st==='sub')return;if(it.st==='ok'){if(confirm('「'+phwLabel(it)+'」を未完了に戻しますか？'))phwUnok(id);}else if(confirm('写真なしで「'+phwLabel(it)+'」を完了（OK）にしますか？'))phwOk(id);return;}
   if(it.st==='ok')return;if(it.st==='sub'&&!confirm('写真を撮り直しますか？'))return;
   _phwId=id;_hwPick=-2;var f=document.getElementById('hwFile');f.value='';f.click();}
@@ -1274,29 +1326,41 @@ function phwSubmit(data,id){id=id||_phwId;var it=phwFind(id);if(!it)return;var o
   HWPH[pid]=data;hwPhSave();var r=hwPhRef();if(r){try{r.child(pid).set(data);}catch(e){}}if(old&&old!==pid)hwPhDel(old);
   it.st='sub';it.ph=pid;it.at=Date.now();delete it.note;it.nt=0;save();maybeSync();renderPhw();
   var per=+S.cfg.hwPer||0;showCheer('📷 パパに送ったよ！'+(S.cfg.bonusOn&&per?'OKが出たら +'+per+'分':''));sTick();
-  qbNotify('🐮 パパの宿題の写真','「'+phwLabel(it)+'」の写真が届きました。ボードで OK／やり直し を押してください。',{tab:'hw'}).then(function(ok){var x=phwFind(id);if(x&&x.ph===pid&&x.st==='sub'){x.nt=ok?1:(_ntfyErr||'不明');save();maybeSync();renderPhw();}});}
-function phwOk(id){var p=phwS(),it=phwFind(id);if(!it)return;rollover();if(it.ph)hwPhDel(it.ph);it.st='ok';it.okDate=today();it.okAt=Date.now();p.log=p.log||{};(p.log[today()]=p.log[today()]||[]).push(phwLabel(it));var ks=Object.keys(p.log).sort();while(ks.length>120)delete p.log[ks.shift()];
+  qbNotify(it.t===6?'📚 英語の本のショートエッセイ':'🐮 パパの宿題の写真','「'+phwLabel(it)+'」の写真が届きました。ボードで OK／やり直し を押してください。',{tab:'hw'}).then(function(ok){var x=phwFind(id);if(x&&x.ph===pid&&x.st==='sub'){x.nt=ok?1:(_ntfyErr||'不明');save();maybeSync();renderPhw();}});}
+function phwOk(id){var p=phwS(),it=phwFind(id);if(!it)return;rollover();if(it.t===6&&it.d>=ebDays(it.b)-1)ebS().done[it.b]=1;if(it.ph)hwPhDel(it.ph);it.st='ok';it.okDate=today();it.okAt=Date.now();p.log=p.log||{};(p.log[today()]=p.log[today()]||[]).push(phwLabel(it));var ks=Object.keys(p.log).sort();while(ks.length>120)delete p.log[ks.shift()];
   delete it.ph;delete it.note;delete it.nt;S.day.hwOk=_num(S.day.hwOk)+1;qbRv();save();maybeSync();render();}
 function phwNg(id){var it=phwFind(id);if(!it)return;var note=prompt('やり直しの理由（娘に表示されます）','まちがえたところを直して、もう一度写真をとってね');if(note===null)return;
   rollover();if(it.ph)hwPhDel(it.ph);it.st='ng';delete it.ph;delete it.nt;it.note=note||'もう一度やってみよう';qbRv();save();maybeSync();render();}
-function phwUnok(id){var p=phwS(),it=phwFind(id);if(!it)return;rollover();if(it.okDate===today()&&_num(S.day.hwOk)>0)S.day.hwOk=_num(S.day.hwOk)-1;
+function phwUnok(id){var p=phwS(),it=phwFind(id);if(!it)return;rollover();if(it.t===6&&it.d>=ebDays(it.b)-1)delete ebS().done[it.b];if(it.okDate===today()&&_num(S.day.hwOk)>0)S.day.hwOk=_num(S.day.hwOk)-1;
   var lg=p.log&&p.log[today()];if(lg){var k=lg.indexOf(phwLabel(it));if(k>=0)lg.splice(k,1);}it.st='';delete it.okDate;save();maybeSync();render();}
 function phwOkToday(){var td=today();return phwS().items.filter(function(x){return x.st==='ok'&&x.okDate===td;}).length;}
-function renderPhw(){var el=document.getElementById('phwCard');if(!el)return;var p=phwS();if(!p.on&&!p.kz.on){el.innerHTML='';return;}
-  var isPapa=(calcOwner()==='papa'),per=+S.cfg.hwPer||0,td=today(),pend=p.items.filter(function(x){return x.st==='sub';}).length,okN=phwOkToday();
+function renderPhw(){var el=document.getElementById('phwCard');if(!el)return;var p=phwS(),eb=ebS();if(!p.on&&!p.kz.on&&!eb.on){el.innerHTML='';return;}
+  var isPapa=(calcOwner()==='papa'),per=+S.cfg.hwPer||0,td=today(),pend=p.items.filter(function(x){return x.st==='sub'&&x.t!==6;}).length,okN=p.items.filter(function(x){return x.st==='ok'&&x.okDate===td&&x.t!==6;}).length;
   var row=function(it){var st=it.st||'',cls=st==='ok'?' done':st==='sub'?' sub':st==='ng'?' ng':'',box=st==='ok'?'✓':st==='sub'?'📷':st==='ng'?'↩':'',info='',idq="'"+it.id+"'";
     if(st==='sub'){if(isPapa){var src=HWPH[it.ph];info='<div class="hw-act">'+(src?'<img class="hw-th" src="'+src+'" onclick="event.stopPropagation();viewHwPhoto(\''+it.ph+'\')">':'<span class="hw-st">📷 写真を読み込み中…</span>')+'<button class="hw-ab" onclick="event.stopPropagation();phwOk('+idq+')">✅ OK</button><button class="hw-ab ng" onclick="event.stopPropagation();phwNg('+idq+')">↩ やり直し</button></div>'+ntfyLine(it.nt);}
       else info='<div class="hw-st">📷 パパの確認待ち（OKで +'+per+'分）</div>'+((it.nt&&it.nt!==1)?'<div class="hw-st ng">⚠️ パパに通知できなかったよ。直接「写真送ったよ」と伝えてね</div>':'');}
     else if(st==='ng')info='<div class="hw-st ng">↩ やり直し：'+esc(it.note||'もう一度やってみよう')+'</div>';
     else if(st==='ok'&&per&&S.cfg.bonusOn)info='<div class="hw-st ok">+'+per+'分 ゲット！</div>';
     return '<div class="hw-item'+cls+'" onclick="phwTap('+idq+')"><div class="hw-box">'+box+'</div><div class="hw-body"><div class="hw-txt">'+esc(phwLabel(it,p))+'</div>'+info+'</div></div>';};
-  var ic=p.items.filter(function(x){return x.t!==5;}),ik=p.items.filter(function(x){return x.t===5;}),both=p.on&&p.kz.on;
+  var ic=p.items.filter(function(x){return x.t!==5&&x.t!==6;}),ik=p.items.filter(function(x){return x.t===5;}),both=p.on&&p.kz.on;
   var items=(p.on?(both?'<div class="phw-sub">🧮 計算</div>':'')+ic.map(row).join(''):'')
     +(p.kz.on?(both?'<div class="phw-sub">📖 国語（読解力）</div>':'')+ik.map(row).join('')+(kzFinished()?'<div class="hw-tip" style="font-weight:900">🎉 '+esc(p.kz.book||'読解力')+' ぜんぶ終わったよ！'+(isPapa?'（次の本は保護者メニューで設定）':'')+'</div>':''):'');
   var tip=isPapa?(pend?'<div class="hw-tip">🔔 確認待ちが '+pend+'件 あります。写真を見て OK／やり直し を押してください</div>':'<div class="hw-tip">計算・国語とも つねに3つ表示。OKした分は次の日に消えて、次が足されます</div>')
     :'<div class="hw-tip">📷 1つ終わったら タップして写真をとってパパに送ろう'+(S.cfg.bonusOn&&per?'（OKで +'+per+'分・宿題1つに数えるよ）':'（宿題1つに数えるよ）')+'</div>';
   var fin=(p.on&&phwFinished())?'<div class="hw-tip" style="margin-top:8px;font-weight:900">🎉 第'+(+p.max||20)+'回まで ぜんぶ終わったよ！'+(isPapa?'（次のテキストは保護者メニューで教材名・回を設定してください）':'つぎのテキストはパパが用意するね')+'</div>':'';
-  el.innerHTML='<div class="card hwcard phwcard"><div class="hw-h"><span><img class="pface" src="./papa-face.png" alt=""> パパの宿題</span><span class="hw-count">今日OK '+okN+(pend?' ・確認待ち '+pend:'')+'</span></div>'+tip+'<div class="hw-list">'+items+'</div>'+fin+'</div>';}
+  var html=(p.on||p.kz.on)?'<div class="card hwcard phwcard"><div class="hw-h"><span><img class="pface" src="./papa-face.png" alt=""> パパの宿題</span><span class="hw-count">今日OK '+okN+(pend?' ・確認待ち '+pend:'')+'</span></div>'+tip+'<div class="hw-list">'+items+'</div>'+fin+'</div>':'';
+  if(eb.on){var ie=p.items.filter(function(x){return x.t===6;}),ePend=ie.filter(function(x){return x.st==='sub';}).length,eOk=ie.filter(function(x){return x.st==='ok'&&x.okDate===td;}).length;
+    var left=ebLeft(),rd=ebReading(),nDone=EB_BOOKS.length-left.length,open=ie.some(function(x){return x.st!=='ok';});
+    var eTip=isPapa?(ePend?'<div class="hw-tip">🔔 ショートエッセイが届いています。写真を見て OK／やり直し を押してください</div>':'<div class="hw-tip">娘が一覧から本を選びます。1日1回分（180ページ以上の本は4日、それより少ない本は2日で1冊）。OKした次の日に、次の回が出ます</div>')
+      :'<div class="hw-tip">📖 今日のページを読んだら、ショートエッセイを書いて、タップして写真でパパに送ろう'+(S.cfg.bonusOn&&per?'（OKで +'+per+'分・宿題1つに数えるよ）':'（宿題1つに数えるよ）')+'</div>';
+    var body=ie.map(row).join('');
+    if(!open&&rd>=0)body+='<div class="hw-tip" style="font-weight:900">📖 つぎは「'+esc(EB_BOOKS[rd][0])+'」'+(eOk?'。あしたから読もう':'')+(ebS().d===0?' <button class="hw-ab ng" style="margin-left:6px" onclick="ebUnchoose()">本を変える</button>':'')+'</div>';
+    else if(!open&&rd<0&&left.length)body+=(eOk?'<div class="hw-tip" style="font-weight:900">✅ 今日の分は おわり！ つぎの本を えらんでおこう（読むのは あしたから）</div>':'<div class="hw-tip" style="font-weight:900">📚 読みたい本を えらぼう</div>')
+      +'<div class="eb-list">'+left.map(function(i){return '<button class="eb-bk" onclick="ebChoose('+i+')"><b>'+esc(EB_BOOKS[i][0])+'</b><span>'+ebPages(i)+'ページ・'+ebDays(i)+'日で1冊</span></button>';}).join('')+'</div>';
+    else if(!open&&eOk)body+='<div class="hw-tip" style="font-weight:900">✅ 今日の分は おわり！ つぎは あした</div>';
+    if(!left.length&&!open)body+='<div class="hw-tip" style="font-weight:900">🎉 シャーロック・ホームズ '+EB_BOOKS.length+'冊 ぜんぶ読んだよ！</div>';
+    html+='<div class="card hwcard phwcard ebcard"><div class="hw-h"><span>📚 ビカのセルフ宿題</span><span class="hw-count">読んだ本 '+nDone+'／'+EB_BOOKS.length+(ePend?' ・確認待ち '+ePend:'')+'</span></div>'+eTip+'<div class="hw-list">'+body+'</div></div>';}
+  el.innerHTML=html;}
 function kzSave(){var p=phwS(),k=p.kz,g=function(id){return document.getElementById(id);};
   k.on=g('d_kzOn').checked?1:0;k.book=(g('d_kzBook').value||'').trim()||'読解力 7級';k.n=+g('d_kzN').value||2;
   var nx=+g('d_kzNext').value;if(isFinite(nx)&&nx!==k.ng){if(confirm('まだ終わっていない国語の項目を消して、「'+kzName(nx)+'」から並べ直しますか？')){p.items=p.items.filter(function(x){if(x.t===5&&x.st!=='ok'){if(x.ph)hwPhDel(x.ph);return false;}return true;});k.ng=nx;}}
@@ -1304,7 +1368,7 @@ function kzSave(){var p=phwS(),k=p.kz,g=function(id){return document.getElementB
 function phwSave(){var p=phwS(),g=function(id){return document.getElementById(id);};var _q=phwPg(p.ng),k=parseInt(g('d_phwKai').value)||_q.k,h=+g('d_phwHalf').value||0;
   p.on=g('d_phwOn').checked?1:0;p.book=(g('d_phwBook').value||'').trim()||'四谷大塚 計算 4年上';p.max=parseInt(g('d_phwMax').value)||20;
   var ng=(k-1)*PHW_PP+Math.max(0,Math.min(PHW_PP-1,h));
-  if(ng!==p.ng){if(confirm('まだ終わっていない項目を消して、第'+k+'回'+PHW_C.charAt(ng%PHW_PP)+' から並べ直しますか？')){p.items=p.items.filter(function(x){if(x.st!=='ok'&&x.ph)hwPhDel(x.ph);return x.st==='ok';});p.ng=ng;}}
+  if(ng!==p.ng){if(confirm('まだ終わっていない項目を消して、第'+k+'回'+PHW_C.charAt(ng%PHW_PP)+' から並べ直しますか？')){p.items=p.items.filter(function(x){if(x.st==='ok'||x.t===5||x.t===6)return true;if(x.ph)hwPhDel(x.ph);return false;});p.ng=ng;}}
   phwFill();save();maybeSync();render();alert('パパの宿題を保存しました'+(p.on?'':'（お休み中）'));}
 /* 写真の確認（OK・やり直し・丸つけ）をした回数：パパタスク「丸つけ・OKをその日のうちに」の判定に使う */
 function qbRv(){rollover();S.day.rv=_num(S.day.rv)+1;}
@@ -2769,7 +2833,7 @@ function render(){
   dl.addEventListener('contextmenu',e=>e.preventDefault());
 })();
 function fillExport(){document.getElementById('d_export').value=cfgExport();}
-function dadOpen(){try{gdOvList();}catch(e){}try{var _t=tkgS();document.getElementById('d_tkgOn').checked=!!_t.on;document.getElementById('d_tkgList').value=_t.list.join('\n');}catch(e){}try{var _k=phwS().kz,_s=document.getElementById('d_kzNext');_s.innerHTML=KZ_T.map(function(t,i){return '<option value="'+i+'">'+kzName(i)+'</option>';}).join('');_s.value=String(Math.min(_k.ng,KZ_T.length-1));document.getElementById('d_kzOn').checked=!!_k.on;document.getElementById('d_kzBook').value=_k.book||'';document.getElementById('d_kzN').value=String(_k.n||2);}catch(e){}try{var _p=phwS();document.getElementById('d_phwOn').checked=!!_p.on;document.getElementById('d_phwBook').value=_p.book||'';var _q=phwPg(_p.ng);document.getElementById('d_phwKai').value=_q.k;document.getElementById('d_phwHalf').value=String(_q.i);document.getElementById('d_phwMax').value=_p.max||20;}catch(e){}try{var _cd=document.getElementById('d_clDate');_cd.value=yesterday();_cd.max=yesterday();document.getElementById('d_clLv').value=String(clLevel(yesterday()));_cd.onchange=function(){document.getElementById('d_clLv').value=String(clLevel(_cd.value));};}catch(e){}
+function dadOpen(){try{gdOvList();}catch(e){}try{var _e=ebS(),_b=document.getElementById('d_ebBook'),_r=ebReading();_b.innerHTML='<option value="-1">（娘が一覧から選ぶ）</option>'+EB_BOOKS.map(function(b,i){return '<option value="'+i+'">'+b[0]+'（'+ebPages(i)+'ページ・'+ebDays(i)+'日）</option>';}).join('');_b.value=String(_r);ebPick();var _o=ebOpen()[0];document.getElementById('d_ebDay').value=String(_o?_o.d:_e.d);document.getElementById('d_ebOn').checked=!!_e.on;document.getElementById('d_ebDoneList').innerHTML=EB_BOOKS.map(function(b,i){return '<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="d_ebDone'+i+'" style="width:auto"'+(_e.done[i]?' checked':'')+'> '+b[0]+'</label>';}).join('');}catch(e){}try{var _t=tkgS();document.getElementById('d_tkgOn').checked=!!_t.on;document.getElementById('d_tkgList').value=_t.list.join('\n');}catch(e){}try{var _k=phwS().kz,_s=document.getElementById('d_kzNext');_s.innerHTML=KZ_T.map(function(t,i){return '<option value="'+i+'">'+kzName(i)+'</option>';}).join('');_s.value=String(Math.min(_k.ng,KZ_T.length-1));document.getElementById('d_kzOn').checked=!!_k.on;document.getElementById('d_kzBook').value=_k.book||'';document.getElementById('d_kzN').value=String(_k.n||2);}catch(e){}try{var _p=phwS();document.getElementById('d_phwOn').checked=!!_p.on;document.getElementById('d_phwBook').value=_p.book||'';var _q=phwPg(_p.ng);document.getElementById('d_phwKai').value=_q.k;document.getElementById('d_phwHalf').value=String(_q.i);document.getElementById('d_phwMax').value=_p.max||20;}catch(e){}try{var _cd=document.getElementById('d_clDate');_cd.value=yesterday();_cd.max=yesterday();document.getElementById('d_clLv').value=String(clLevel(yesterday()));_cd.onchange=function(){document.getElementById('d_clLv').value=String(clLevel(_cd.value));};}catch(e){}
   document.getElementById('d_meName').value=S.me.name;document.getElementById('d_meEmoji').value=S.me.emoji;
   document.getElementById('d_paName').value=S.pa.name;document.getElementById('d_paEmoji').value=S.pa.emoji;
   document.getElementById('d_fixed').value=S.cfg.fixed.join('\n');
