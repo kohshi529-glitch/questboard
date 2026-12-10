@@ -1326,6 +1326,12 @@ function ebFill(){var e=ebS(),p=phwS();if(!e.on||e.cur<0||ebOpen().length||ebDon
 function ebChoose(i){var e=ebS();if(e.done[i]||ebOpen().length)return;if(!confirm('「'+EB_BOOKS[i][0]+'」を読む？（'+ebPages(i)+'ページ・'+ebDays(i)+'日で1冊）'))return;
   e.cur=i;e.d=0;phwFill();save();maybeSync();render();}
 function ebUnchoose(){var e=ebS();if(ebOpen().length)return;e.cur=-1;e.d=0;save();maybeSync();render();}
+/* 2026-12-10：予定の日数より早く読み終わったとき。その本を「読んだ本」にして、まだ出していない回（写真を送っていない項目）は消し、一覧から次の本を選べるようにする。
+   パパの確認待ち（写真を送った項目）があるときは、それを先に OK／やり直し してから */
+function ebFinish(){var e=ebS(),p=phwS(),b=ebReading();if(!(b>=0))return;if(ebOpen().some(function(x){return x.st==='sub';})){alert('パパの確認待ちの エッセイが あるよ。パパが OK してから 押してね');return;}
+  if(!confirm('「'+EB_BOOKS[b][0]+'」を 読み終わった ことにする？\n（のこりの回は 出さないで、つぎの本を 一覧から えらべるように なるよ）'))return;
+  p.items=p.items.filter(function(x){if(x.t===6&&x.b===b&&x.st!=='ok'){if(x.ph)hwPhDel(x.ph);return false;}return true;});
+  e.done[b]=1;if(e.cur===b){e.cur=-1;e.d=0;}save();maybeSync();try{burst(24,false,['📚','🎉','✨']);}catch(er){}render();}
 function ebPick(keep){var g=function(id){return document.getElementById(id);},i=+g('d_ebBook').value;if(!(i>=0)){g('d_ebDay').innerHTML='<option value="0">1日目</option>';return;}
   var pg=keep?(parseInt(g('d_ebPg').value)||ebPages(i)):ebPages(i);if(!keep)g('d_ebPg').value=pg;
   var n=pg>=180?4:2,per=Math.ceil(pg/n),v=g('d_ebDay').value;g('d_ebDay').innerHTML=Array.from({length:n},function(_,k){return '<option value="'+k+'">'+(k+1)+'日目（p.'+(k*per+1)+'〜'+Math.min(pg,(k+1)*per)+'）</option>';}).join('');if(keep&&+v<n)g('d_ebDay').value=v;}
@@ -1439,7 +1445,8 @@ function renderPhw(){var el=document.getElementById('phwCard');if(!el)return;var
     var eTip=isPapa?(ePend?'<div class="hw-tip">🔔 ショートエッセイが届いています。写真を見て OK／やり直し を押してください</div>':'<div class="hw-tip">娘が一覧から本を選びます。1日1回分（180ページ以上の本は4日、それより少ない本は2日で1冊）。OKした次の日に、次の回が出ます</div>')
       :'<div class="hw-tip">📖 今日のページを読んだら、ショートエッセイを書いて、タップして写真でパパに送ろう'+(S.cfg.bonusOn&&per?'（OKで +'+per+'分・宿題1つに数えるよ）':'（宿題1つに数えるよ）')+'</div>';
     var body=ie.map(row).join('');
-    if(!open&&rd>=0)body+='<div class="hw-tip" style="font-weight:900">📖 つぎは「'+esc(EB_BOOKS[rd][0])+'」'+(eOk?'。あしたから読もう':'')+(ebS().d===0?' <button class="hw-ab ng" style="margin-left:6px" onclick="ebUnchoose()">本を変える</button>':'')+'</div>';
+    if(!open&&rd>=0)body+='<div class="hw-tip" style="font-weight:900">📖 つぎは「'+esc(EB_BOOKS[rd][0])+'」'+(eOk?'。あしたから読もう':'')+(ebS().d===0?' <button class="hw-ab ng" style="margin-left:6px" onclick="ebUnchoose()">本を変える</button>':' <button class="hw-ab" style="margin-left:6px" onclick="ebFinish()">📗 読み終わった</button>')+'</div>';
+    else if(open&&rd>=0&&!ePend)body+='<div class="hw-tip"><button class="hw-ab" onclick="ebFinish()">📗 この本は もう 読み終わった</button></div>';
     else if(!open&&rd<0&&left.length)body+=(eOk?'<div class="hw-tip" style="font-weight:900">✅ 今日の分は おわり！ つぎの本を えらんでおこう（読むのは あしたから）</div>':'<div class="hw-tip" style="font-weight:900">📚 読みたい本を えらぼう</div>')
       +'<div class="eb-list">'+left.map(function(i){return '<button class="eb-bk" onclick="ebChoose('+i+')"><b>'+esc(EB_BOOKS[i][0])+'</b><span>'+ebPages(i)+'ページ・'+ebDays(i)+'日で1冊</span></button>';}).join('')+'</div>';
     else if(!open&&eOk)body+='<div class="hw-tip" style="font-weight:900">✅ 今日の分は おわり！ つぎは あした</div>';
