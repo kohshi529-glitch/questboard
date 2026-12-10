@@ -267,6 +267,22 @@
   .eb-bk{display:flex;flex-direction:column;gap:2px;text-align:left;border:2px solid #d6c6ef;background:#fff;border-radius:12px;padding:9px 10px;font:inherit;color:#3d2a63;cursor:pointer}
   .eb-bk b{font-size:.9rem;line-height:1.25}
   .eb-bk span{font-size:.72rem;color:#7a68a0;font-weight:700}
+  .esycard{border-color:#c9774f;background:#fff6ef}
+  .esy-row{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #f0d6c4;border-radius:12px;padding:9px 10px;margin-top:8px;cursor:pointer}
+  .esy-d{font-weight:900;color:#c9774f;font-size:.95rem;min-width:44px;text-align:center}
+  .esy-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.esy-m b{color:#5a3a24;font-size:.88rem}.esy-m span{font-size:.7rem;color:#9a7a64;font-weight:700}.esy-m i{font-style:normal;font-size:.74rem;color:#6a5a50;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .esy-go{color:#c9a58c;font-size:1.3rem;font-weight:900}
+  .esy-more{display:block;width:100%;margin-top:8px;border:none;background:none;color:#c9774f;font:inherit;font-weight:800;font-size:.82rem;cursor:pointer}
+  #esyBox{position:fixed;inset:0;background:rgba(40,30,20,.5);display:none;align-items:center;justify-content:center;z-index:79;padding:14px}
+  .esy-in{max-width:420px;text-align:left}.esy-ttl{font-weight:900;font-size:1.05rem;color:#5a3a24}
+  .esy-ph{margin:10px 0;text-align:center}.esy-ph img{max-width:100%;max-height:46vh;border-radius:10px;border:1px solid #eee;cursor:zoom-in}
+  .esy-lb{font-size:.75rem;font-weight:900;color:#9a7a64;margin:8px 0 3px}
+  .esy-txt{white-space:pre-wrap;font-size:.9rem;line-height:1.55;background:#fffaf5;border:1px solid #f0dccd;border-radius:10px;padding:10px;margin-bottom:10px;color:#3a2a20}
+  .esy-ta{width:100%;box-sizing:border-box;min-height:220px;font:inherit;font-size:.9rem;line-height:1.5;border:2px solid #f0d6c4;border-radius:10px;padding:8px;margin-bottom:8px}
+  .esy-tbs{display:flex;gap:6px;margin:4px 0 6px;flex-wrap:wrap}.esy-tb{flex:1;border:2px solid #f0d6c4;background:#fff;border-radius:10px;padding:6px 4px;font:inherit;font-size:.76rem;font-weight:800;color:#9a7a64;cursor:pointer}.esy-tb.on{background:#c9774f;border-color:#c9774f;color:#fff}
+  .esy-del{color:#d0433a;text-decoration:line-through;text-decoration-thickness:2px;background:#ffe9e7;border-radius:3px;padding:0 1px}.esy-ins{color:#1f8a4c;text-decoration:none;background:#e3f6e9;border-radius:3px;padding:0 1px;font-weight:700}
+  .esy-leg{margin:-4px 0 8px}.esy-cp{float:right;border:none;background:#f0d6c4;color:#7a5a44;border-radius:8px;padding:2px 8px;font:inherit;font-size:.7rem;font-weight:800;cursor:pointer}
+  .esy-inp{width:100%;box-sizing:border-box;font:inherit;padding:7px;border:2px solid #f0d6c4;border-radius:10px;margin-bottom:6px;background:#fff}
   .ebcard .phw-sub{color:#5a3f8a;margin-top:10px}.eb-cnt{font-size:.7rem;font-weight:700;color:#8a78ad;margin-left:4px}
   .dn-x{border:0;background:none;color:#a08cc4;font-size:1.1rem;font-weight:900;padding:0 6px;cursor:pointer}
   .dn-add{width:100%;margin-top:6px;border:2px dashed #b9a3e0;background:#fff;color:#5a3f8a;border-radius:12px;padding:10px;font:inherit;font-weight:900;cursor:pointer}
@@ -1332,6 +1348,82 @@ function ebFinish(){var e=ebS(),p=phwS(),b=ebReading();if(!(b>=0))return;if(ebOp
   if(!confirm('「'+EB_BOOKS[b][0]+'」を 読み終わった ことにする？\n（のこりの回は 出さないで、つぎの本を 一覧から えらべるように なるよ）'))return;
   p.items=p.items.filter(function(x){if(x.t===6&&x.b===b&&x.st!=='ok'){if(x.ph)hwPhDel(x.ph);return false;}return true;});
   e.done[b]=1;if(e.cur===b){e.cur=-1;e.d=0;}save();maybeSync();try{burst(24,false,['📚','🎉','✨']);}catch(er){}render();}
+/* ===== 📝 ビカのエッセイ帳（2026-12-10）=====
+   英語の本のショートエッセイを、写真・書き起こし・日付・本の題名といっしょに のこして、一覧と1件ずつの画面で 見返せるようにする。
+   記録：S.esy = {l:{記録id:{id,date,b(本の番号・-1=そのほか),t(題名),d(何日目・なければ -1),txt(書き起こし),ph(写真id)か src(リポジトリの画像),at}}, s1:1}
+   写真：Firebase の rooms/<部屋>/essayph/<写真id>（宿題の写真は OK で消えるので、OK のときに ここへ写す）。この端末には ESYPH に少しだけ おぼえておく
+   1件目（2026-12-10 A Study in Scarlet）は、写真をリポジトリの essay-2026-12-10.jpg に置いた */
+var ESYPH={};try{ESYPH=JSON.parse(localStorage.getItem('qb_esyph')||'{}')||{};}catch(e){ESYPH={};}
+function esyPhSave(){try{var ks=Object.keys(ESYPH);while(ks.length>8)delete ESYPH[ks.shift()];localStorage.setItem('qb_esyph',JSON.stringify(ESYPH));}catch(e){}}
+function esyPhRef(){try{return (SYNC.on&&SYNC.creds&&window.firebase)?firebase.database().ref('rooms/'+SYNC.creds.room+'/essayph'):null;}catch(e){return null;}}
+function esyPhPut(data){var pid='y'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);ESYPH[pid]=data;esyPhSave();var r=esyPhRef();if(r){try{r.child(pid).set(data);}catch(e){}}return pid;}
+function esyPhDel(pid){if(!pid)return;delete ESYPH[pid];esyPhSave();var r=esyPhRef();if(r){try{r.child(pid).remove();}catch(e){}}}
+function esyPhGet(x,cb){if(x.src)return cb(x.src);if(!x.ph)return cb('');if(ESYPH[x.ph])return cb(ESYPH[x.ph]);var r=esyPhRef();if(!r)return cb('');
+  try{r.child(x.ph).once('value').then(function(sn){var v=sn.val();if(typeof v==='string'){ESYPH[x.ph]=v;esyPhSave();cb(v);}else cb('');},function(){cb('');});}catch(e){cb('');}}
+var ESY_SEED1="The Study in Scarlet\n\nI read about the part where the cabman's name is Jefferson Hope. He said that he poisoned the two men because of Ferires daughter. One the men killed her. Then when Jefferson Hope poisend the two men he gave two pills one for him one for each of them seperately. When he poisoned one of them in a hotel he got a nosebleed and that's why he wrote RACHE on the wall. Even after the explanation he probably got arrested by the police (he was explaining to Holmes, Watson, Gregson, Lestrade)\n\n読み終わった！";
+var ESY_FIX1="A Study in Scarlet\n\nI read about the part where the cabman's name is Jefferson Hope. He said that he poisoned the two men because of Ferrier's daughter. One of the men killed her. Then, when Jefferson Hope poisoned the two men, he gave two pills, one for himself and one for the other man, to each of them separately. When he poisoned one of them in a hotel, he got a nosebleed, and that's why he wrote RACHE on the wall. Even after the explanation, he probably got arrested by the police. (He was explaining it to Holmes, Watson, Gregson, and Lestrade.)\n\n読み終わった！";
+/* 添削（2026-12-10）：txt＝娘が書いたそのまま、fix＝正しい文法に なおした文。なおしたところは 単語ごとに くらべて出す（esyDiffHTML） */
+function esyTok(t){return String(t||'').match(/\n|[A-Za-z0-9’']+|[\u3000-\u9fff\uff00-\uffef]+|[^\s]/g)||[];}
+function esyJoin(a){var o='',p='';a.forEach(function(x){var t=x.t;if(o&&t!=='\n'&&p!=='\n'&&p!=='('&&!/^[.,!?;:)’'！。、]$/.test(t)&&!(/^[^\x00-\x7f]/.test(t)&&/[^\x00-\x7f]$/.test(p)))o+=' ';o+=x.h;p=t;});return o;}
+function esyDiff(a,b){var A=esyTok(a),B=esyTok(b),n=A.length,m=B.length,i,j,L=[];for(i=0;i<=n;i++){L.push(new Array(m+1).fill(0));}
+  for(i=n-1;i>=0;i--)for(j=m-1;j>=0;j--)L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  var r=[];i=0;j=0;while(i<n&&j<m){if(A[i]===B[j]){r.push({k:'=',t:A[i]});i++;j++;}else if(L[i+1][j]>=L[i][j+1]){r.push({k:'-',t:A[i]});i++;}else{r.push({k:'+',t:B[j]});j++;}}
+  while(i<n)r.push({k:'-',t:A[i++]});while(j<m)r.push({k:'+',t:B[j++]});
+  /* 消した語のつづきと 足した語のつづきを、まとめて「消す→足す」の順に ならべる */
+  var o=[],k=0;while(k<r.length){if(r[k].k==='='){o.push(r[k]);k++;continue;}var d=[],s2=[];while(k<r.length&&r[k].k!=='='){(r[k].k==='-'?d:s2).push(r[k].t);k++;}o.push({k:'x',d:d,s:s2});}return o;}
+function esyDiffHTML(a,b){var o=esyDiff(a,b),n=0,parts=[];o.forEach(function(x){if(x.k==='='){parts.push({t:x.t,h:x.t==='\n'?'<br>':esc(x.t)});return;}n++;var h='';
+    var jn=function(a){return esyJoin(a.map(function(t){return {t:t,h:esc(t)};}));};if(x.d.length)h+='<del class="esy-del">'+jn(x.d)+'</del>';if(x.s.length)h+='<ins class="esy-ins">'+jn(x.s)+'</ins>';parts.push({t:(x.s[0]||x.d[0]||''),h:h});});
+  return {n:n,h:esyJoin(parts)};}
+function esyS(){S.esy=S.esy||{};var e=S.esy;e.l=e.l||{};
+  if(!e.s1){e.s1=1;if(!e.l.e20261210)e.l.e20261210={id:'e20261210',date:'2026-12-10',b:0,t:'A Study in Scarlet',d:-1,txt:ESY_SEED1,src:'./essay-2026-12-10.jpg',at:Date.parse('2026-12-10T22:00:00+09:00')};}
+  if(!e.s2){e.s2=1;var f1=e.l.e20261210;if(f1&&!f1.fix)f1.fix=ESY_FIX1;}
+  return e;}
+function esyList(){var l=esyS().l;return Object.keys(l).map(function(k){return l[k];}).filter(function(x){return x&&x.id;}).sort(function(a,b){return (b.date||'').localeCompare(a.date||'')||(b.at||0)-(a.at||0);});}
+/* 英語の本のエッセイを パパが OK したとき（phwOk から）：写真が消される前に エッセイ帳へ写す */
+function esyCapture(it){try{var l=esyS().l,id='e_'+it.id;if(l[id])return;var b=EB_BOOKS[it.b]||['英語の本'];
+  var x={id:id,date:today(),b:it.b,t:b[0],d:it.d,txt:'',at:Date.now()};var data=it.ph&&HWPH[it.ph];if(data)x.ph=esyPhPut(data);l[id]=x;}catch(e){}}
+function esyDate(d){var t=new Date(d+'T00:00:00');return isNaN(t)?d:d+'（'+['日','月','火','水','木','金','土'][t.getDay()]+'）';}
+function esySub(x){return (x.d>=0&&x.b>=0?(x.d+1)+'日目のエッセイ':'エッセイ');}
+var _esyAll=false;
+function esyCardHTML(isPapa){var L=esyList();if(!L.length&&!isPapa)return '';var show=_esyAll?L:L.slice(0,5);
+  var h='<div class="card hwcard esycard"><div class="hw-h"><span>📝 ビカのエッセイ帳 <span class="eb-cnt">'+L.length+'件</span></span>'+(isPapa?'<button class="hw-ab" onclick="esyNew()">＋ 追加</button>':'')+'</div>';
+  if(!L.length)h+='<div class="hw-tip">英語の本のエッセイを パパが OK すると、写真が ここに のこります</div>';
+  h+=show.map(function(x){var f=(x.txt||'').replace(/\s+/g,' ').trim();return '<div class="esy-row" onclick="esyOpen(\''+x.id+'\')"><div class="esy-d">'+esc((x.date||'').slice(5).replace('-','/'))+'</div><div class="esy-m"><b>'+esc(x.t||'')+'</b><span>'+esc(esySub(x))+((x.ph||x.src)?' ・📷':'')+(x.fix?' ・✅ 添削あり':'')+'</span><i>'+(f?esc(f.length>60?f.slice(0,60)+'…':f):'（書き起こし まだ）')+'</i></div><div class="esy-go">›</div></div>';}).join('');
+  if(L.length>5)h+='<button class="esy-more" onclick="_esyAll=!_esyAll;renderPhw()">'+(_esyAll?'たたむ':'ぜんぶ見る（'+L.length+'件）')+'</button>';
+  return h+'</div>';}
+function esyBox(){var el=document.getElementById('esyBox');if(!el){el=document.createElement('div');el.id='esyBox';el.onclick=function(){el.style.display='none';};document.body.appendChild(el);}return el;}
+function esyClose(){var el=document.getElementById('esyBox');if(el)el.style.display='none';}
+var _esyV={};
+function esyCopyFix(){var a=document.getElementById('esyTxt'),b=document.getElementById('esyFix');if(!a||!b)return;if(b.value.trim()&&!confirm('添削の文を、そのままの文で 上書きしますか？'))return;b.value=a.value;b.focus();}
+function esyOpen(id,edit){var x=esyS().l[id];if(!x)return;var isPapa=(calcOwner()==='papa'),el=esyBox(),q="'"+id+"'";
+  var h='<div class="frc-in esy-in" onclick="event.stopPropagation()"><div class="esy-ttl">📚 '+esc(x.t||'')+'</div><div class="kj-mini">'+esc(esyDate(x.date||''))+'・'+esc(esySub(x))+'</div>'
+    +'<div class="esy-ph" id="esyPh">'+((x.ph||x.src)?'<span class="kj-mini">📷 写真を よみこみ中…</span>':'<span class="kj-mini">写真は ありません</span>')+'</div>';
+  if(edit)h+='<div class="esy-lb">✍️ そのまま（ビカが書いたとおり。まちがいも そのまま）</div><textarea id="esyTxt" class="esy-ta" lang="en" spellcheck="false" autocorrect="off" autocapitalize="off">'+esc(x.txt||'')+'</textarea>'
+    +(isPapa?'<div class="esy-lb">✅ 添削（正しい文法に なおした文）<button class="esy-cp" onclick="esyCopyFix()">そのままを写す</button></div><textarea id="esyFix" class="esy-ta" lang="en" spellcheck="false" autocorrect="off" autocapitalize="off">'+esc(x.fix||'')+'</textarea>'
+      +'<div class="esy-lb">📅 日付</div><input id="esyDt" type="date" class="esy-inp" value="'+esc(x.date||'')+'"><div class="esy-lb">📚 本</div><select id="esyBk" class="esy-inp">'+EB_BOOKS.map(function(b,i){return '<option value="'+i+'"'+(x.b===i?' selected':'')+'>'+esc(b[0])+'</option>';}).join('')+'<option value="-1"'+(x.b>=0?'':' selected')+'>そのほか</option></select>':'')
+    +'<button class="btn" onclick="esySaveTxt('+q+')">💾 ほぞん</button><button class="btn gray" style="margin-top:6px" onclick="esyOpen('+q+')">やめる</button>';
+  else{var v=_esyV[id]||(x.fix&&x.txt?'d':'o'),tb=function(k,t){return '<button class="esy-tb'+(v===k?' on':'')+'" onclick="_esyV[\''+id+'\']=\''+k+'\';esyOpen('+q+')">'+t+'</button>';},body;
+    if(v==='d'&&x.fix&&x.txt){var df=esyDiffHTML(x.txt,x.fix);body='<div class="esy-txt" lang="en">'+(df.n?df.h:esc(x.txt))+'</div><div class="kj-mini esy-leg">'+(df.n?'<del class="esy-del">赤の線</del>＝ビカが書いたところ ／ <ins class="esy-ins">緑</ins>＝なおした書き方（'+df.n+'か所）':'なおすところは ありませんでした 🎉')+'</div>';}
+    else if(v==='f'&&x.fix)body='<div class="esy-txt" lang="en">'+esc(x.fix)+'</div>';
+    else body='<div class="esy-txt" lang="en">'+(x.txt?esc(x.txt):'<span class="kj-mini">まだ ありません</span>')+'</div>';
+    h+='<div class="esy-tbs">'+tb('o','✍️ そのまま')+(x.fix?tb('f','✅ 添削')+(x.txt?tb('d','🔍 くらべる'):''):'')+'</div>'+body
+    +(!x.fix&&isPapa&&x.txt?'<div class="kj-mini" style="margin-bottom:6px">添削は まだです。「なおす」から 添削の文を入れると、なおしたところが 色で出ます</div>':'')
+    +'<button class="btn" onclick="esyOpen('+q+',1)">✏️ '+(x.txt?'なおす':'書き起こしを 書く')+'</button>'
+    +(isPapa?'<button class="btn gray" style="margin-top:6px" onclick="esyPickPh('+q+')">📷 写真を '+((x.ph||x.src)?'入れかえる':'入れる')+'</button><button class="btn gray" style="margin-top:6px" onclick="esyDel('+q+')">🗑 このエッセイを消す</button>':'')
+    +'<button class="btn gray" style="margin-top:6px" onclick="esyClose()">とじる</button>';}
+  el.innerHTML=h+'</div>';el.style.display='flex';
+  if(x.ph||x.src)esyPhGet(x,function(src){var b=document.getElementById('esyPh');if(!b)return;b.innerHTML=src?'<img src="'+src+'" alt="" onclick="kjZoom(this.src)"><div class="kj-mini">タップで大きく</div>':'<span class="kj-mini">写真を よみこめませんでした（ネットにつながると 見られます）</span>';});
+  if(edit){var t=document.getElementById('esyTxt');if(t)t.focus();}}
+function esySaveTxt(id){var x=esyS().l[id];if(!x)return;var t=document.getElementById('esyTxt'),d=document.getElementById('esyDt'),b=document.getElementById('esyBk');
+  x.txt=t?t.value.replace(/\s+$/,''):x.txt;var fx=document.getElementById('esyFix');if(fx){var fv=fx.value.replace(/\s+$/,'');if(fv)x.fix=fv;else delete x.fix;}if(d&&/^\d{4}-\d\d-\d\d$/.test(d.value))x.date=d.value;if(b){x.b=+b.value;x.t=x.b>=0?EB_BOOKS[x.b][0]:(x.t||'そのほか');}
+  save();maybeSync();renderPhw();esyOpen(id);}
+function esyNew(){var l=esyS().l,id='m'+Date.now().toString(36),b=ebReading();if(!(b>=0))b=0;l[id]={id:id,date:today(),b:b,t:EB_BOOKS[b][0],d:-1,txt:'',at:Date.now()};save();maybeSync();renderPhw();esyOpen(id,1);}
+function esyDel(id){var l=esyS().l,x=l[id];if(!x||!confirm('「'+(x.t||'')+'」（'+(x.date||'')+'）の エッセイを 消しますか？ 写真も消えます'))return;esyPhDel(x.ph);delete l[id];save();maybeSync();esyClose();renderPhw();}
+var _esyPhId=null;
+function esyPickPh(id){_esyPhId=id;var f=document.getElementById('esyFile');if(!f){f=document.createElement('input');f.type='file';f.id='esyFile';f.accept='image/*';f.style.display='none';f.onchange=esyPhPicked;document.body.appendChild(f);}f.value='';f.click();}
+function esyPhPicked(ev){var f=ev.target.files&&ev.target.files[0],id=_esyPhId;if(!f||!id)return;var rd=new FileReader();
+  rd.onload=function(e){var img=new Image();img.onload=function(){var max=1400,w=img.width,h=img.height,sc=Math.min(1,max/Math.max(w,h)),cw=Math.round(w*sc),ch=Math.round(h*sc),cv=document.createElement('canvas');cv.width=cw;cv.height=ch;cv.getContext('2d').drawImage(img,0,0,cw,ch);var data;try{data=cv.toDataURL('image/jpeg',0.7);}catch(err){alert('写真を読み込めませんでした');return;}
+    var x=esyS().l[id];if(!x)return;var old=x.ph;x.ph=esyPhPut(data);delete x.src;if(old)esyPhDel(old);save();maybeSync();renderPhw();esyOpen(id);};img.src=e.target.result;};rd.readAsDataURL(f);}
 function ebPick(keep){var g=function(id){return document.getElementById(id);},i=+g('d_ebBook').value;if(!(i>=0)){g('d_ebDay').innerHTML='<option value="0">1日目</option>';return;}
   var pg=keep?(parseInt(g('d_ebPg').value)||ebPages(i)):ebPages(i);if(!keep)g('d_ebPg').value=pg;
   var n=pg>=180?4:2,per=Math.ceil(pg/n),v=g('d_ebDay').value;g('d_ebDay').innerHTML=Array.from({length:n},function(_,k){return '<option value="'+k+'">'+(k+1)+'日目（p.'+(k*per+1)+'〜'+Math.min(pg,(k+1)*per)+'）</option>';}).join('');if(keep&&+v<n)g('d_ebDay').value=v;}
@@ -1418,7 +1510,7 @@ function phwSubmit(data,id){id=id||_phwId;var it=phwFind(id);if(!it)return;var o
   it.st='sub';it.ph=pid;it.at=Date.now();delete it.note;it.nt=0;save();maybeSync();renderPhw();
   var per=+S.cfg.hwPer||0;showCheer('📷 パパに送ったよ！'+(S.cfg.bonusOn&&per?'OKが出たら +'+per+'分':''));sTick();
   qbNotify(it.t===6?'📚 英語の本のショートエッセイ':'🐮 パパの宿題の写真','「'+phwLabel(it)+'」の写真が届きました。ボードで OK／やり直し を押してください。',{tab:'hw'}).then(function(ok){var x=phwFind(id);if(x&&x.ph===pid&&x.st==='sub'){x.nt=ok?1:(_ntfyErr||'不明');save();maybeSync();renderPhw();}});}
-function phwOk(id){var p=phwS(),it=phwFind(id);if(!it)return;rollover();if(it.t===6&&it.d>=ebDays(it.b)-1)ebS().done[it.b]=1;if(it.ph)hwPhDel(it.ph);it.st='ok';it.okDate=today();it.okAt=Date.now();p.log=p.log||{};(p.log[today()]=p.log[today()]||[]).push(phwLabel(it));var ks=Object.keys(p.log).sort();while(ks.length>120)delete p.log[ks.shift()];
+function phwOk(id){var p=phwS(),it=phwFind(id);if(!it)return;rollover();if(it.t===6&&it.d>=ebDays(it.b)-1)ebS().done[it.b]=1;if(it.t===6)esyCapture(it);if(it.ph)hwPhDel(it.ph);it.st='ok';it.okDate=today();it.okAt=Date.now();p.log=p.log||{};(p.log[today()]=p.log[today()]||[]).push(phwLabel(it));var ks=Object.keys(p.log).sort();while(ks.length>120)delete p.log[ks.shift()];
   delete it.ph;delete it.note;delete it.nt;S.day.hwOk=_num(S.day.hwOk)+1;qbRv();save();maybeSync();render();}
 function phwNg(id){var it=phwFind(id);if(!it)return;var note=prompt('やり直しの理由（娘に表示されます）','まちがえたところを直して、もう一度写真をとってね');if(note===null)return;
   rollover();if(it.ph)hwPhDel(it.ph);it.st='ng';delete it.ph;delete it.nt;it.note=note||'もう一度やってみよう';qbRv();save();maybeSync();render();}
@@ -1454,6 +1546,7 @@ function renderPhw(){var el=document.getElementById('phwCard');if(!el)return;var
     ebSec='<div class="phw-sub">📚 英語の本 <span class="eb-cnt">読んだ本 '+nDone+'／'+EB_BOOKS.length+(ePend?' ・確認待ち '+ePend:'')+'</span></div>'+eTip+'<div class="hw-list">'+body+'</div>';}
   var dnSec=dnS().on?dnHTML(isPapa):'';
   if(ebSec||dnSec)html+='<div class="card hwcard phwcard ebcard"><div class="hw-h"><span>✨ ビカのセルフ宿題</span></div>'+ebSec+dnSec+'</div>';
+  if(eb.on||esyList().length)html+=esyCardHTML(isPapa);
   el.innerHTML=html;}
 function kzSave(){var p=phwS(),k=p.kz,g=function(id){return document.getElementById(id);};
   k.on=g('d_kzOn').checked?1:0;k.book=(g('d_kzBook').value||'').trim()||'読解力 7級';k.n=+g('d_kzN').value||2;
@@ -3100,13 +3193,13 @@ function restoreAuto(){var b;try{b=JSON.parse(localStorage.getItem('qb_backup')|
 function restoreUndo(){var u;try{u=JSON.parse(localStorage.getItem('qb_undo')||'null');}catch(e){}if(!u||!u.s){alert('取り消せる操作がありません');return;}if(!confirm('直前の状態（'+_fmtTs(u.t)+'）に戻します。よろしいですか？'))return;if(restoreFrom(u.s)){alert('直前の状態に戻しました');dadClose();}}
 
 /* ---- two-device sync (Firebase Realtime DB) ---- */
-function snapshotState(){return {me:S.me,pa:S.pa,cfg:S.cfg,season:S.season,day:S.day,prog:S.prog,rewards:S.rewards,history:S.history,photoDays:S.photoDays,reactions:S.reactions,papaHistory:S.papaHistory,homework:S.homework,phw:S.phw,bank:S.bank,hwAllSig:S.hwAllSig,bonusLog:S.bonusLog,clog:S.clog,clp:S.clp,kj:S.kj,rd:S.rd,cday:S.cday,kse:S.kse,cfgVer:S.cfgVer,gd:S.gd,ksPa:S.ksPa,tkg:S.tkg,dbg:S.dbg,clman:S.clman,clt:S.clt,dn:S.dn};}
+function snapshotState(){return {me:S.me,pa:S.pa,cfg:S.cfg,season:S.season,day:S.day,prog:S.prog,rewards:S.rewards,history:S.history,photoDays:S.photoDays,reactions:S.reactions,papaHistory:S.papaHistory,homework:S.homework,phw:S.phw,bank:S.bank,hwAllSig:S.hwAllSig,bonusLog:S.bonusLog,clog:S.clog,clp:S.clp,kj:S.kj,rd:S.rd,cday:S.cday,kse:S.kse,cfgVer:S.cfgVer,gd:S.gd,ksPa:S.ksPa,tkg:S.tkg,dbg:S.dbg,clman:S.clman,clt:S.clt,dn:S.dn,esy:S.esy};}
 /* 2026-11-22：同期の巻き戻し対策。
    以前は「最後に送った端末の状態で全部上書き」だったので、しばらく通信が切れていた端末（古い状態のまま）が
    日付が変わった時などに自動で送信すると、ほかの端末の新しい記録（パパの宿題のOKなど）が消えていた。
    いまは「前回そろった状態（base）」と「サーバーの今」と「この端末の今」をくらべ、変わった所だけを合わせて送る（3方向マージ）。
    送信はトランザクション（サーバーの最新を見てから書く仕組み）で行うので、古い状態で上書きできない。 */
-var SKEYS=['me','pa','cfg','season','day','prog','rewards','history','photoDays','reactions','papaHistory','homework','phw','bank','hwAllSig','bonusLog','clog','clp','kj','rd','cday','kse','cfgVer','gd','ksPa','tkg','dbg','clman','clt','dn'];
+var SKEYS=['me','pa','cfg','season','day','prog','rewards','history','photoDays','reactions','papaHistory','homework','phw','bank','hwAllSig','bonusLog','clog','clp','kj','rd','cday','kse','cfgVer','gd','ksPa','tkg','dbg','clman','clt','dn','esy'];
 function _sEmp(x){return x===undefined||x===null||(typeof x==='object'&&(Array.isArray(x)?x.length===0:Object.keys(x).length===0));}
 function _sObj(x){return !!x&&typeof x==='object'&&!Array.isArray(x);}
 function _sEq(a,b){if(a===b)return true;if(_sEmp(a)&&_sEmp(b))return true;if(!a||!b||typeof a!=='object'||typeof b!=='object')return false;
