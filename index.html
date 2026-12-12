@@ -2515,11 +2515,14 @@ function ttName(k,l){var p=ttPath(k);return p&&l>0?p.t[l-1]:'';}
 function ttPlate(k,l,cls,extra){if(!l)return '';var p=ttPath(k),nm=p.t[l-1],b=TT_FR[l],len=nm.length+1.6;
   return '<span class="ttl-pl '+(cls||'')+'"'+(extra||'')+'><img src="./ttl-frame-'+l+'.png" alt=""><b style="left:'+b[0]+'%;top:'+b[1]+'%;width:'+b[2]+'%;height:'+b[3]+'%;--n:'+len.toFixed(1)+';--bw:'+(b[2]/100).toFixed(3)+'"><i>'+p.e+'</i>'+esc(nm)+'</b></span>';}
 var _ttCel=0;
-function ttHeroHTML(){var up=[];try{up=ttUpdate();}catch(e){}var k=ttOn();if(!k)return '';var l=_num(ttS().lv[k]);
+function ttHeroHTML(){var up=[];try{up=ttUpdate();}catch(e){}var k=ttOn();if(!k)return '';var l=_num(ttS().lv[k]),hid=!!ttS().hide;
   if(calcOwner()!=='papa'&&!_ttCel){var t=ttS(),nw=TT_PATHS.filter(function(p){return _num(t.lv[p.k])>_num(t.seen[p.k]);});if(nw.length){_ttCel=1;setTimeout(function(){var p=nw[0],L=_num(t.lv[p.k]);nw.forEach(function(q){t.seen[q.k]=t.lv[q.k];});save();maybeSync();try{burst(22,true,['🏷️','✨','🎉','⭐']);}catch(e){}showCheer('🏷️ しょうごうが '+(L>1?'進化':'とどいた')+'！ '+p.e+'「'+p.t[L-1]+'」');_ttCel=0;},600);}}
+  if(hid)return '';
   return '<div class="ttl-hero" onclick="event.stopPropagation();_ksTab=\'ttl\';ksOpen()">'+ttPlate(k,l,'hero')+'</div>';}
+/* 2026-12-12〜 パパの指示：称号の ふだを ボードに 出すか えらべる（S.kse.tt.hide＝1 で 出さない。進化の お祝いは そのまま） */
+function ttHide(v){ttS().hide=v?1:0;save();maybeSync();ksOpenRender();render();}
 function ttSet(k){var t=ttS();if(!_num(t.lv[k]))return;t.on=k;save();maybeSync();ksOpenRender();render();}
-function ttTabHTML(){try{ttUpdate();}catch(e){}var t=ttS(),on=ttOn(),h='<div class="ks-note" style="background:#fff6e8;color:#7a5a2a">🏷️ しょうごう＝がんばった きろくで もらえる 名前の ふだ。つづけると 同じ みちの しょうごうが 進化して、ふだも ごうかに なるよ（ガチャには 出ない・下がらない）。えらんだ ふだが アバターの 下に 出るよ。</div><div class="ttl-list">';
+function ttTabHTML(){try{ttUpdate();}catch(e){}var t=ttS(),on=ttOn(),h='<div class="ks-note" style="background:#fff6e8;color:#7a5a2a">🏷️ しょうごう＝がんばった きろくで もらえる 名前の ふだ。つづけると 同じ みちの しょうごうが 進化して、ふだも ごうかに なるよ（ガチャには 出ない・下がらない）。えらんだ ふだが アバターの 下に 出るよ。</div>'+'<div class="ks-grid" style="grid-template-columns:1fr 1fr;margin:6px 0"><button class="ks-it'+(t.hide?'':' on')+'" onclick="ttHide(0)"><b>🏷️</b><span>ボードに 出す</span><i>アバターの 下に ふだ</i></button><button class="ks-it'+(t.hide?' on':'')+'" onclick="ttHide(1)"><b>🙈</b><span>かくす</span><i>ボードに 出さない</i></button></div><div class="ttl-list">';
   TT_PATHS.forEach(function(p){var l=_num(t.lv[p.k]),need=l<5?ttNeed(p.k,l):[];
     h+='<div class="ttl-row"><div class="ttl-rh"><span>'+p.e+' '+p.n+'</span><span class="ttl-dots">'+[1,2,3,4,5].map(function(i){return i<=l?'●':'○';}).join('')+'</span></div>'
       +(l?ttPlate(p.k,l,'tab'):'<div class="ttl-none">まだ ふだが ないよ</div>')+(l&&p.k==='en'?'<div class="kj-mini">よみかた：'+TT_ENR[l-1]+'</div>':'')
