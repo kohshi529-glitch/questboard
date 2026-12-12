@@ -267,6 +267,20 @@
   .eb-bk{display:flex;flex-direction:column;gap:2px;text-align:left;border:2px solid #d6c6ef;background:#fff;border-radius:12px;padding:9px 10px;font:inherit;color:#3d2a63;cursor:pointer}
   .eb-bk b{font-size:.9rem;line-height:1.25}
   .eb-bk span{font-size:.72rem;color:#7a68a0;font-weight:700}
+  /* アバター欄（はば約144px）：ちいさいビカは 左がわ・本体は 少し右へ・なかまは 右下（2026-12-12） */
+  .hero-st.wmem .hero-img,.hero-st.wmem.wbg .hero-img,.hero-st.wfr.wmem .hero-img{left:58%;height:110px;top:8px}
+  .hero-memw{position:absolute;left:-4px;bottom:0;z-index:5;cursor:pointer;transform-origin:50% 100%;animation:memSway 4.2s ease-in-out infinite}
+  .hero-mem{display:block;height:92px;width:auto;-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent 100%);mask-image:linear-gradient(180deg,#000 80%,transparent 100%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.15))}
+  @keyframes memSway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+  .hero-st.wmem .hero-fr{height:56px}.hero-st.wmem .hero-frw{right:-6px}
+  .mem-bub{position:absolute;left:4px;bottom:100%;margin-bottom:2px;background:#fffaf0;border:2px solid #f3c98b;color:#5a4020;border-radius:12px;padding:4px 8px;font-size:11px;font-weight:700;line-height:1.35;width:max-content;max-width:160px;box-shadow:0 2px 6px rgba(0,0,0,.12);animation:frBub .3s ease-out;pointer-events:none;z-index:8}
+  .ks-prev img.mem-prev{position:absolute;left:47%;bottom:4px;height:62%;-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent 100%);mask-image:linear-gradient(180deg,#000 80%,transparent 100%)}
+  .ks-prev.wmem #ksPrevImg{transform:translateX(-22%)}
+  .hero-memw.full{left:6px}.hero-mem.full{-webkit-mask-image:none;mask-image:none;width:auto}.ks-prev img.mem-prev.full{-webkit-mask-image:none;mask-image:none;height:48%}
+  .mem-orig{display:flex;align-items:center;gap:8px;justify-content:center;margin:4px 0}.mem-orig img{height:64px;border-radius:8px;border:1px solid #eee;cursor:zoom-in}.mem-orig span{font-size:.72rem;color:#9a7a64;font-weight:700}
+  .mem-big{max-width:100%;max-height:46vh;display:block;margin:0 auto 6px}
+  .ks-gb.mem.on{outline:3px solid #f3c98b}.mem-th{object-fit:contain}
+  .mem-nt{text-align:left;margin:4px 0 6px}.mem-n{font-size:.82rem;background:#fffaf0;border:1px solid #f3dcb8;border-radius:10px;padding:6px 8px;margin-top:4px;color:#5a4020}.mem-x{border:none;background:none;color:#c66;font-weight:900;cursor:pointer;float:right}
   .lb-bk{background:#fff;border:2px solid #cfe6d2;border-radius:12px;padding:9px 10px;margin-top:8px}.lb-bk.ok{border-color:#6cbf7d;background:#f3fbf4}
   .lb-t{display:flex;gap:6px;align-items:flex-start;color:#2f5a3a;font-size:.86rem;line-height:1.3}.lb-e{font-size:1.1rem}
   .lb-st{font-size:.78rem;color:#4a6a50;margin:5px 0 4px}.lb-tot{border:none;background:none;padding:0 2px;font-size:.8rem;cursor:pointer}
@@ -1369,7 +1383,7 @@ var ESY_SEED1="The Study in Scarlet\n\nI read about the part where the cabman's 
 var ESY_FIX1="A Study in Scarlet\n\nI read about the part where the cabman's name is Jefferson Hope. He said that he poisoned the two men because of Ferrier's daughter. One of the men killed her. Then, when Jefferson Hope poisoned the two men, he gave two pills, one for himself and one for the other man, to each of them separately. When he poisoned one of them in a hotel, he got a nosebleed, and that's why he wrote RACHE on the wall. Even after the explanation, he probably got arrested by the police. (He was explaining it to Holmes, Watson, Gregson, and Lestrade.)\n\n読み終わった！";
 /* 添削（2026-12-10）：txt＝娘が書いたそのまま、fix＝正しい文法に なおした文。なおしたところは 単語ごとに くらべて出す（esyDiffHTML） */
 function esyTok(t){return String(t||'').match(/\n|[A-Za-z0-9’']+|[\u3000-\u9fff\uff00-\uffef]+|[^\s]/g)||[];}
-function esyJoin(a){var o='',p='';a.forEach(function(x){var t=x.t;if(o&&t!=='\n'&&p!=='\n'&&p!=='('&&!/^[.,!?;:)’'！。、]$/.test(t)&&!(/^[^\x00-\x7f]/.test(t)&&/[^\x00-\x7f]$/.test(p)))o+=' ';o+=x.h;p=t;});return o;}
+function esyJoin(a){var o='',p='';a.forEach(function(x){var t=x.t;if(o&&t!=='\n'&&p!=='\n'&&p!=='('&&!(p===':'&&/^\d/.test(t))&&!/^[.,!?;:)’'！。、]$/.test(t)&&!(/^[^\x00-\x7f]/.test(t)&&/[^\x00-\x7f]$/.test(p)))o+=' ';o+=x.h;p=t;});return o;}
 function esyDiff(a,b){var A=esyTok(a),B=esyTok(b),n=A.length,m=B.length,i,j,L=[];for(i=0;i<=n;i++){L.push(new Array(m+1).fill(0));}
   for(i=n-1;i>=0;i--)for(j=m-1;j>=0;j--)L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
   var r=[];i=0;j=0;while(i<n&&j<m){if(A[i]===B[j]){r.push({k:'=',t:A[i]});i++;j++;}else if(L[i+1][j]>=L[i][j+1]){r.push({k:'-',t:A[i]});i++;}else{r.push({k:'+',t:B[j]});j++;}}
@@ -1377,11 +1391,20 @@ function esyDiff(a,b){var A=esyTok(a),B=esyTok(b),n=A.length,m=B.length,i,j,L=[]
   /* 消した語のつづきと 足した語のつづきを、まとめて「消す→足す」の順に ならべる */
   var o=[],k=0;while(k<r.length){if(r[k].k==='='){o.push(r[k]);k++;continue;}var d=[],s2=[];while(k<r.length&&r[k].k!=='='){(r[k].k==='-'?d:s2).push(r[k].t);k++;}o.push({k:'x',d:d,s:s2});}return o;}
 function esyDiffHTML(a,b){var o=esyDiff(a,b),n=0,parts=[];o.forEach(function(x){if(x.k==='='){parts.push({t:x.t,h:x.t==='\n'?'<br>':esc(x.t)});return;}n++;var h='';
-    var jn=function(a){return esyJoin(a.map(function(t){return {t:t,h:esc(t)};}));};if(x.d.length)h+='<del class="esy-del">'+jn(x.d)+'</del>';if(x.s.length)h+='<ins class="esy-ins">'+jn(x.s)+'</ins>';parts.push({t:(x.s[0]||x.d[0]||''),h:h});});
+    var jn=function(a){return esyJoin(a.map(function(t){return {t:t,h:esc(t)};}));};if(x.d.length)h+='<del class="esy-del">'+jn(x.d)+'</del>';if(x.s.length)h+='<ins class="esy-ins">'+jn(x.s)+'</ins>';parts.push({t:(x.d[0]||x.s[0]||''),h:h});});
   return {n:n,h:esyJoin(parts)};}
+/* 書き起こし・添削の 待ちリスト（2026-12-11〜）：パパが エッセイを OK して エッセイ帳に入ったら、その本・その日以降の 書き起こしがまだの記録に 1回だけ 入れる。
+   OK がまだなら 待つ。英語の本の項目が もう OK ずみなのに エッセイ帳にないとき（前の版で OK した等）は、写真なしで 記録を作る */
+var ESY_PEND=[{"id": "p20261211", "b": 1, "from": "2026-12-11", "txt": "The Sign of the Four\n\nI started reading the sign of the four. I am alread guessing how it's gonna be. but the part of where I read was where Ms. Morgan came with quite strange case. She said the case and they agreed on going to the place of where the letter said to go. (6:00pm) they found the person and went into the house inside of that scary street. (on the way holmes seemed to know all of the places/streets of london!) the tree of them where amazed of the atmosphere of the house because there were tiger skins and lots of wild stuff that they probably never even have seen! There in the house sholdo told every thing. the end", "fix": "The Sign of the Four\n\nI started reading The Sign of the Four. I am already guessing how it's going to be, but the part I read was where Miss Morstan came with quite a strange case. She told them about the case, and they agreed to go to the place where the letter told them to go (at 6:00 pm). They found the person and went into the house on that scary street. (On the way, Holmes seemed to know all of the places and streets of London!) The three of them were amazed by the atmosphere of the house because there were tiger skins and lots of wild things that they had probably never even seen! There, in the house, Sholto told them everything. The end."}];
+function esyPend(e){var ap=e.ap=e.ap||{};ESY_PEND.forEach(function(p){if(ap[p.id])return;var L=Object.keys(e.l).map(function(k){return e.l[k];});
+  var t=L.filter(function(x){return x&&x.b===p.b&&(x.date||'')>=p.from&&!x.txt;}).sort(function(a,b){return (a.at||0)-(b.at||0);})[0];
+  if(!t){var its=((S.phw&&S.phw.items)||[]).filter(function(x){return x.t===6&&x.b===p.b&&(x.okDate||'9')>=p.from;});if(its.some(function(x){return x.st!=='ok';})||!its.length)return;
+    t=e.l['e_'+its[0].id]={id:'e_'+its[0].id,date:its[0].okDate||p.from,b:p.b,t:(EB_BOOKS[p.b]||['英語の本'])[0],d:its[0].d,txt:'',at:Date.now()};}
+  t.txt=p.txt;if(!t.fix)t.fix=p.fix;ap[p.id]=1;});}
 function esyS(){S.esy=S.esy||{};var e=S.esy;e.l=e.l||{};
   if(!e.s1){e.s1=1;if(!e.l.e20261210)e.l.e20261210={id:'e20261210',date:'2026-12-10',b:0,t:'A Study in Scarlet',d:-1,txt:ESY_SEED1,src:'./essay-2026-12-10.jpg',at:Date.parse('2026-12-10T22:00:00+09:00')};}
   if(!e.s2){e.s2=1;var f1=e.l.e20261210;if(f1&&!f1.fix)f1.fix=ESY_FIX1;}
+  try{esyPend(e);}catch(er){}
   return e;}
 function esyList(){var l=esyS().l;return Object.keys(l).map(function(k){return l[k];}).filter(function(x){return x&&x.id;}).sort(function(a,b){return (b.date||'').localeCompare(a.date||'')||(b.at||0)-(a.at||0);});}
 /* 英語の本のエッセイを パパが OK したとき（phwOk から）：写真が消される前に エッセイ帳へ写す */
@@ -2130,7 +2153,7 @@ var FR_SIDE={fr_scoot:140/512};
 /* ペガサスの日の羽の付け根（2026-12-08）：絵の高さ512での [体の左はし, 体の右はしから絵の右はしまで, 肩の高さ]。
    傘・ピザ・スクーターなど 絵のはしではなく、なかまの体（肩）に羽をつけるため */
 var FR_WING={fr_rain:[160,37,290],fr_yuzu:[60,28,300],fr_chef:[150,38,300],fr_star:[140,39,300],fr_dance:[170,112,270],fr_baby:[45,33,340],fr_scoot:[255,179,280],fr_mure:[60,47,205]};
-function frWingStyle(c){var w=FR_WING[c];if(!w)return '';var k=70/512,m=Math.round((FR_SIDE[c]||0)*70);
+function frWingStyle(c){var w=FR_WING[c];if(!w)return '';var k=(memCur()?56:70)/512,m=Math.round((FR_SIDE[c]||0)*70);
   return ' style="--wl:'+Math.round(w[0]*k-2-m)+'px;--wr:'+Math.round(w[1]*k-m-15)+'px;--wt:'+Math.round(w[2]*k-15)+'px"';}
 /* テーマで選ぶ なかま（2026-12-07）：部品を重ねず、テーマごとの絵（fr-<名前>-<部品>.png）に まるごと取りかえる。♡でテーマが ふえる */
 var FR_THEME={fr_mure:1};
@@ -2152,7 +2175,7 @@ function frHeroBgDiv(){var l=ksLookW('me');return '<div class="hero-bgl" style="
 function frHeroSrcNoBg(ti){var m=ksModelFor('me',ti);if(!m)return '';var l0=ksLookW('me'),l={},k;for(k in l0)l[k]=l0[k];l.bg='';var key=ksKey(m,l);if(KSC[key])return KSC[key];
   ksCompose(m,l).then(function(u){if(!u)return;var e=document.getElementById('ksHeroImg');if(e&&e.getAttribute('data-nobg'))e.src=u;});return '';}
 function frHeroBg(ti){try{if(!ksModelFor('me',ti))return false;var l=ksLookW('me');return !!(l.bg&&KS_BG_READY.indexOf(l.bg)>=0);}catch(e){return false;}}
-function frSideStyle(c,cls){var r=FR_SIDE[c]||0;if(!r)return '';var h=cls==='hero-fr'?70:(cls==='fr-prev'?138:0);if(!h)return '';var m=Math.round(r*h);return ' style="margin-left:-'+m+'px;margin-right:-'+m+'px"';}
+function frSideStyle(c,cls){var r=FR_SIDE[c]||0;if(!r)return '';var h=cls==='hero-fr'?(memCur()?56:70):(cls==='fr-prev'?138:0);if(!h)return '';var m=Math.round(r*h);return ' style="margin-left:-'+m+'px;margin-right:-'+m+'px"';}
 function frImgHTML(cls){var c=frCur();if(!c)return '';var im='<img class="'+cls+(frGlowOn(c)?' fr-glow':'')+'" data-fr="'+c+'" src="'+frSrc(c)+'" alt=""'+frSideStyle(c,cls)+' onerror="this.remove()">';
   return cls==='hero-fr'?'<span class="hero-frw" id="heroFr"'+frWingStyle(c)+' onclick="event.stopPropagation();frCard()">'+im+(_frBub.u>Date.now()?'<span class="fr-bub" style="animation:none">'+esc(_frBub.t)+'</span>':'')+'</span>':im;}
 var _frBub={t:'',u:0};
@@ -2307,6 +2330,52 @@ function tkAfterRender(){_tkAR=0;var c=tkCur();if(!c)return;tkDyMark();var P=tkP
   if(pl.d===td&&lv>(+pl.l||0)){setTimeout(function(){tkSay(tkLine(c,'up'));},3200);return;}
   var hi='';try{hi=localStorage.getItem('qb_tkhi')||'';}catch(e){}if(hi!==td){try{localStorage.setItem('qb_tkhi',td);}catch(e){}setTimeout(function(){if(_tkBub.u<=Date.now())tkSay(tkLine(c,'hi'));},3700);}}
 
+/* ===== 🌟 きおく（ちいさいころのビカ・2026-12-12）=====
+   ビカのリクエスト「小さいころの自分を つれて歩きたい」。実在の本人なので なかま・つくも とは別のわくにする（ガチャ・ハート・ポイントには入れない）。
+   絵：mem-<番号>.png（パパが用意した原画を そのまま白ぬきしたもの。高さ480）。本体アバターの右どなりに、本体に近い大きさで立つ。なかまとも いっしょに出せる。
+   記録：S.mem = {on, v:'すがたの番号'（''＝日がわり）, notes:{id:{t:ひとこと, at}}}。思い出のひとことは パパが書き、1日1回 ふきだしに出る */
+var MEM_POSES=[['1','しかめっつらで 手をのばす','🤝'],['2','すわって きょとん','🌸'],['3','ふりむき','👀'],['4','くまの ぼうし','🐻'],['5','のりこえて おきあがる','😆'],['6','すわって ピース','✌️'],['7','本を だいて かけだす','📘'],['8','ぴょんと ダブルピース','🙌'],['9','なきべそ','🥲']];
+var MEM_READY=['1','2','3','4','5','6','7','8','9'];
+/* 全身の絵（memf-<番号>.png・2026-12-12〜）：できた すがたから 全身で出す（本体の7割の背たけ・足を地面にそろえる）。値＝背たけの倍率（すわる・はう すがたは 低くなるので 小さめ）。
+   全身の絵がない すがたは 半身の絵（mem-<番号>.png）のまま。半身の絵は カードの「思い出の1枚」にも出す */
+var MEM_FULL={'1':1,'2':1.04,'3':1,'4':1.12,'5':1.07,'6':0.96,'7':1.12,'8':1.14,'9':1}; /* 頭の大きさが そろうように 決めた倍率（すわる・はう絵も 頭は同じ大きさ） */
+var MEM_H=77; /* 全身の背たけ（px）＝本体アバター（110px）の7割 */
+function memSrc(v){return './'+(MEM_FULL[v]?'memf-':'mem-')+v+'.png';}
+function memS(){S.mem=S.mem||{};var m=S.mem;m.notes=m.notes||{};return m;}
+function memPose(v){for(var i=0;i<MEM_POSES.length;i++)if(MEM_POSES[i][0]===v)return MEM_POSES[i];return null;}
+/* いま出す すがた（えらんでいなければ 日がわり） */
+function memCur(){try{var m=memS();if(!m.on||!MEM_READY.length)return '';if(m.v&&MEM_READY.indexOf(m.v)>=0)return m.v;var t=today(),h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))%9973;return MEM_READY[h%MEM_READY.length];}catch(e){return '';}}
+function memImgHTML(cls){var v=memCur();if(!v)return '';var f=MEM_FULL[v],st=(f&&cls==='hero-mem')?' style="height:'+Math.round(MEM_H*f)+'px"':'';var im='<img class="'+cls+(f?' full':'')+'" src="'+memSrc(v)+'" alt=""'+st+' onerror="this.remove()">';
+  return cls==='hero-mem'?'<span class="hero-memw'+(f?' full':'')+'" id="heroMem" onclick="event.stopPropagation();memCard()">'+im+(_memBub.u>Date.now()?'<span class="mem-bub" style="animation:none">'+esc(_memBub.t)+'</span>':'')+'</span>':im;}
+var _memBub={t:'',u:0};
+function memSet(on){memS().on=on?1:0;save();maybeSync();ksOpenRender();render();}
+function memSetPose(v){memS().v=v;save();maybeSync();ksOpenRender();render();}
+function memNotes(){var n=memS().notes;return Object.keys(n).map(function(k){var x=n[k];return {id:k,t:(x&&x.t)||'',at:(x&&x.at)||0};}).filter(function(x){return x.t;}).sort(function(a,b){return a.at-b.at;});}
+function memNoteAdd(src){var e=document.getElementById(src||'memNoteIn'),t=e?e.value.trim():'';if(!t)return;memS().notes['n'+Date.now().toString(36)]={t:t.slice(0,80),at:Date.now()};save();maybeSync();if(src==='memNoteIn2')memCard();else ksOpenRender();}
+function memNoteDel(id,fromCard){if(!confirm('この ひとことを 消しますか？'))return;delete memS().notes[id];save();maybeSync();if(fromCard)memCard();else ksOpenRender();}
+function memSay(t,ms){ms=ms||4200;_memBub={t:t,u:Date.now()+ms};var w=document.getElementById('heroMem');if(!w)return;var o=w.querySelector('.mem-bub');if(o)o.remove();var b=document.createElement('span');b.className='mem-bub';b.textContent=t;w.appendChild(b);
+  setTimeout(function(){var e=document.querySelector('#heroMem .mem-bub');if(e&&_memBub.u<=Date.now())e.remove();},ms+50);}
+/* 1日1回、思い出のひとことを ふきだしで（なかまの あいさつより あと） */
+function memAfterRender(){if(!memCur())return;var N=memNotes();if(!N.length)return;var td=today(),hi='';try{hi=localStorage.getItem('qb_memhi')||'';}catch(e){}if(hi===td)return;try{localStorage.setItem('qb_memhi',td);}catch(e){}
+  var h=0;for(var i=0;i<td.length;i++)h=(h*31+td.charCodeAt(i))%9973;var t=N[h%N.length].t;setTimeout(function(){memSay(t);},2600);}
+function memNotesHTML(fromCard){var N=memNotes(),isPapa=(calcOwner()==='papa');
+  var h='<div class="mem-nt">'+(N.length?N.map(function(x){return '<div class="mem-n">💭 '+esc(x.t)+(isPapa?' <button class="mem-x" onclick="memNoteDel(\''+x.id+'\','+(fromCard?1:0)+')">×</button>':'')+'</div>';}).join(''):'<div class="kj-mini">思い出の ひとことは まだ ありません'+(isPapa?'':'（パパが 書いてくれるよ）')+'</div>')+'</div>';
+  if(isPapa)h+='<div class="rd-in"><input id="'+(fromCard?'memNoteIn2':'memNoteIn')+'" maxlength="80" placeholder="思い出の ひとこと（例：2さいで はじめて 走ったね）"><button onclick="memNoteAdd(\''+(fromCard?'memNoteIn2':'memNoteIn')+'\')">💭 たす</button></div>';
+  return h;}
+function memCard(){var v=memCur();if(!v)return;var p=memPose(v)||['','',''],el=document.getElementById('frCardBox');
+  if(!el){el=document.createElement('div');el.id='frCardBox';el.onclick=function(){el.style.display='none';};document.body.appendChild(el);}
+  el.innerHTML='<div class="frc-in" onclick="event.stopPropagation()"><img class="mem-big" src="'+memSrc(v)+'" alt=""><div class="ksg-n">🌟 ちいさいころの ビカ</div><div class="kj-mini">'+p[2]+' '+esc(p[1])+'</div>'+(MEM_FULL[v]?'<div class="mem-orig"><img src="./mem-'+v+'.png" alt="" onclick="kjZoom(this.src)"><span>📷 思い出の1枚（タップで大きく）</span></div>':'')
+    +'<div class="kj-mini" style="margin-top:8px;font-weight:800">💭 思い出の ひとこと</div>'+memNotesHTML(1)
+    +'<button class="btn" onclick="document.getElementById(\'frCardBox\').style.display=\'none\';_ksTab=\'mem\';ksOpen()">🌟 すがたを えらぶ</button><button class="btn gray" style="margin-top:6px" onclick="document.getElementById(\'frCardBox\').style.display=\'none\'">とじる</button></div>';
+  el.style.display='flex';}
+function memTabHTML(){var m=memS(),cur=m.on?(m.v||''):null;
+  var h='<div class="ks-grid" style="grid-template-columns:1fr 1fr;margin-bottom:6px"><button class="ks-it'+(m.on?' on':'')+'" onclick="memSet(1)"><b>🌟</b><span>いっしょに いる</span><i>本体の となりに 立つよ</i></button><button class="ks-it'+(m.on?'':' on')+'" onclick="memSet(0)"><b>🌙</b><span>おやすみ</span><i>ボードに 出さない</i></button></div>';
+  h+='<div class="ks-grid"><button class="ks-it'+(m.on&&!m.v?' on':'')+'" onclick="memS().on=1;memSetPose(\'\')"><b>🔄</b><span>日がわり</span></button>'+MEM_POSES.map(function(p){var ok=MEM_READY.indexOf(p[0])>=0;
+    if(!ok)return '<div class="ks-it lock"><b>⏳</b><span>'+esc(p[1])+'</span><i>じゅんび中</i></div>';
+    return '<button class="ks-it'+(m.on&&m.v===p[0]?' on':'')+'" onclick="memS().on=1;memSetPose(\''+p[0]+'\')"><img class="fr-th mem-th" src="'+memSrc(p[0])+'" alt="" onerror="this.outerHTML=\'<b>'+p[2]+'</b>\'"><span>'+esc(p[1])+'</span></button>';}).join('')+'</div>'
+    +'<div class="ks-note" style="background:#fff6e8;color:#7a5a2a">🌟 きおく＝ちいさいころの ビカ。なかま や つくも とは べつに、本体の となりに 立つよ（なかまとも いっしょに つれて歩ける）。<br>タップすると パパが書いた「思い出の ひとこと」が 見られるよ。</div>'
+    +'<div class="kj-mini" style="margin-top:8px;font-weight:800">💭 思い出の ひとこと</div>'+memNotesHTML(0);
+  return h;}
 function frTabHTML(){var own=frOwn(),cur=frCur(),left=frLeft(),pl=frPool().length,P=frPts(),sp=frSurplus(P),pleft=frPtLeft(P),prog=sp-FR_PSUM*Math.floor(sp/FR_PSUM);
   var h='<div class="ks-gbs" style="grid-template-columns:1fr 1fr"><button class="ks-gb fr"'+((left&&pl)?'':' disabled')+' onclick="frSpin()"><b>🐾 なかま券で よぶ</b><span>券 '+left+'まい</span><i>'+(left&&!pl?'ぜんいん いるよ！':'🪽ペガサスの日に 1まい')+'</i></button>'
     +'<button class="ks-gb fr pt"'+((pleft&&pl)?'':' disabled')+' onclick="frSpin(\'pt\')"><b>💞 あまりポイントで よぶ</b><span>'+(pleft?'よべる！ '+pleft+'回':prog+' / '+FR_PSUM)+'</span><i>大なかよし（♡5）の あとの ポイント</i></button></div>';
@@ -2479,14 +2548,15 @@ function ksOpenRender(){var el=document.getElementById('ksBody');if(!el||documen
   if(!m){el.innerHTML='<div class="ks-note">きせかえは じゅんび中だよ</div>';return;}
   var note=(m.tier>ti)?'<div class="ks-note">🔜 Lv.'+m.lv+'「'+m.cls+'」になると、ボードのアバターも この姿になるよ</div>':(m.tier<ti?'<div class="ks-note">✨ 「'+HT[ti].cls+'」のきせかえは じゅんび中。いまは「'+m.cls+'」のすがたで きせかえできるよ</div>':'');
   var GB=[['goods','🎁 グッズガチャ','ぼうし・うわぎ・ふく・くつ・色'],['bg','🏞️ 背景ガチャ','はいけい'],['face','😊 表情ガチャ','かお']];
-  var h='<div class="ks-prev'+((!PA&&frCur()&&!(l.bg&&KS_BG_READY.indexOf(l.bg)>=0))?' wfr':'')+'" style="position:relative;background:'+(PA?'linear-gradient(180deg,#f7f3ea,#ebe3d2)':g.bg)+'"><img id="ksPrevImg" alt="">'+(PA?'':frImgHTML('fr-prev')+tkImgHTML('tk-prev'))+'</div>'+note
+  var h='<div class="ks-prev'+((!PA&&(frCur()||memCur())&&!(l.bg&&KS_BG_READY.indexOf(l.bg)>=0))?(frCur()?' wfr':'')+(memCur()?' wmem':''):'')+'" style="position:relative;background:'+(PA?'linear-gradient(180deg,#f7f3ea,#ebe3d2)':g.bg)+'"><img id="ksPrevImg" alt="">'+(PA?'':memImgHTML('mem-prev')+frImgHTML('fr-prev')+tkImgHTML('tk-prev'))+'</div>'+note
     +(PA?('<div class="ks-gbs"><button class="ks-gb goods"'+((kspLeft()&&ksPool('').length)?'':' disabled')+' onclick="ksSpin(\'\')"><b>🎁 パパのガチャ</b><span>券 '+kspLeft()+'まい</span><i>'+(kspLeft()&&!ksPool('').length?'ぜんぶ持ってる！':'ぼうし・うわぎ・ふく・くつ・表情・はいけい・色')+'</i></button></div>'
       +'<div class="ks-note" style="background:#f3efe6;color:#6b5a3a">🎫 パパの券＝パパのがんばりカレンダーに印がついた日（ビーモン・送迎・ロシア語）に1まい</div>'):'')
     +(PA?'':(function(){var n=kseLeftN(),pl=ksPool('').length;var b='<div class="ks-gbs"><button class="ks-gb goods"'+((n&&pl)?'':' disabled')+' onclick="ksSpin(\'\')"><b>🎁 ガチャ</b><span>券 '+n+'まい</span><i>'+(n&&!pl?'ぜんぶ持ってる！':'ぼうし・うわぎ・ふく・くつ・表情・はいけい・色')+'</i></button>';
       ['god','uni'].forEach(function(t){var L=KSE_LIM[t],ln=kseLimLeft(t),lp=ksPool(t).length;b+='<button class="ks-gb ks-lim '+t+'"'+((ln&&lp)?'':' disabled')+' onclick="ksSpin(\''+t+'\')"><b>'+L.n+'</b><span>券 '+ln+'まい</span><i>'+(ln&&!lp?'ぜんぶ持ってる！':'限定ガチャ・'+L.d)+'</i></button>';});
       return b+'</div><div class="ks-note" style="background:#f6f0ff;color:#6a4a9e">🎟️ ガチャ券は その日のいちばん上の段階で 🌟1・🌈2・💜3・👑4・🦄🪽5まい<br>👑GOD の日は「ビカの表情」限定券、🦄ユニコーンの日は それに加えて「80年代の背景」限定券も 1まい。🪽ペガサスの日は さらに 🐾なかま券も 1まい</div>';})())
-    +'<div class="ks-tabs">'+KS_CAT.map(function(c){return '<button class="'+(_ksTab===c.k?'on':'')+'" onclick="_ksTab=\''+c.k+'\';ksOpenRender()">'+c.e+'<span>'+c.n+'</span></button>';}).join('')+(PA?'':'<button class="'+(_ksTab==='fr'?'on':'')+'" onclick="_ksTab=\'fr\';ksOpenRender()">🐾<span>なかま</span></button><button class="'+(_ksTab==='tk'?'on':'')+'" onclick="_ksTab=\'tk\';ksOpenRender()">🎐<span>つくも</span></button>')+'</div>';
+    +'<div class="ks-tabs">'+KS_CAT.map(function(c){return '<button class="'+(_ksTab===c.k?'on':'')+'" onclick="_ksTab=\''+c.k+'\';ksOpenRender()">'+c.e+'<span>'+c.n+'</span></button>';}).join('')+(PA?'':'<button class="'+(_ksTab==='fr'?'on':'')+'" onclick="_ksTab=\'fr\';ksOpenRender()">🐾<span>なかま</span></button><button class="'+(_ksTab==='tk'?'on':'')+'" onclick="_ksTab=\'tk\';ksOpenRender()">🎐<span>つくも</span></button><button class="'+(_ksTab==='mem'?'on':'')+'" onclick="_ksTab=\'mem\';ksOpenRender()">🌟<span>きおく</span></button>')+'</div>';
   if(_ksTab==='tk'&&!PA){el.innerHTML=h+tkTabHTML();ksCompose(m,l).then(function(u){var e=document.getElementById('ksPrevImg');if(e&&u)e.src=u;});return;}if(_ksTab==='tk')_ksTab='face';
+  if(_ksTab==='mem'&&!PA){el.innerHTML=h+memTabHTML();ksCompose(m,l).then(function(u){var e=document.getElementById('ksPrevImg');if(e&&u)e.src=u;});return;}if(_ksTab==='mem')_ksTab='face';
   if(_ksTab==='fr'&&!PA){el.innerHTML=h+frTabHTML();ksCompose(m,l).then(function(u){var e=document.getElementById('ksPrevImg');if(e&&u)e.src=u;});return;}if(_ksTab==='fr')_ksTab='face';
   var items=KS_ITEMS.filter(function(it){return it.cat===_ksTab&&(it.cat==='face'?!(it.me&&PA&&!it.both):(it.cat==='bg'?!(PA&&ksLim(it.id)==='uni'&&!own[it.id]):(!!it.pa)===PA));}),cur=l[_ksTab]||'';
   var none=(_ksTab==='face')?'<button class="ks-it'+(cur?'':' on')+'" onclick="ksSet(\'face\',\'\')"><b>🙂</b><span>ふつう</span></button>':(_ksTab==='bg'?'<button class="ks-it'+(cur?'':' on')+'" onclick="ksSet(\'bg\',\'\')"><b>🎨</b><span>クラスの色</span></button>':'<button class="ks-it'+(cur?'':' on')+'" onclick="ksSet(\''+_ksTab+'\',\'\')"><b>'+(_ksTab==='shoe'?'👞':'✖')+'</b><span>'+(_ksTab==='shoe'?'いつもの':'なし')+'</span></button>');
@@ -2914,7 +2984,7 @@ function heroHTML(who){var pa=who==='pa',P=pa?S.pa:S.me,T=pa?HERO_PA:HERO,l=lv(P
   var fb='<div class="fb">'+(g.cape?'<div class="hero-cape" style="background:'+g.cape+'"></div>':'')+'<div class="hero-av" style="box-shadow:0 0 0 3px '+(g.ring||'#d6ccb4')+'">'+fbAv+(g.hd?'<span class="hero-hd">'+g.hd+'</span>':'')+'</div><span class="hero-wp">'+g.w+'</span>'+(g.sh?'<span class="hero-sh">'+g.sh+'</span>':'')+(g.tl?'<span class="hero-tl">'+g.tl+'</span>':'')+'</div>';
   var st=pa?('<span>📅 がんばった日 '+Object.keys(S.papaHistory||{}).length+'日</span>'):(function(s){return '<span>⚔️ こうげき（計算） '+s.atk+'</span><span>🧠 まりょく（英単語・語彙） '+s.mag+'</span><span>🛡️ ぼうぎょ（漢字） '+s.def+'</span><span>❤️ HP（つづける力） '+s.hp+'</span>';})(heroStats());
   return '<div class="hero'+(pa?' pa':'')+'" id="'+id+'" onclick="heroToggle(\''+id+'\')" style="background:'+(pa?'linear-gradient(180deg,#f7f3ea,#ebe3d2)':g.bg)+'"><div class="hero-top"><span class="hero-lv">Lv.'+l+'</span><span class="hero-cls" style="background:'+g.c+'">'+g.cls+' '+heroRank(sub)+'</span></div>'
-    +'<div class="hero-st'+(pa?' px':(frCur()?' wfr'+(frHeroBg(ti)?' wbg':''):''))+'">'+(pa?'':'<div class="hero-ped" style="background:radial-gradient(ellipse at 50% 35%,#fff 0,'+ped+' 45%,rgba(0,0,0,.18) 100%)"></div>')+spk+(ksModelFor(pa?'pa':'me',ti)?((!pa&&frCur()&&frHeroBg(ti))?frHeroBgDiv():'')+'<img class="hero-img" id="'+(pa?'ksHeroImgPa':'ksHeroImg')+'"'+((!pa&&frCur()&&frHeroBg(ti))?' data-nobg="1"':'')+' src="'+(((!pa&&frCur()&&frHeroBg(ti))?frHeroSrcNoBg(ti):ksHeroSrc(ti,pa?'pa':'me'))||('ava-'+(pa?'cow':'capy')+'-'+(ti+1)+'.png'))+'" alt="" onload="this.parentNode.classList.add(\'img\')">':heroImg('ava-'+(pa?'cow':'capy')+'-'+(ti+1)+'.png',pa))+(pa?'':frImgHTML('hero-fr')+tkImgHTML('hero-tk'))+fb+'</div>'
+    +'<div class="hero-st'+(pa?' px':((frCur()?' wfr':'')+(memCur()?' wmem':'')+((frCur()||memCur())&&frHeroBg(ti)?' wbg':'')))+'">'+(pa?'':'<div class="hero-ped" style="background:radial-gradient(ellipse at 50% 35%,#fff 0,'+ped+' 45%,rgba(0,0,0,.18) 100%)"></div>')+spk+(ksModelFor(pa?'pa':'me',ti)?((!pa&&(frCur()||memCur())&&frHeroBg(ti))?frHeroBgDiv():'')+'<img class="hero-img" id="'+(pa?'ksHeroImgPa':'ksHeroImg')+'"'+((!pa&&(frCur()||memCur())&&frHeroBg(ti))?' data-nobg="1"':'')+' src="'+(((!pa&&(frCur()||memCur())&&frHeroBg(ti))?frHeroSrcNoBg(ti):ksHeroSrc(ti,pa?'pa':'me'))||('ava-'+(pa?'cow':'capy')+'-'+(ti+1)+'.png'))+'" alt="" onload="this.parentNode.classList.add(\'img\')">':heroImg('ava-'+(pa?'cow':'capy')+'-'+(ti+1)+'.png',pa))+(pa?'':memImgHTML('hero-mem')+frImgHTML('hero-fr')+tkImgHTML('hero-tk'))+fb+'</div>'
     +'<div class="hero-stars'+(pa?' pa':'')+'">'+heroStars(sub)+'</div>'
     +'<div class="hero-pw">戦闘力<b>'+pw.toLocaleString()+'</b></div><div class="hero-bar"><i style="width:'+pct+'%"></i></div><div class="hero-next">'+nxt+'</div>'
     +'<div class="hero-sts">'+st+(pa?'':'<span class="hero-eq">台座：'+pedName+'（Ⅰ銅→Ⅱ銀→Ⅲ金）</span>')+'<span class="hero-eq">装備：'+g.wn+'・'+g.a+(g.tn?'・'+g.tn:'')+'</span><span class="hero-eq">経験値 '+P.xp+'</span></div></div>';}
@@ -3148,7 +3218,7 @@ function render(){
   }else{
     const mq=meQuests();
     const rc=(S.reactions&&S.reactions[today()])?('<div class="card" style="text-align:center;background:#fff0ea;border-color:#f2c3b2"><div style="font-weight:800">💌 パパからの応援</div><div style="font-size:1.7rem;margin:4px 0">'+S.reactions[today()].e+'</div><div>'+S.reactions[today()].m+'</div></div>'):'';
-    rsafe('毎日タスク',dtSync);rsafe('ダンスの経験値',dnXpSync);rsafe('長い本の経験値',lbXpSync);rsafe('ロシア語・単語の経験値',function(){ruSync();meStudySync();renderRuCard();});
+    rsafe('毎日タスク',dtSync);rsafe('ダンスの経験値',dnXpSync);rsafe('長い本の経験値',lbXpSync);rsafe('きおく',memAfterRender);rsafe('ロシア語・単語の経験値',function(){ruSync();meStudySync();renderRuCard();});
     stageTop.innerHTML=rc+`<div class="row">
       <div class="player"><h3>${S.me.name}</h3>${rsafe('アバター（娘）',function(){return heroHTML('me');})}<button class="ks-herobtn" onclick="ksOpen()">👗 きせかえ<span>${rsafe('きせかえ券（娘）',function(){return kseLeft()?'券'+kseLeft():'';})}</span></button>
         ${rsafe('がんばりタスク',dtRowsHTML)}
@@ -3248,13 +3318,13 @@ function restoreAuto(){var b;try{b=JSON.parse(localStorage.getItem('qb_backup')|
 function restoreUndo(){var u;try{u=JSON.parse(localStorage.getItem('qb_undo')||'null');}catch(e){}if(!u||!u.s){alert('取り消せる操作がありません');return;}if(!confirm('直前の状態（'+_fmtTs(u.t)+'）に戻します。よろしいですか？'))return;if(restoreFrom(u.s)){alert('直前の状態に戻しました');dadClose();}}
 
 /* ---- two-device sync (Firebase Realtime DB) ---- */
-function snapshotState(){return {me:S.me,pa:S.pa,cfg:S.cfg,season:S.season,day:S.day,prog:S.prog,rewards:S.rewards,history:S.history,photoDays:S.photoDays,reactions:S.reactions,papaHistory:S.papaHistory,homework:S.homework,phw:S.phw,bank:S.bank,hwAllSig:S.hwAllSig,bonusLog:S.bonusLog,clog:S.clog,clp:S.clp,kj:S.kj,rd:S.rd,cday:S.cday,kse:S.kse,cfgVer:S.cfgVer,gd:S.gd,ksPa:S.ksPa,tkg:S.tkg,dbg:S.dbg,clman:S.clman,clt:S.clt,dn:S.dn,esy:S.esy,lb:S.lb};}
+function snapshotState(){return {me:S.me,pa:S.pa,cfg:S.cfg,season:S.season,day:S.day,prog:S.prog,rewards:S.rewards,history:S.history,photoDays:S.photoDays,reactions:S.reactions,papaHistory:S.papaHistory,homework:S.homework,phw:S.phw,bank:S.bank,hwAllSig:S.hwAllSig,bonusLog:S.bonusLog,clog:S.clog,clp:S.clp,kj:S.kj,rd:S.rd,cday:S.cday,kse:S.kse,cfgVer:S.cfgVer,gd:S.gd,ksPa:S.ksPa,tkg:S.tkg,dbg:S.dbg,clman:S.clman,clt:S.clt,dn:S.dn,esy:S.esy,lb:S.lb,mem:S.mem};}
 /* 2026-11-22：同期の巻き戻し対策。
    以前は「最後に送った端末の状態で全部上書き」だったので、しばらく通信が切れていた端末（古い状態のまま）が
    日付が変わった時などに自動で送信すると、ほかの端末の新しい記録（パパの宿題のOKなど）が消えていた。
    いまは「前回そろった状態（base）」と「サーバーの今」と「この端末の今」をくらべ、変わった所だけを合わせて送る（3方向マージ）。
    送信はトランザクション（サーバーの最新を見てから書く仕組み）で行うので、古い状態で上書きできない。 */
-var SKEYS=['me','pa','cfg','season','day','prog','rewards','history','photoDays','reactions','papaHistory','homework','phw','bank','hwAllSig','bonusLog','clog','clp','kj','rd','cday','kse','cfgVer','gd','ksPa','tkg','dbg','clman','clt','dn','esy','lb'];
+var SKEYS=['me','pa','cfg','season','day','prog','rewards','history','photoDays','reactions','papaHistory','homework','phw','bank','hwAllSig','bonusLog','clog','clp','kj','rd','cday','kse','cfgVer','gd','ksPa','tkg','dbg','clman','clt','dn','esy','lb','mem'];
 function _sEmp(x){return x===undefined||x===null||(typeof x==='object'&&(Array.isArray(x)?x.length===0:Object.keys(x).length===0));}
 function _sObj(x){return !!x&&typeof x==='object'&&!Array.isArray(x);}
 function _sEq(a,b){if(a===b)return true;if(_sEmp(a)&&_sEmp(b))return true;if(!a||!b||typeof a!=='object'||typeof b!=='object')return false;
