@@ -2731,12 +2731,23 @@ function ksTint(im,it,col){var c=document.createElement('canvas');c.width=im.wid
   g.putImageData(d,0,0);return c;}
 function ksKey(m,l){var o=[m.id,'bg='+(l.bg||'')];KS_ORDER.forEach(function(c){o.push(c+'='+(l[c]||'')+'/'+(l[c+'C']||''));});return o.join('|');}
 /* 1枚に重ねて dataURL を返す（同じ組み合わせは使い回す） */
+/* 2026-12-13 パパの指示：オナーダンスの会場は アバターに スポットライトが 当たって 見えるように。背景だけを 暗くして アバターの まわりを 明るい 円で ぬき、上から 広い 光の すじと 床の 光の 輪を 足す（アバターより 先に 描くので アバターは 暗く ならない） */
+var KS_BG_SPOT={b_honor:{cy:.6,rx:.5,ry:.62,dark:.7}};
+function ksSpot(g,W,H,o){var cx=W/2,cy=H*o.cy,R=W*o.rx;
+  g.save();g.translate(cx,cy);g.scale(1,o.ry/o.rx);var d=g.createRadialGradient(0,0,0,0,0,R);
+  d.addColorStop(0,'rgba(6,4,20,0)');d.addColorStop(.6,'rgba(6,4,20,0)');d.addColorStop(.85,'rgba(6,4,20,'+(o.dark*.7).toFixed(2)+')');d.addColorStop(1,'rgba(6,4,20,'+o.dark+')');
+  g.fillStyle=d;g.fillRect(-W*2,-H*2,W*4,H*4);g.restore();
+  g.save();g.globalCompositeOperation='screen';var t=W*.07,bw=W*.46,by=H*.97;
+  var cg=g.createLinearGradient(0,0,0,by);cg.addColorStop(0,'rgba(255,250,225,.55)');cg.addColorStop(.45,'rgba(255,248,215,.22)');cg.addColorStop(1,'rgba(255,248,215,.08)');
+  g.fillStyle=cg;g.beginPath();g.moveTo(cx-t,0);g.lineTo(cx+t,0);g.lineTo(cx+bw,by);g.lineTo(cx-bw,by);g.closePath();g.fill();
+  g.translate(cx,H*.93);g.scale(1,.18);var fg=g.createRadialGradient(0,0,0,0,0,W*.44);fg.addColorStop(0,'rgba(255,248,215,.55)');fg.addColorStop(.7,'rgba(255,248,215,.2)');fg.addColorStop(1,'rgba(255,248,215,0)');
+  g.fillStyle=fg;g.beginPath();g.arc(0,0,W*.44,0,Math.PI*2);g.fill();g.restore();}
 function ksCompose(m,l){var key=ksKey(m,l);if(KSC[key])return Promise.resolve(KSC[key]);
   var ids=['base'].concat(KS_ORDER.map(function(c){return (l[c]&&m.parts.indexOf(l[c])>=0)?l[c]:'';}));
   return Promise.all(ids.map(function(id){return id?ksLoad(m.pre+id+'.png'):Promise.resolve(null);})).then(function(ims){
     if(!ims[0])return null;var bgi=(l.bg&&KS_BG_READY.indexOf(l.bg)>=0)?ksLoad('ks-bg-'+l.bg+'.jpg'):Promise.resolve(null);
     return bgi.then(function(bg){var c=document.createElement('canvas');c.width=ims[0].width;c.height=ims[0].height;var g=c.getContext('2d');
-    if(bg){var r=Math.max(c.width/bg.width,c.height/bg.height),w=bg.width*r,h=bg.height*r;g.save();var R=c.width*.08;g.beginPath();g.moveTo(R,0);g.arcTo(c.width,0,c.width,c.height,R);g.arcTo(c.width,c.height,0,c.height,R);g.arcTo(0,c.height,0,0,R);g.arcTo(0,0,c.width,0,R);g.closePath();g.clip();g.drawImage(bg,(c.width-w)/2,(c.height-h)/2,w,h);g.restore();}
+    if(bg){var r=Math.max(c.width/bg.width,c.height/bg.height),w=bg.width*r,h=bg.height*r;g.save();var R=c.width*.08;g.beginPath();g.moveTo(R,0);g.arcTo(c.width,0,c.width,c.height,R);g.arcTo(c.width,c.height,0,c.height,R);g.arcTo(0,c.height,0,0,R);g.arcTo(0,0,c.width,0,R);g.closePath();g.clip();g.drawImage(bg,(c.width-w)/2,(c.height-h)/2,w,h);if(KS_BG_SPOT[l.bg])ksSpot(g,c.width,c.height,KS_BG_SPOT[l.bg]);g.restore();}
     var _si=1+KS_ORDER.indexOf('shoe');if(m.cut&&ims[_si]){g.save();g.beginPath();g.rect(0,0,c.width,c.height*m.cut);g.clip();g.drawImage(ims[0],0,0);g.restore();}else g.drawImage(ims[0],0,0);
     /* 2026-12-13：under:1 の品（肌の色ごと かわる メイク）は 服より下＝もと絵の すぐ上に 描く */
     var _un=function(i){var it=ids[i]&&ksItem(ids[i]);return !!(it&&it.under);};
