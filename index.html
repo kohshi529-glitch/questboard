@@ -2337,9 +2337,9 @@ var TSUKUMO=[
  {id:'tk_kagami',n:'かがみもっち',e:'🍊',d:'だいだいを ちょこんと のせた 2だんの 鏡餅に 宿った つくも',pk:'ny'},
  {id:'tk_zekken',n:'ばんごうくん',e:'🎽',d:'ダンスの 大会の ゼッケンに 宿った つくも。4本の 安全ピンが 手と 足',pk:'dance'}];
 /* pk：テーマパックの ごほうびの つくも（鈴の ガチャには 出ない。パックが そろうと 来る） */
-var TK_READY=['tk_pine','tk_kame','tk_block','tk_pompom','tk_amimi','tk_radio','tk_punch','tk_tora','tk_ice','tk_wizard'];
+var TK_READY=['tk_pine','tk_kame','tk_block','tk_pompom','tk_amimi','tk_radio','tk_punch','tk_tora','tk_ice','tk_wizard','tk_zekken'];
 /* つくもの大きさ（ボードと見本の高さの倍率）。横に長い子は小さめに（2026-12-07） */
-var TK_SCALE={tk_kame:.62};
+var TK_SCALE={tk_kame:.62,tk_zekken:.8};
 function tkS(){var k=kseS();k.tk=k.tk||{};k.tk.gl=k.tk.gl||{};return k.tk;}
 function tkItem(id){for(var i=0;i<TSUKUMO.length;i++)if(TSUKUMO[i].id===id)return TSUKUMO[i];return null;}
 function tkNm(id){return id.replace('tk_','');}
@@ -2406,10 +2406,10 @@ var TK_PARTS={
  tk_tora:[['a1','星のヘアピン','⭐'],['a2','ポシェット','👜']],
  tk_ice:[['a1','さくらんぼ','🍒'],['a2','しずくのリボン','💧']]};
 var TK_PART_READY=['tk_amimi:a1','tk_amimi:a2','tk_block:a1','tk_block:a2','tk_ice:a1','tk_ice:a2','tk_kame:a1','tk_kame:a2','tk_pine:a1','tk_pine:a2','tk_tora:a1','tk_tora:a2'];
-var TK_BW={tk_pine:403,tk_kame:694,tk_block:453,tk_amimi:174,tk_tora:413,tk_ice:353};
+var TK_BW={tk_pine:403,tk_kame:694,tk_block:453,tk_amimi:174,tk_tora:413,tk_ice:353,tk_zekken:518};
 // かざりの重ね位置: [左%,上%,幅%(つくもの絵に対して), 倍率, 大きくする中心x%,y%]
 var TK_ACC={'tk_pine:a1':[87.47,57.56,14.39,1.6,50,50],'tk_pine:a2':[72.36,62.93,27.3,1.3,50,100],'tk_kame:a1':[33.59,-2.71,36.02,1.3,50,100],'tk_kame:a2':[19.37,56.88,29.25,1.15,50,50],'tk_block:a1':[82.36,71.52,23.62,1.4,50,100],'tk_block:a2':[36.93,-3.42,23.84,1.5,50,100],'tk_amimi:a1':[80.23,83.48,47.7,1.5,50,100],'tk_amimi:a2':[24.25,25.66,59.77,1.1,50,30],'tk_tora:a1':[66.3,15.9,14.29,1.7,50,50],'tk_tora:a2':[26.08,51.58,56.9,1.2,0,0],'tk_ice:a1':[-17.31,12.46,20.68,1.6,100,60],'tk_ice:a2':[36.18,81.21,28.05,1.2,50,50]};
-var TK_GLOW={tk_pine:'#ffd34d',tk_kame:'#b48cff',tk_block:'#ffa64d',tk_amimi:'#ff9ad5',tk_tora:'#ff9f40',tk_pompom:'#c58cff',tk_radio:'#9fd6ff',tk_punch:'#ff6b6b',tk_ice:'#7fdcff',tk_wizard:'#b48cff'};
+var TK_GLOW={tk_pine:'#ffd34d',tk_kame:'#b48cff',tk_block:'#ffa64d',tk_amimi:'#ff9ad5',tk_tora:'#ff9f40',tk_pompom:'#c58cff',tk_radio:'#9fd6ff',tk_punch:'#ff6b6b',tk_ice:'#7fdcff',tk_wizard:'#b48cff',tk_zekken:'#ffe14d'};
 var TK_GLOW3=[['#ffd34d','きいろ'],['#ff9ad5','ピンク'],['#7fdcff','みずいろ']];
 var TK_NOIMG={tk_pompom:1,tk_radio:1,tk_punch:1,tk_wizard:1};
 var TK_LINES={
@@ -2418,7 +2418,7 @@ var TK_LINES={
  tk_block:{hi:['カチッと はじめよう🧱','つみあげて いこう！'],up:['ブロック 1こ アップ！','かんせい まで あと すこし！']},
  tk_amimi:{hi:['ひと目ずつ いこうね🧶','きょうも あったか'],up:['すてきに あめたね！','ぽかぽか うれしい']},
  tk_tora:{hi:['がおー！ いくよ🐯','きょうも げんき！'],up:['がおがおー！ すごい！','とらパワー ぜんかい！']},
- tk_ice:{hi:['しゅわっと スタート🍦','ひんやり がんばろ'],up:['しゅわしゅわ〜！','とけちゃうくらい うれしい！']},
+ tk_ice:{hi:['しゅわっと スタート🍦','ひんやり がんばろ'],up:['しゅわしゅわ〜！','とけちゃうくらい うれしい！']},tk_zekken:{hi:['576ばん、スタンバイ🎽','きょうも フロアへ いこう！'],up:['ナイスダンス！','ゆうしょうの ばんごうだよ！']},
  tk_wizard:{hi:['まほうの じゅんび OK🧙','きょうも ほしが みかた✨'],up:['まほう だいせいこう！','つえが ぴかっと ひかった！']},
  tk_pompom:{hi:['フレー！ フレー！📣','きょうも おうえん するよ'],up:['ポンポン ふりふり！','だいせいえん！']},
  tk_radio:{hi:['ボリューム アップで いこう📻','きょうの 1きょく めは？'],up:['ヒットチャート 1い！','ノリノリ！']},
@@ -2687,7 +2687,7 @@ var KS_MODELS=[{id:'capy2',who:'me',tier:1,cls:'冒険者',lv:4,pre:'ks-capy2-',
 ,{id:'cow6',who:'pa',tier:5,cls:'騎士',lv:16,pre:'ks-cow6-',cut:.80,parts:['f_happy','f_angry','f_sad','f_fun','f_wink','f_surprise','f_smug','f_shy','f_poise','f_bashful','ph_moto','ph_lamp','ph_pot','ph_leather','ph_iron','pc_vest','pc_cloak','pc_hanten','pc_rain','pc_armor','pw_hoodie','pw_cloth','pw_aloha','pw_work','pw_chain','ps_sneaker','ps_geta','ps_boots','ps_iron'],start:['ph_moto','pw_hoodie']}];
 var KS_ORDER=['wear','cape','shoe','face','hat','acc','medal','hand']; /* hand＝🎒 もちもの（手に持たせた品。いちばん上・ビカだけ、2026-12-13〜） */ /* medal＝🏅 メダル（いちばん上・ビカだけ、2026-12-13〜） */ /* acc＝💎 アクセ（イヤリング。ぼうしの上に重ねる・ビカだけ、2026-12-12〜） */
 /* 背景はクラスに関係なく共通。絵ができたものを ks-bg-<id>.jpg で置き、ここに並べる */
-var KS_BG_READY=['b_ballroom','b_town','b_night','b_park','b_forest','b_hill','b_cave','b_sakura','b_matsuri','b_snow','b_space','b_beach','b_temple','b_school80','b_road80','b_basement80','b_arcade80','b_lab80','b_tower80','b_mall80','b_street80'];
+var KS_BG_READY=['b_ballroom','b_town','b_night','b_park','b_forest','b_hill','b_cave','b_sakura','b_matsuri','b_snow','b_space','b_beach','b_temple','b_school80','b_road80','b_basement80','b_arcade80','b_lab80','b_tower80','b_mall80','b_street80','b_honor'];
 function ksReady(m,id){var it=ksItem(id);if(it&&it.any)return true;if(it&&it.cat==='bg')return KS_BG_READY.indexOf(id)>=0;return !!m&&m.parts.indexOf(id)>=0;}
 var KSE_HOW={goods:'🌟パーフェクト・🌈レインボー・💜アメジスト の日にたまるよ',bg:'👑GOD の日にたまるよ',face:'🦄ユニコーンの日にたまるよ'};
 /* クラスごとに色がえの範囲を変える（bands:{id:[h1,h2]} / 0 は色がえなし） */
