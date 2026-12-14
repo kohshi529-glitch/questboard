@@ -66,6 +66,16 @@
   .credit{margin-top:8px;font-size:.66rem;color:var(--soft);text-align:center}
   .credit a{color:var(--soft)}
   .empty{padding:40px 0;text-align:center;font-weight:800;color:var(--soft)}
+  /* ✍️ 書き写しモード（ボードの 上半分に 入る。?split=1）2026-12-14 */
+  body.split{padding:8px 10px 14px;background-size:18px 18px}
+  body.split .top,body.split .units,body.split .nav,body.split .hint{display:none}
+  body.split .grid{gap:5px;margin:0 0 8px}
+  body.split .gk{font-size:1.45rem;border-radius:10px}
+  body.split .card{padding:10px 12px;border-radius:16px}
+  body.split .kbig{font-size:4.4rem;margin:2px 0}
+  body.split .so{width:min(170px,44vw)}
+  body.split .ex{margin-top:8px;padding:8px 10px}
+  body.split .credit{margin-top:4px}
 </style>
 </head>
 <body>
@@ -79,7 +89,7 @@
   <div class="credit">書き順データ：<a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener">KanjiVG</a>（CC BY-SA 3.0）</div>
 </div>
 <script>
-var U=window.KANJI_UNITS||[],ui=0,ki=0;
+var U=window.KANJI_UNITS||[],ui=0,ki=0,SPLIT=/[?&]split=1/.test(location.search);if(SPLIT)document.body.classList.add('split');
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
 function prog(){var s=lsGet('questboard_v3')||{};return (s.kj&&s.kj.prog)||{};}
 function udone(){var s=lsGet('questboard_v3')||{};return (s.kj&&s.kj.ud)||{};}
@@ -87,7 +97,7 @@ function today(){var d=new Date();function p(n){return (n<10?'0':'')+n;}return d
 function k2h(s){return s.replace(/[ァ-ヶ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0x60);});}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function badge(r){if(!r)return ['','new','まだテストしていない字'];if(r.m)return ['⭐','m','マスター！（3回つづけて正解）'];if(+r.w>0&&+r.s<1)return ['⚠️','n','にがて（もう一度テストに出るよ）'];return ['✔️','t','テスト済み（あと '+Math.max(0,3-(+r.s||0))+'回正解でマスター）'];}
-function taking(){var s=lsGet('questboard_v3')||{};var ts=(s.kj&&s.kj.tests)||[];var own='child';try{own=localStorage.getItem('qb_calc_owner')==='papa'?'papa':'child';}catch(e){}return own!=='papa'&&ts.some(function(t){return t.st==='take';});}
+function taking(){var s=lsGet('questboard_v3')||{};var ts=(s.kj&&s.kj.tests)||[];var own='child';try{own=localStorage.getItem('qb_calc_owner')==='papa'?'papa':'child';}catch(e){}return !SPLIT&&own!=='papa'&&ts.some(function(t){return t.st==='take'&&!t.cp;});} /* 書き写し（cp）の あいだは カードを 見てよい */
 function render(){
   if(taking()){document.getElementById('units').innerHTML='';document.getElementById('grid').innerHTML='';document.querySelector('.nav').style.display='none';
     document.getElementById('card').innerHTML='<div class="card lock"><div style="font-size:3rem">🙈</div><div class="lk">いまは書き取りテスト中だよ</div><div class="lks">テスト中は漢字カードは見られません。<br>ノートに書いて、写真をパパに送ったら また見られるよ。</div><a class="lkb" href="./index.html#kjCard">✍️ テストにもどる</a></div>';return;}
