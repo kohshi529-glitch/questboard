@@ -115,9 +115,9 @@
   @keyframes ksShine{60%,100%{transform:translateX(100%)}}
   .ks-gb.pk{grid-column:1/-1;background:linear-gradient(135deg,#ff7eb6,#c86bff 55%,#ffc56b)}.ks-gb.goods{background:linear-gradient(135deg,#ff9ac2,#ff7a59)}.ks-gb.bg{background:linear-gradient(135deg,#7cc8ff,#6ad6a8)}.ks-gb.face{background:linear-gradient(135deg,#c7a6ff,#ff9ecf)}
   .ks-gb:disabled{opacity:.45}
-  .ks-tabs{display:flex;gap:4px;margin-top:12px}
-  .ks-tabs button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:6px 0;font-size:1.2rem;display:flex;flex-direction:column;align-items:center;font-family:inherit}
-  .ks-tabs button span{font-size:.66rem;font-weight:800;color:var(--soft)}
+  .ks-tabs{display:grid;grid-template-columns:repeat(var(--tc,6),minmax(0,1fr));gap:4px;margin-top:12px}
+  .ks-tabs button{min-width:0;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:6px 0;font-size:1.2rem;display:flex;flex-direction:column;align-items:center;font-family:inherit}
+  .ks-tabs button span{font-size:.62rem;font-weight:800;color:var(--soft);white-space:nowrap}
   .ks-tabs button.on{background:#fff0d6;border-color:#f0b860}
   .ks-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
   .ks-it{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:inherit;min-height:74px;color:var(--ink)}
@@ -229,6 +229,9 @@
   .sub{text-align:center;color:var(--soft);font-size:.8rem;margin-bottom:12px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   .card{background:var(--card);border:2.5px dashed var(--line);border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:3px 4px 0 rgba(0,0,0,.05)}
   .row{display:flex;gap:10px}
+  .avs{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+  .avs .hero-st{width:144px;margin-left:auto;margin-right:auto}
+  .avs .hero-next,.avs .hero-pw{font-size:.78rem}.avs .hero-lv,.avs .hero-cls{font-size:.8rem}
   .flame{font-size:2.3rem;line-height:1}
   .stat-big{font-size:1.9rem;font-weight:800}
   .season-bar{height:16px;background:#eee4cf;border-radius:20px;overflow:hidden;margin-top:8px;border:1.5px solid var(--line)}
@@ -582,6 +585,7 @@ html.kjc-on,html.kjc-on body{overflow:hidden}
 .fx-halo.dark{background:radial-gradient(ellipse at 50% 50%,var(--g) 0,var(--g) 30%,rgba(0,0,0,0) 68%)}
 @keyframes fxPulse{0%,100%{opacity:.7;transform:translate(-50%,-50%) scale(.94)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}}
 .ks-prev #ksPrevImg{position:relative;z-index:3}
+.ks-prev.wcmp img.mem-prev{z-index:4}.ks-prev.wcmp img.fr-prev{z-index:5}.ks-prev.wcmp img.tk-prev,.ks-prev.wcmp .tk-prevw{z-index:5}
 .fx-hero{top:-14px;bottom:-4px;left:8%;right:8%;--h:136px}
 .fx-hero.bk{-webkit-mask:radial-gradient(ellipse at 50% 55%,#000 40%,transparent 72%);mask:radial-gradient(ellipse at 50% 55%,#000 40%,transparent 72%)}
 .fx-prev{border-radius:16px;--h:300px}
@@ -2931,12 +2935,20 @@ function ksOpen(w){_ksWho=(w==='pa')?'pa':'me';_ksTab=_ksTab||'face';var hd=docu
 function ksClose(){document.getElementById('ksView').style.display='none';_ksWho='me';document.body.style.overflow='';render();}
 function ksSet(cat,id){var l=ksLook();if(l[cat]===id&&cat!=='face'&&cat!=='bg')return;l[cat]=id;if(cat!=='face'&&cat!=='bg')l[cat+'C']='';save();maybeSync();ksOpenRender();}
 function ksSetC(cat,v){var l=ksLook();l[cat+'C']=v;save();maybeSync();ksOpenRender();}
+/* きせかえの タブ（2026-12-14）：ふえて わくから はみ出したので 2だんに。上＝からだに つけるもの、下＝まわりの もの */
+function ksTabsHTML(PA){var T=KS_CAT.map(function(c){return [c.k,c.e,c.n];});
+  if(!PA){var X={fr:['fr','🐾','なかま'],tk:['tk','🎐','つくも'],mem:['mem','🌟','きおく'],acc:['acc','💎','アクセ'],medal:['medal','🏅','メダル'],hand:['hand','🎒','もちもの'],fx:['fx','✨','オーラ'],ttl:['ttl','🏷️','称号']},C={};T.forEach(function(t){C[t[0]]=t;});
+    T=['face','hat','cape','wear','shoe','acc','hand','bg','fx','fr','tk','mem','medal','ttl'].map(function(k){return C[k]||X[k];}).filter(Boolean);}
+  var cols=T.length>7?Math.ceil(T.length/2):T.length;
+  return '<div class="ks-tabs" style="--tc:'+cols+'">'+T.map(function(t){return '<button class="'+(_ksTab===t[0]?'on':'')+'" onclick="_ksTab=\''+t[0]+'\';ksOpenRender()">'+t[1]+'<span>'+t[2]+'</span></button>';}).join('')+'</div>';}
 function ksOpenRender(){var el=document.getElementById('ksBody');if(!el||document.getElementById('ksView').style.display!=='block')return;
   var PA=ksIsPa(),HT=PA?HERO_PA:HERO,m=ksViewModel(),l=ksLook(),own=ksOwnSet(),LB=kseLeftBy(),ti=heroTier(lv((PA?S.pa:S.me).xp),HT),g=HT[m?m.tier:ti]||HT[0];
   if(!m){el.innerHTML='<div class="ks-note">きせかえは じゅんび中だよ</div>';return;}
   var note=(m.tier>ti)?'<div class="ks-note">🔜 Lv.'+m.lv+'「'+m.cls+'」になると、ボードのアバターも この姿になるよ</div>':(m.tier<ti?'<div class="ks-note">✨ 「'+HT[ti].cls+'」のきせかえは じゅんび中。いまは「'+m.cls+'」のすがたで きせかえできるよ</div>':'');
   var GB=[['goods','🎁 グッズガチャ','ぼうし・うわぎ・ふく・くつ・色'],['bg','🏞️ 背景ガチャ','はいけい'],['face','😊 表情ガチャ','かお']];
-  var h='<div class="ks-prev'+((!PA&&(frCur()||memCur())&&!(l.bg&&KS_BG_READY.indexOf(l.bg)>=0))?(frCur()?' wfr':'')+(memCur()?' wmem':''):'')+'" style="position:relative;background:'+(PA?'linear-gradient(180deg,#f7f3ea,#ebe3d2)':g.bg)+'"><img id="ksPrevImg" alt="">'+(PA?'':fxHTML('prev',ksLook().fx||'')+memImgHTML('mem-prev')+frImgHTML('fr-prev')+tkImgHTML('tk-prev'))+'</div>'+note
+  /* 2026-12-14：なかま・つくも・きおくを 連れているときは、背景を 見本の わくの うしろに しき、アバターは 背景なしで 合成する（ボードと 同じ やり方）。前は 背景入りの 絵が いちばん上に 来て、なかまたちが かくれていた */
+  var _cmp=!PA&&(frCur()||memCur()||tkCur()),_bgOn=!!(l.bg&&KS_BG_READY.indexOf(l.bg)>=0),_sep=_cmp&&_bgOn,lc=l;if(_sep){lc={};for(var _k in l)lc[_k]=l[_k];lc.bg='';}
+  var h='<div class="ks-prev'+((!PA&&(frCur()||memCur()))?(frCur()?' wfr':'')+(memCur()?' wmem':''):'')+(_cmp?' wcmp':'')+'" style="position:relative;background:'+(PA?'linear-gradient(180deg,#f7f3ea,#ebe3d2)':(_sep?'url(./ks-bg-'+l.bg+'.jpg) center 60%/cover':g.bg))+'"><img id="ksPrevImg" alt="">'+(PA?'':fxHTML('prev',ksLook().fx||'')+memImgHTML('mem-prev')+frImgHTML('fr-prev')+tkImgHTML('tk-prev'))+'</div>'+note
     +(PA?('<div class="ks-gbs"><button class="ks-gb goods"'+((kspLeft()&&ksPool('').length)?'':' disabled')+' onclick="ksSpin(\'\')"><b>🎁 パパのガチャ</b><span>券 '+kspLeft()+'まい</span><i>'+(kspLeft()&&!ksPool('').length?'ぜんぶ持ってる！':'ぼうし・うわぎ・ふく・くつ・表情・はいけい・色')+'</i></button></div>'
       +'<div class="ks-note" style="background:#f3efe6;color:#6b5a3a">🎫 パパの券＝パパのがんばりカレンダーに印がついた日（ビーモン・送迎・ロシア語）に1まい</div>'):'')
     +(PA?'':ksGaugeHTML())
@@ -2944,12 +2956,12 @@ function ksOpenRender(){var el=document.getElementById('ksBody');if(!el||documen
       KS_PACK.filter(pkActive).forEach(function(pk){var pn=pkLeftN(pk.id),pt=pktLeft();b='<div class="ks-gbs"><button class="ks-gb pk"'+((pt>=PKT_COST&&pn)?'':' disabled')+' onclick="ksSpin(\'pk:'+pk.id+'\')"><b>'+esc(pk.n)+' の テーマガチャ</b><span>🎁テーマ券 '+pt+'まい（'+PKT_COST+'まいで 1回）</span><i>'+(pn?'💜アメジストの日 1まい・👑GOD以上の日 2まい／まだ持っていない品が かならず出るよ（のこり '+pn+'こ）':(pkDone(pk)?'ぜんぶ そろった！':'のこりの品は じゅんび中（絵が できたら 出るよ）'))+'</i></button></div>'+b;});
       ['god','uni'].forEach(function(t){var L=KSE_LIM[t],ln=kseLimLeft(t),lp=ksPool(t).length;b+='<button class="ks-gb ks-lim '+t+'"'+((ln&&lp)?'':' disabled')+' onclick="ksSpin(\''+t+'\')"><b>'+L.n+'</b><span>券 '+ln+'まい</span><i>'+(ln&&!lp?'ぜんぶ持ってる！':'限定ガチャ・'+L.d)+'</i></button>';});
       return b+'</div><div class="ks-note" style="background:#f6f0ff;color:#6a4a9e">🎟️ ガチャ券は その日のいちばん上の段階で 🌟1・🌈2・💜3・👑4・🦄🪽5まい<br>👑GOD の日は「ビカの表情」限定券、🦄ユニコーンの日は それに加えて「80年代の背景」限定券も 1まい。🐾なかま券は なかまゲージ（👑1・🦄2・🪽3）が 6 たまると 1まい。🎁テーマガチャは 🎁テーマ券（💜アメジストの日 1まい・👑GOD以上の日 2まい）2まいで 1回</div>'+pkBarHTML()+shBarHTML();})())
-    +'<div class="ks-tabs">'+KS_CAT.map(function(c){return '<button class="'+(_ksTab===c.k?'on':'')+'" onclick="_ksTab=\''+c.k+'\';ksOpenRender()">'+c.e+'<span>'+c.n+'</span></button>';}).join('')+(PA?'':'<button class="'+(_ksTab==='fr'?'on':'')+'" onclick="_ksTab=\'fr\';ksOpenRender()">🐾<span>なかま</span></button><button class="'+(_ksTab==='tk'?'on':'')+'" onclick="_ksTab=\'tk\';ksOpenRender()">🎐<span>つくも</span></button><button class="'+(_ksTab==='mem'?'on':'')+'" onclick="_ksTab=\'mem\';ksOpenRender()">🌟<span>きおく</span></button><button class="'+(_ksTab==='acc'?'on':'')+'" onclick="_ksTab=\'acc\';ksOpenRender()">💎<span>アクセ</span></button><button class="'+(_ksTab==='medal'?'on':'')+'" onclick="_ksTab=\'medal\';ksOpenRender()">🏅<span>メダル</span></button><button class="'+(_ksTab==='hand'?'on':'')+'" onclick="_ksTab=\'hand\';ksOpenRender()">🎒<span>もちもの</span></button><button class="'+(_ksTab==='fx'?'on':'')+'" onclick="_ksTab=\'fx\';ksOpenRender()">✨<span>オーラ</span></button><button class="'+(_ksTab==='ttl'?'on':'')+'" onclick="_ksTab=\'ttl\';ksOpenRender()">🏷️<span>称号</span></button>')+'</div>';
-  if(_ksTab==='tk'&&!PA){el.innerHTML=h+tkTabHTML();ksCompose(m,l).then(function(u){var e=document.getElementById('ksPrevImg');if(e&&u)e.src=u;});return;}if(_ksTab==='tk')_ksTab='face';
-  if(_ksTab==='sh'&&!PA){el.innerHTML=h+shTabHTML();ksCompose(m,l).then(function(u){var e=document.getElementById('ksPrevImg');if(e&&u)e.src=u;});return;}if(_ksTab==='sh')_ksTab='face';
-  if(_ksTab==='ttl'&&!PA){el.innerHTML=h+ttTabHTML();ksCompose(m,l).then(function(u){var e=document.getElementById('ksPrevImg');if(e&&u)e.src=u;});return;}if(_ksTab==='ttl')_ksTab='face';
-  if(_ksTab==='mem'&&!PA){el.innerHTML=h+memTabHTML();ksCompose(m,l).then(function(u){var e=document.getElementById('ksPrevImg');if(e&&u)e.src=u;});return;}if(_ksTab==='mem')_ksTab='face';
-  if(_ksTab==='fr'&&!PA){el.innerHTML=h+frTabHTML();ksCompose(m,l).then(function(u){var e=document.getElementById('ksPrevImg');if(e&&u)e.src=u;});return;}if(_ksTab==='fr')_ksTab='face';
+    +ksTabsHTML(PA);
+  if(_ksTab==='tk'&&!PA){el.innerHTML=h+tkTabHTML();ksCompose(m,lc).then(function(u){var e=document.getElementById('ksPrevImg');if(e&&u)e.src=u;});return;}if(_ksTab==='tk')_ksTab='face';
+  if(_ksTab==='sh'&&!PA){el.innerHTML=h+shTabHTML();ksCompose(m,lc).then(function(u){var e=document.getElementById('ksPrevImg');if(e&&u)e.src=u;});return;}if(_ksTab==='sh')_ksTab='face';
+  if(_ksTab==='ttl'&&!PA){el.innerHTML=h+ttTabHTML();ksCompose(m,lc).then(function(u){var e=document.getElementById('ksPrevImg');if(e&&u)e.src=u;});return;}if(_ksTab==='ttl')_ksTab='face';
+  if(_ksTab==='mem'&&!PA){el.innerHTML=h+memTabHTML();ksCompose(m,lc).then(function(u){var e=document.getElementById('ksPrevImg');if(e&&u)e.src=u;});return;}if(_ksTab==='mem')_ksTab='face';
+  if(_ksTab==='fr'&&!PA){el.innerHTML=h+frTabHTML();ksCompose(m,lc).then(function(u){var e=document.getElementById('ksPrevImg');if(e&&u)e.src=u;});return;}if(_ksTab==='fr')_ksTab='face';
   if((_ksTab==='fx'||_ksTab==='acc'||_ksTab==='medal'||_ksTab==='hand')&&PA)_ksTab='face';
   var items=KS_ITEMS.filter(function(it){return it.cat===_ksTab&&!(it.gone&&!own[it.id])&&(it.cat==='face'?!(it.me&&PA&&!it.both):(it.cat==='bg'?!(PA&&ksLim(it.id)==='uni'&&!own[it.id]):(!!it.pa)===PA));}),cur=l[_ksTab]||'';
   var none=(_ksTab==='face')?'<button class="ks-it'+(cur?'':' on')+'" onclick="ksSet(\'face\',\'\')"><b>🙂</b><span>ふつう</span></button>':(_ksTab==='bg'?'<button class="ks-it'+(cur?'':' on')+'" onclick="ksSet(\'bg\',\'\')"><b>🎨</b><span>クラスの色</span></button>':'<button class="ks-it'+(cur?'':' on')+'" onclick="ksSet(\''+_ksTab+'\',\'\')"><b>'+(_ksTab==='shoe'?'👞':'✖')+'</b><span>'+(_ksTab==='shoe'?'いつもの':'なし')+'</span></button>');
@@ -2961,7 +2973,7 @@ function ksOpenRender(){var el=document.getElementById('ksBody');if(!el||documen
       +KS_FAM.filter(function(f){return f.k!==it.fam;}).map(function(f){var have=ksColOwn(own,it.id,f.k);return '<div class="ks-fam'+(have?'':' lock')+'"><span>'+f.n+(have?'':' 🔒')+'</span>'+(have?f.sh.map(function(s,i){var v=f.k+':'+i;return '<button class="ks-dot'+(cv===v?' on':'')+'" title="'+s[0]+'" style="background:'+ksSwatch(s)+'" onclick="ksSetC(\''+_ksTab+'\',\''+v+'\')"></button>';}).join(''):'')+'</div>';}).join('')+'</div></div>';}
   if(_ksTab==='bg'&&!KS_BG_READY.length)h+='<div class="ks-note">🏞️ はいけいの絵は じゅんび中。できたら ガチャに入るよ</div>';
   el.innerHTML=h;
-  ksCompose(m,l).then(function(u){var e=document.getElementById('ksPrevImg');if(e&&u)e.src=u;});}
+  ksCompose(m,lc).then(function(u){var e=document.getElementById('ksPrevImg');if(e&&u)e.src=u;});}
 
 function clRecord(l){S.clog=S.clog||{};var td=today();l=Math.max(+l||0,+((S.clman||{})[td])||0); /* 今日をパパが手直しした段階より下にはしない（2026-12-05） */if(SYNC.on&&!SYNC.astatReady)return;var _ka=kseGrant(td,l);if(_ka){save();maybeSync();setTimeout(function(){try{showCheer('👗 '+_ka+' ゲット！');}catch(e){}},900);}if(l!==(+S.clog[td]||0)){if(l>(+S.clog[td]||0))try{frReactLv();}catch(e){}if(l)S.clog[td]=l;else delete S.clog[td];var ks=Object.keys(S.clog).sort();while(ks.length>400)delete S.clog[ks.shift()];save();maybeSync();setTimeout(function(){try{render();}catch(e){}},0);}}
 /* パパの手直し：過去の日のカレンダー判定を書きかえる（今日は自動判定のまま） */
@@ -3363,6 +3375,11 @@ function heroPower(){var s=heroStats(),l=lv(S.me.xp),ti=heroTier(l);return Math.
 function heroPowerPa(){var l=lv(S.pa.xp),ti=heroTier(l,HERO_PA),days=Object.keys(S.papaHistory||{}).length;return Math.round((S.pa.xp*.3+days*3+10)*(1+l/20)+ti*20);}
 var _heroMiss={};
 function heroImg(src,px){if(_heroMiss[src])return '';return '<img class="hero-img" src="'+src+'" alt="" onload="this.parentNode.classList.add(\'img\')" onerror="_heroMiss[\''+src+'\']=1;this.remove()">';}
+/* アバター（2026-12-14）：ビカ・パパを たてに ならべ、絵の 欄（もとは はば約144px で 作ってある）を カードの はばいっぱいに 拡大する。
+   中の 位置や 大きさは そのままなので、zoom で まるごと 大きくする */
+var HERO_W=144,HERO_ZMAX=2.6;
+function heroFit(){document.querySelectorAll('.avs .hero').forEach(function(h){var st=h.querySelector('.hero-st');if(!st)return;var w=h.clientWidth-8;if(w<=0)return;st.style.zoom=Math.max(1,Math.min(HERO_ZMAX,w/HERO_W)).toFixed(3);});}
+window.addEventListener('resize',function(){try{heroFit();}catch(e){}});
 function heroToggle(id){var e=document.getElementById(id||'heroBox');if(e)e.classList.toggle('open');}
 function heroHTML(who){var pa=who==='pa',P=pa?S.pa:S.me,T=pa?HERO_PA:HERO,l=lv(P.xp),ti=heroTier(l,T),g=T[ti],nx=T[ti+1],pw=pa?heroPowerPa():heroPower(),id=pa?'heroBoxPa':'heroBox';
   var sub=heroSub(l,T),need=lvStart(l+1)-P.xp,fast=(l>=2&&l<LV_FAST_TOP);
@@ -3610,11 +3627,14 @@ function render(){
     const mq=meQuests();
     const rc=(S.reactions&&S.reactions[today()])?('<div class="card" style="text-align:center;background:#fff0ea;border-color:#f2c3b2"><div style="font-weight:800">💌 パパからの応援</div><div style="font-size:1.7rem;margin:4px 0">'+S.reactions[today()].e+'</div><div>'+S.reactions[today()].m+'</div></div>'):'';
     rsafe('毎日タスク',dtSync);rsafe('ダンスの経験値',dnXpSync);rsafe('長い本の経験値',lbXpSync);rsafe('きおく',memAfterRender);rsafe('ロシア語・単語の経験値',function(){ruSync();meStudySync();renderRuCard();});
-    stageTop.innerHTML=rc+`<div class="row">
-      <div class="player"><h3>${S.me.name}</h3>${rsafe('アバター（娘）',function(){return heroHTML('me');})}<button class="ks-herobtn" onclick="ksOpen()">👗 きせかえ<span>${rsafe('きせかえ券（娘）',function(){return kseLeft()?'券'+kseLeft():'';})}</span></button>
+    stageTop.innerHTML=rc+`<div class="avs">
+      <div class="player"><h3>${S.me.name}</h3>${rsafe('アバター（娘）',function(){return heroHTML('me');})}<button class="ks-herobtn" onclick="ksOpen()">👗 きせかえ<span>${rsafe('きせかえ券（娘）',function(){return kseLeft()?'券'+kseLeft():'';})}</span></button></div>
+      <div class="player"><h3>${S.pa.name}</h3>${rsafe('アバター（パパ）',function(){return heroHTML('pa');})}<button class="ks-herobtn pa" onclick="ksOpen('pa')">👗 きせかえ<span>${rsafe('きせかえ券（パパ）',function(){return kspLeft()?'券'+kspLeft():'';})}</span></button></div>
+      </div><div class="row">
+      <div class="player"><h3>${S.me.name}</h3>
         ${rsafe('がんばりタスク',dtRowsHTML)}
       </div>
-      <div class="player"><h3>${S.pa.name}</h3>${rsafe('アバター（パパ）',function(){return heroHTML('pa');})}<button class="ks-herobtn pa" onclick="ksOpen('pa')">👗 きせかえ<span>${rsafe('きせかえ券（パパ）',function(){return kspLeft()?'券'+kspLeft():'';})}</span></button>
+      <div class="player"><h3>${S.pa.name}</h3>
         ${S.cfg.pa.map((q,i)=>`<div class="quest ${S.day.pa['p'+i]?'done':''}" onclick="toggle('pa','p'+${i})"><div class="chk">${S.day.pa['p'+i]?'✓':''}</div><div>${q}</div></div>`).join('')}
         <div id="ruRow">${rsafe('ロシア語の行',ruRowHTML)}</div>
       </div></div>`;
@@ -3626,6 +3646,7 @@ function render(){
       <div class="card" style="text-align:center"><div style="font-weight:800;font-size:.95rem">📸 今日の記録</div>${loadPhotos()[today()]?('<img src="'+loadPhotos()[today()]+'" style="max-width:100%;border-radius:10px;margin-top:8px" onclick="viewPhoto(\''+today()+'\')">'):'<div class="mini">音読動画やドリルの写真を残そう</div>'}<div><label class="btn gray" style="display:inline-block;width:auto;padding:10px 14px;margin-top:8px">📷 写真を選ぶ<input type="file" accept="image/*" style="display:none" onchange="addPhoto(event)"></label></div></div>`;
   }
   }catch(e){rsafeErr('ホーム',e);}
+  rsafe('アバターの大きさ',heroFit);
   rsafe('ごほうび',function(){document.getElementById('rewardLog').innerHTML=rewardCardHTML();});
   rsafe('浄化アイテムの数',function(){var el=document.getElementById('puBadges');if(!el||typeof gdC!=='function')return;var c=gdC();if(!c.on){el.innerHTML='';return;}var it=gdItems();
     el.innerHTML='<span class="badge" style="background:#e6f3d8;color:#3f6b1f">🧴 カビ浄化 '+it.k+'</span><span class="badge" style="background:#fff3c4;color:#8a6a00">🔆 ゾンビ浄化 '+it.z+'</span><span class="badge" style="background:#f6e3ff;color:#7a3fa0">🦄 まとめて浄化 '+it.u+'</span>';});
