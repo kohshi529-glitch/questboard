@@ -572,6 +572,7 @@
   .hero-ped{position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);width:74%;height:16px;border-radius:50%;box-shadow:0 2px 0 rgba(0,0,0,.12);z-index:0}
   .hero-spk{position:absolute;font-style:normal;font-size:11px;color:#f5b301;text-shadow:0 0 6px rgba(255,214,90,.9);z-index:5;animation:heroTw 1.8s ease-in-out infinite;pointer-events:none}
   @keyframes heroTw{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.15)}}
+.mp-h{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-weight:900;font-size:.9rem;margin:10px 2px 4px;color:#5a4020}.mp-h span{font-size:.72rem;color:#8a7a55;font-weight:800}
 .kjc{position:fixed;inset:0;z-index:9000;display:none;flex-direction:column;height:100vh;height:100dvh;background:#fdf3e3}
 .kjc-h{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));background:#d6504e;color:#fff;font-size:.95rem}
 .kjc-h button{border:none;border-radius:999px;padding:6px 14px;font-weight:900;font-family:inherit;background:#fff;color:#b23a37}
@@ -985,9 +986,10 @@ html.kjc-on,html.kjc-on body{overflow:hidden}
 
   <div class="sec">
     <h3>🏫 TKGの宿題</h3>
-    <p class="hint">TKG のプリントの宿題です。1行1つの項目として、ゆうや先生の宿題の下に出します（2枚ずつの ①②・③④… は下の手伝いで作れます）。写真→パパOKで、先生の宿題と同じく＋時間・宿題の数に1つ数えます。</p>
+    <p class="hint">2部構成：📐 マイパスワーク算数・📖 マイパスワーク国語。目次の 小単元 2つ（4ページ）を 1つとして、それぞれ 次の 3つを ゆうや先生の宿題の下に出します。写真→パパOKで、先生の宿題と同じく＋時間・宿題の数に1つ数えます（国語は 目次を入れたら出ます）。</p>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="d_tkgOn" style="width:auto"> 表示する</label>
-    <label>宿題（1行1つ。例：国語のプリント1-1/1-2）</label><textarea id="d_tkgList"></textarea>
+    <label>📐 算数の 次にやるところ（それより前は 終わった あつかい）</label><select id="d_mpMS"></select>
+    <label style="margin-top:8px">🗒️ そのほかのプリント（ふだんは空でOK・1行1つ）</label><textarea id="d_tkgList"></textarea>
     <label style="margin-top:8px">✨ プリント名と枚数から「①②・③④…」を作って下に足す</label>
     <div class="two"><div><input id="d_tkgGN" placeholder="プリント名（例：算数のプリント）"></div><div style="flex:0 0 80px"><input id="d_tkgGC" type="number" min="1" max="50" placeholder="枚数"></div></div>
     <button class="btn gray" style="margin-top:6px" onclick="tkgAddGen()">➕ 2枚ずつの項目を足す</button>
@@ -1361,47 +1363,108 @@ function viewHwPhoto(id){var d=HWPH[id];if(!d)return;kjZoom(d);}
    S.tkg = {v:2, on, list:[項目の名前…], items:[{id, t:表示名, st:''|'sub'|'ok'|'ng', ph, okDate, note, nt}]}
    2026-12-02 改定：項目は「1行1つ」の一覧（list）で持つ。プリント名＋枚数から ①②・③④… を作って足す手伝いもある */
 var TKG_DEF=['国語のプリント1-1/1-2','算数のプリント①②','算数のプリント③④'];
+/* 2026-12-18 パパの指示：TKGの宿題を 2部構成（📐 マイパスワーク算数・📖 マイパスワーク国語）に。目次の 小さい単元 2つ（4ページ）＝タスク1つ。つねに 3つずつ 出す。
+   目次の辞書：[回, 単元名, [小単元…]]。小単元は 1つ 2ページ（目次の ページ数で たしかめた：第1回 p1 → 第2回 p9 → … → 第21回 p131）。
+   ペアは 単元を またいで 前から 2つずつ（どのタスクも ちょうど 4ページ）。 */
+var MP_M1=[[1,'計算のきまり',['計算の順序','計算のきまりと工夫','□にあてはまる数を求める計算','ある数を求める計算']],
+ [2,'植木算',['木の数と間の数の関係①（図で求める）','木の数と間の数の関係②（計算で求める）','杭の数と間の数の関係／テープの数とのりしろの数の関係']],
+ [3,'大きな数',['大きな数の計算','数の大きさ比べ／数作り','ある数に近い数作り／わり切れる数作り']],
+ [4,'和差算',['和差算の基本','図のかき方','和差算の応用']],
+ [5,'角の性質',['角の大きさ','対頂角','三角定規の角の大きさ／折り返した形の角の大きさ']],
+ [6,'等差数列',['差が等しい数の列／□番目の数（数が増える場合）','□番目の数（数が減る場合）／初めから数えて何番目（数が増える場合）','初めから数えて何番目（数が減る場合）／全部の数の和']],
+ [7,'時間・長さ・重さ・かさ',['時間','長さ・重さ','かさの単位の関係／長さ・重さ・かさの計算']],
+ [8,'倍に関する問題',['2つの数量の倍の関係と和①（ちょうど○倍の場合）','2つの数量の倍の関係と和②（ちょうど○倍ではない場合）','3つの数量の倍の関係と和']],
+ [9,'数え上げの工夫',['並べ方①（表で考える）','並べ方②（樹形図で考える）','組み合わせ','いろいろな数え上げ']],
+ [10,'周期算',['きまりのみつけ方／□番目が何かを考える','周期算の基本／数の周期の全部の数の和','カレンダーの曜日／図形の周期']],
+ [11,'三角形・四角形（多角形）の角',['三角形の角','三角形の外角','四角形の角／組み合わせた角','多角形の角']],
+ [12,'垂直・平行と四角形',['垂直・平行／同位角','さっ角／同位角とさっ角','いろいろな四角形／四角形の名前と特ちょう']],
+ [13,'小数のしくみと計算',['長さの単位の関係','小数×整数の計算／計算のきまりと工夫','小数÷整数の計算']],
+ [14,'倍数と約数（1）',['倍数','公倍数と最小公倍数／偶数と奇数','約数／公約数と最大公約数']],
+ [15,'集合とベン図',['資料の整理','表の書き方／表とベン図の関係','ベン図']],
+ [16,'小数のかけ算',['整数×小数、小数×小数の計算／小数×小数の筆算','計算の工夫','文章題','およその数']],
+ [17,'倍数と約数（2）',['素数と素因数分解／最大公約数と最小公倍数の求め方','公倍数や公約数の利用','わるとあまりがでる問題／3つの数の最大公約数・最小公倍数の求め方','差が等しい数の列']],
+ [18,'分数',['分数の基本','真分数と仮分数、帯分数の基本','帯分数のたし算とひき算／わり算と分数、分数と小数']],
+ [19,'約分と通分',['大きさの等しい分数／約分','分子が等しい分数／分数と分数の間の分数','約分の利用／通分']],
+ [20,'小数のわり算',['整数÷小数、小数÷小数の計算／小数÷小数の筆算','式の立て方／倍の出てくる文章題','植木算／あまりのあるわり算']],
+ [21,'分数のたし算とひき算',['分母のちがう分数のたし算とひき算','帯分数のたし算とひき算／□にあてはまる数の計算','倍数と約数の応用']]];
+var MP_PARTS=[{k:'m',n:'マイパスワーク算数',s:'算数',e:'📐',books:[{v:'Vol.1',u:MP_M1}]},{k:'k',n:'マイパスワーク国語',s:'国語',e:'📖',books:[]}],MP_SHOW=3,MP_PER=2,_mpT={};
+/* タスクの一覧（前から 小単元 2つずつ）：{id, p, vol, a:始めのページ, b:終わりのページ, ss:[{u:回,un:単元名,i:番号,n:小単元名}]} */
+function mpTasks(k){if(_mpT[k])return _mpT[k];var P=MP_PARTS.filter(function(x){return x.k===k;})[0],out=[];
+  (P?P.books:[]).forEach(function(B,bi){var pg=1,flat=[];B.u.forEach(function(U){U[2].forEach(function(n,i){flat.push({u:U[0],un:U[1],i:i+1,n:n,pg:pg});pg+=2;});});
+    for(var j=0;j<flat.length;j+=MP_PER){var ss=flat.slice(j,j+MP_PER),z=ss[ss.length-1];out.push({id:'mp'+k+(bi+1)+'-'+String(out.length+1).padStart(2,'0'),p:k,vol:B.v,a:ss[0].pg,b:z.pg+1,ss:ss});}});
+  return (_mpT[k]=out);}
+function mpTitle(T){var P=MP_PARTS.filter(function(x){return x.k===T.p;})[0];return (P?P.s:'')+' '+T.vol+' p.'+T.a+'〜'+T.b+'（'+T.ss.map(function(x){return x.u+'-'+x.i;}).join('・')+'）';}
+function mpDetail(T){var last='';return T.ss.map(function(x){var h=(x.un!==last?x.u+' '+x.un+'　':'');last=x.un;return h+x.u+'-'+x.i+' '+x.n;}).join('<br>');}
+function mpSt(t,k){t.mp=t.mp||{};t.mp[k]=t.mp[k]||{start:0};return t.mp[k];}
+/* 表示する 3つを そろえる：はじめる位置（start）から、まだ OK でない タスクを 前から 3つ。窓から外れた 手つかずの 項目は 消す */
+function mpSync(t){var ch=false;MP_PARTS.forEach(function(P){var T=mpTasks(P.k),st=mpSt(t,P.k),by={},win={},n=0;
+  t.items.forEach(function(x){if(x.p===P.k)by[x.id]=x;});
+  for(var i=Math.max(0,st.start||0);i<T.length&&n<MP_SHOW;i++){var it=by[T[i].id];if(it&&it.st==='ok')continue;win[T[i].id]=1;n++;if(!it){t.items.push({id:T[i].id,p:P.k,t:mpTitle(T[i]),st:''});ch=true;}}
+  t.items=t.items.filter(function(x){if(x.p!==P.k||win[x.id]||x.st)return true;ch=true;return false;});});return ch;}
 var TKG_ROWS=4,_tkgId='';
 function tkgCirc(n){if(n>=1&&n<=20)return String.fromCharCode(0x2460+n-1);if(n<=35)return String.fromCharCode(0x3251+n-21);if(n<=50)return String.fromCharCode(0x32B1+n-36);return '('+n+')';}
 function tkgLabel(pn,a,b){var x=pn;for(var i=a;i<=b;i++)x+=tkgCirc(i);return x;}
 function tkgGen(n,c){var out=[];c=Math.min(50,+c||0);if(!n||c<1)return out;for(var a=1;a<=c;a+=2)out.push(tkgLabel(n,a,Math.min(c,a+1)));return out;}
-function tkgBuild(t,reset){var old={},out=[],k=0,seen={};(t.items||[]).forEach(function(x){old[x.t]=x;});
+function tkgBuild(t,reset){var old={},out=[],k=0,seen={},mp=(t.items||[]).filter(function(x){return !!x.p;});(t.items||[]).forEach(function(x){if(!x.p)old[x.t]=x;});
   (t.list||[]).forEach(function(lab){lab=String(lab||'').trim();if(!lab||seen[lab])return;seen[lab]=1;var o=(!reset&&old[lab])?old[lab]:{id:'g'+Date.now().toString(36)+(k++),t:lab,st:''};out.push(o);});
-  if(reset)(t.items||[]).forEach(function(x){if(x.ph)hwPhDel(x.ph);});else (t.items||[]).forEach(function(x){if(x.ph&&out.indexOf(x)<0)hwPhDel(x.ph);});t.items=out;}
+  if(reset)(t.items||[]).forEach(function(x){if(x.ph&&!x.p)hwPhDel(x.ph);});else (t.items||[]).forEach(function(x){if(x.ph&&!x.p&&out.indexOf(x)<0)hwPhDel(x.ph);});t.items=out.concat(mp);} /* マイパスワークの 項目（p つき）は のこす */
 function tkgS(){var t=S.tkg;if(!t||!t.v){t=S.tkg={v:2,on:1,list:TKG_DEF.slice(),items:[]};tkgBuild(t,true);}
   else if(t.v<2){t.v=2;t.list=TKG_DEF.slice();delete t.pr;tkgBuild(t,false);} /* 初期値の更新（同じ名前の項目のチェックは残す） */
-  t.items=t.items||[];t.list=t.list||[];return t;}
+  if(t.v<3){t.v=3;var _td=today();t.list=(t.items||[]).filter(function(x){return !x.p&&(x.st==='sub'||x.st==='ng'||(x.st==='ok'&&x.okDate===_td));}).map(function(x){return x.t;});tkgBuild(t,false);t.mp=t.mp||{};} /* 2026-12-18：プリントの 一覧は 確認待ち・やり直し・今日OK の ものだけ のこして、マイパスワークに 切りかえ */
+  t.items=t.items||[];t.list=t.list||[];if(t.v>=3)mpSync(t);return t;}
 function tkgFind(id){return tkgS().items.find(function(x){return x.id===id;});}
 function tkgTap(id){var t=tkgS(),it=tkgFind(id);if(!it||!t.on)return;
   if(calcOwner()==='papa'){if(it.st==='sub')return;if(it.st==='ok'){if(confirm('「'+it.t+'」を未完了に戻しますか？'))tkgUnok(id);}else if(confirm('写真なしで「'+it.t+'」を完了（OK）にしますか？'))tkgOk(id);return;}
-  if(it.st==='ok')return;if(it.st==='sub'&&!confirm('写真を撮り直しますか？'))return;
+  if(it.st==='ok')return;if(it.st==='sub'&&!confirm('写真を撮り直しますか？'))return;if(it.p&&!it.st&&!confirm('「'+it.t+'」の写真をとって パパに送る？'))return;
   _tkgId=id;_hwPick=-3;var f=document.getElementById('hwFile');f.value='';f.click();}
 function tkgSubmit(data,id){id=id||_tkgId;var it=tkgFind(id);if(!it)return;var old=it.ph,pid='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
   HWPH[pid]=data;hwPhSave();var r=hwPhRef();if(r){try{r.child(pid).set(data);}catch(e){}}if(old&&old!==pid)hwPhDel(old);
   it.st='sub';it.ph=pid;it.at=Date.now();delete it.note;it.nt=0;save();maybeSync();renderTkg();
   var per=+S.cfg.hwPer||0;showCheer('📷 パパに送ったよ！'+(S.cfg.bonusOn&&per?'OKが出たら +'+per+'分':''));sTick();
   qbNotify('🏫 TKGの宿題の写真','「'+it.t+'」の写真が届きました。ボードで OK／やり直し を押してください。',{tab:'hw'}).then(function(ok){var x=tkgFind(id);if(x&&x.ph===pid&&x.st==='sub'){x.nt=ok?1:(_ntfyErr||'不明');save();maybeSync();renderTkg();}});}
-function tkgOk(id){var it=tkgFind(id);if(!it)return;rollover();if(it.ph)hwPhDel(it.ph);it.st='ok';it.okDate=today();it.okAt=Date.now();delete it.ph;delete it.note;delete it.nt;S.day.hwOk=_num(S.day.hwOk)+1;qbRv();save();maybeSync();render();}
+function tkgOk(id){var it=tkgFind(id);if(!it)return;rollover();if(it.ph)hwPhDel(it.ph);it.st='ok';it.okDate=today();it.okAt=Date.now();delete it.ph;delete it.note;delete it.nt;S.day.hwOk=_num(S.day.hwOk)+1;mpSync(tkgS());qbRv();save();maybeSync();render();}
 function tkgNg(id){var it=tkgFind(id);if(!it)return;var note=prompt('やり直しの理由（娘に表示されます）','まちがえたところを直して、もう一度写真をとってね');if(note===null)return;
   rollover();if(it.ph)hwPhDel(it.ph);it.st='ng';delete it.ph;delete it.nt;it.note=note||'もう一度やってみよう';qbRv();save();maybeSync();render();}
-function tkgUnok(id){var it=tkgFind(id);if(!it)return;rollover();if(it.okDate===today()&&_num(S.day.hwOk)>0)S.day.hwOk=_num(S.day.hwOk)-1;it.st='';delete it.okDate;save();maybeSync();render();}
+function tkgUnok(id){var it=tkgFind(id);if(!it)return;rollover();if(it.okDate===today()&&_num(S.day.hwOk)>0)S.day.hwOk=_num(S.day.hwOk)-1;it.st='';delete it.okDate;mpSync(tkgS());save();maybeSync();render();}
 function renderTkg(){var el=document.getElementById('tkgCard');if(!el)return;var t=tkgS();if(!t.on){el.innerHTML='';return;}
   var isPapa=(calcOwner()==='papa'),per=+S.cfg.hwPer||0,td=today(),its=t.items,done=its.filter(function(x){return x.st==='ok';}).length,pend=its.filter(function(x){return x.st==='sub';}).length,all=its.length&&done===its.length;
+  if(t.v>=3)return renderTkgMp(el,t,isPapa,per,td,pend);
   if(!its.length){el.innerHTML='<div class="card hwcard"><div class="hw-h"><span>🏫 TKGの宿題</span></div><div class="hw-empty">宿題はまだないよ📝（パパが設定から登録します）</div></div>';return;}
   var row=function(it){var st=it.st||'',cls=st==='ok'?' done':st==='sub'?' sub':st==='ng'?' ng':'',box=st==='ok'?'✓':st==='sub'?'📷':st==='ng'?'↩':'',info='',idq="'"+it.id+"'";
     if(st==='sub'){if(isPapa){var src=HWPH[it.ph];info='<div class="hw-act">'+(src?'<img class="hw-th" src="'+src+'" onclick="event.stopPropagation();viewHwPhoto(\''+it.ph+'\')">':'<span class="hw-st">📷 写真を読み込み中…</span>')+'<button class="hw-ab" onclick="event.stopPropagation();tkgOk('+idq+')">✅ OK</button><button class="hw-ab ng" onclick="event.stopPropagation();tkgNg('+idq+')">↩ やり直し</button></div>'+ntfyLine(it.nt);}
       else info='<div class="hw-st">📷 パパの確認待ち（OKで +'+per+'分）</div>'+((it.nt&&it.nt!==1)?'<div class="hw-st ng">⚠️ パパに通知できなかったよ。直接「写真送ったよ」と伝えてね</div>':'');}
     else if(st==='ng')info='<div class="hw-st ng">↩ やり直し：'+esc(it.note||'もう一度やってみよう')+'</div>';
     else if(st==='ok'&&it.okDate===td&&per&&S.cfg.bonusOn)info='<div class="hw-st ok">+'+per+'分 ゲット！</div>';
-    return '<div class="hw-item'+cls+'" onclick="tkgTap('+idq+')"><div class="hw-box">'+box+'</div><div class="hw-body"><div class="hw-txt">'+esc(it.t)+'</div>'+info+'</div></div>';};
+    return '<div class="hw-item'+cls+'" onclick="tkgTap('+idq+')"><div class="hw-box">'+box+'</div><div class="hw-body"><div class="hw-txt">'+esc(it.t)+'</div>'+(it.d?'<div class="hw-st" style="color:#6b5a3a">'+it.d+'</div>':'')+info+'</div></div>';};
+  window._tkgRow=row;
   var tip=isPapa?(pend?'<div class="hw-tip">🔔 確認待ちが '+pend+'件 あります。写真を見て OK／やり直し を押してください</div>':'<div class="hw-tip">タップすると 写真なしで OK にできます（そばで見たとき）</div>')
     :'<div class="hw-tip">📷 1つ終わったら タップして写真をとってパパに送ろう'+(S.cfg.bonusOn&&per?'（OKで +'+per+'分・宿題1つに数えるよ）':'（宿題1つに数えるよ）')+'</div>';
   el.innerHTML='<div class="card hwcard tkgcard"><div class="hw-h"><span>🏫 TKGの宿題</span><span class="hw-count">'+done+' / '+its.length+(pend?' ・確認待ち '+pend:'')+(all?' 🎉':'')+'</span></div>'+tip+'<div class="hw-list">'+its.map(row).join('')+'</div></div>';}
+/* 2部構成の 表示：そのほかの プリント（のこっているもの）→ 📐 算数 → 📖 国語。各部は 今日OKに した ものと、次の 3つ */
+function renderTkgMp(el,t,isPapa,per,td,pend){renderTkgRowFn(isPapa,per,td);var row=window._tkgRow,h='';
+  var tip=isPapa?(pend?'<div class="hw-tip">🔔 確認待ちが '+pend+'件 あります。写真を見て OK／やり直し を押してください</div>':'<div class="hw-tip">タップすると 写真なしで OK にできます（そばで見たとき）</div>')
+    :'<div class="hw-tip">📷 1つ（4ページ）終わったら タップして写真をとってパパに送ろう'+(S.cfg.bonusOn&&per?'（OKで +'+per+'分・宿題1つに数えるよ）':'（宿題1つに数えるよ）')+'</div>';
+  var other=t.items.filter(function(x){return !x.p;});if(other.length)h+='<div class="mp-h">🗒️ そのほかのプリント</div><div class="hw-list">'+other.map(row).join('')+'</div>';
+  MP_PARTS.forEach(function(P){var T=mpTasks(P.k),st=mpSt(t,P.k),by={};t.items.forEach(function(x){if(x.p===P.k)by[x.id]=x;});
+    var dn=T.filter(function(x,i){return i<(st.start||0)||(by[x.id]&&by[x.id].st==='ok');}).length;
+    h+='<div class="mp-h">'+P.e+' '+P.n+(T.length?'<span>'+T[0].vol+'・'+dn+' / '+T.length+'（1つ＝4ページ）</span>':'')+'</div>';
+    if(!T.length){h+='<div class="hw-empty" style="padding:8px">目次を もらったら 出すよ（じゅんび中）</div>';return;}
+    var sh=T.filter(function(x){var it=by[x.id];return it&&(it.st!=='ok'||it.okDate===td);}).map(function(x){var it=by[x.id];it.t=mpTitle(x);it.d=mpDetail(x);return it;});
+    h+=sh.length?'<div class="hw-list">'+sh.map(row).join('')+'</div>':'<div class="hw-empty" style="padding:8px">🎉 '+T[0].vol+' ぜんぶ おわり！</div>';});
+  el.innerHTML='<div class="card hwcard tkgcard"><div class="hw-h"><span>🏫 TKGの宿題</span><span class="hw-count">'+(pend?'確認待ち '+pend:'')+'</span></div>'+tip+h+'</div>';}
+function renderTkgRowFn(isPapa,per,td){window._tkgRow=function(it){var st=it.st||'',cls=st==='ok'?' done':st==='sub'?' sub':st==='ng'?' ng':'',box=st==='ok'?'✓':st==='sub'?'📷':st==='ng'?'↩':'',info='',idq="'"+it.id+"'";
+    if(st==='sub'){if(isPapa){var src=HWPH[it.ph];info='<div class="hw-act">'+(src?'<img class="hw-th" src="'+src+'" onclick="event.stopPropagation();viewHwPhoto(\''+it.ph+'\')">':'<span class="hw-st">📷 写真を読み込み中…</span>')+'<button class="hw-ab" onclick="event.stopPropagation();tkgOk('+idq+')">✅ OK</button><button class="hw-ab ng" onclick="event.stopPropagation();tkgNg('+idq+')">↩ やり直し</button></div>'+ntfyLine(it.nt);}
+      else info='<div class="hw-st">📷 パパの確認待ち（OKで +'+per+'分）</div>'+((it.nt&&it.nt!==1)?'<div class="hw-st ng">⚠️ パパに通知できなかったよ。直接「写真送ったよ」と伝えてね</div>':'');}
+    else if(st==='ng')info='<div class="hw-st ng">↩ やり直し：'+esc(it.note||'もう一度やってみよう')+'</div>';
+    else if(st==='ok'&&it.okDate===td&&per&&S.cfg.bonusOn)info='<div class="hw-st ok">+'+per+'分 ゲット！</div>';
+    return '<div class="hw-item'+cls+'" onclick="tkgTap('+idq+')"><div class="hw-box">'+box+'</div><div class="hw-body"><div class="hw-txt">'+esc(it.t)+'</div>'+(it.d?'<div class="hw-st" style="color:#6b5a3a;font-weight:700">'+it.d+'</div>':'')+info+'</div></div>';};}
+/* 保護者メニュー：算数の「次にやるところ」（それより前は もう終わった あつかい。OK の 数には 入れない） */
+function mpStartOpts(k){var T=mpTasks(k),st=mpSt(tkgS(),k);return T.map(function(x,i){return '<option value="'+i+'"'+(i===(st.start||0)?' selected':'')+'>'+mpTitle(x)+'</option>';}).join('');}
 function tkgAddGen(){var g=function(id){return document.getElementById(id);},n=(g('d_tkgGN').value||'').trim(),c=parseInt(g('d_tkgGC').value)||0,a=tkgGen(n,c);if(!a.length){alert('プリント名と枚数を入れてください');return;}
   var ta=g('d_tkgList');ta.value=(ta.value.replace(/\s+$/,'')+(ta.value.trim()?'\n':'')+a.join('\n'));g('d_tkgGN').value='';g('d_tkgGC').value='';}
 function tkgSave(reset){var t=tkgS(),g=function(id){return document.getElementById(id);};var list=(g('d_tkgList').value||'').split('\n').map(function(x){return x.trim();}).filter(Boolean);
   if(reset&&!confirm('TKGの宿題を新しいプリントにして、チェックを全部「まだ」に戻しますか？（確認待ちの写真も消えます）'))return;
-  t.on=g('d_tkgOn').checked?1:0;t.list=list;tkgBuild(t,!!reset);save();maybeSync();render();try{g('d_tkgList').value=t.list.join('\n');}catch(e){}
+  t.on=g('d_tkgOn').checked?1:0;t.list=list;tkgBuild(t,!!reset);try{var _ms=g('d_mpMS');if(_ms&&_ms.value!==''){mpSt(t,'m').start=+_ms.value||0;}}catch(e){}mpSync(t);save();maybeSync();render();try{g('d_tkgList').value=t.list.join('\n');}catch(e){}
   alert('TKGの宿題を保存しました（'+t.items.length+'項目'+(t.on?'':'・お休み中')+'）');}
 /* ===== 🧔 パパの宿題（四谷大塚 計算 4年上）：写真→パパOKで宿題1つに数える =====
    並び（11-16〜）：各回は①〜⑦。3ページずつ区切り、回をまたいで続ける。
@@ -3690,7 +3753,7 @@ function render(){
   dl.addEventListener('contextmenu',e=>e.preventDefault());
 })();
 function fillExport(){document.getElementById('d_export').value=cfgExport();}
-function dadOpen(){try{gdOvList();}catch(e){}try{var _e=ebS(),_b=document.getElementById('d_ebBook'),_r=ebReading();_b.innerHTML='<option value="-1">（娘が一覧から選ぶ）</option>'+EB_BOOKS.map(function(b,i){return '<option value="'+i+'">'+b[0]+'（'+ebPages(i)+'ページ・'+ebDays(i)+'日）</option>';}).join('');_b.value=String(_r);ebPick();var _o=ebOpen()[0];document.getElementById('d_ebDay').value=String(_o?_o.d:_e.d);document.getElementById('d_ebOn').checked=!!_e.on;document.getElementById('d_dnOn').checked=!!dnS().on;document.getElementById('d_lbOn').checked=!!lbS().on;document.getElementById('d_ebDoneList').innerHTML=EB_BOOKS.map(function(b,i){return '<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="d_ebDone'+i+'" style="width:auto"'+(_e.done[i]?' checked':'')+'> '+b[0]+'</label>';}).join('');}catch(e){}try{var _t=tkgS();document.getElementById('d_tkgOn').checked=!!_t.on;document.getElementById('d_tkgList').value=_t.list.join('\n');}catch(e){}try{var _k=phwS().kz,_s=document.getElementById('d_kzNext');_s.innerHTML=KZ_T.map(function(t,i){return '<option value="'+i+'">'+kzName(i)+'</option>';}).join('');_s.value=String(Math.min(_k.ng,KZ_T.length-1));document.getElementById('d_kzOn').checked=!!_k.on;document.getElementById('d_kzBook').value=_k.book||'';document.getElementById('d_kzN').value=String(_k.n||2);}catch(e){}try{var _p=phwS();document.getElementById('d_phwOn').checked=!!_p.on;document.getElementById('d_phwBook').value=_p.book||'';var _q=phwPg(_p.ng);document.getElementById('d_phwKai').value=_q.k;document.getElementById('d_phwHalf').value=String(_q.i);document.getElementById('d_phwMax').value=_p.max||20;}catch(e){}try{var _cd=document.getElementById('d_clDate');_cd.value=yesterday();_cd.max=yesterday();document.getElementById('d_clLv').value=String(clLevel(yesterday()));_cd.onchange=function(){document.getElementById('d_clLv').value=String(clLevel(_cd.value));};}catch(e){}
+function dadOpen(){try{gdOvList();}catch(e){}try{var _e=ebS(),_b=document.getElementById('d_ebBook'),_r=ebReading();_b.innerHTML='<option value="-1">（娘が一覧から選ぶ）</option>'+EB_BOOKS.map(function(b,i){return '<option value="'+i+'">'+b[0]+'（'+ebPages(i)+'ページ・'+ebDays(i)+'日）</option>';}).join('');_b.value=String(_r);ebPick();var _o=ebOpen()[0];document.getElementById('d_ebDay').value=String(_o?_o.d:_e.d);document.getElementById('d_ebOn').checked=!!_e.on;document.getElementById('d_dnOn').checked=!!dnS().on;document.getElementById('d_lbOn').checked=!!lbS().on;document.getElementById('d_ebDoneList').innerHTML=EB_BOOKS.map(function(b,i){return '<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="d_ebDone'+i+'" style="width:auto"'+(_e.done[i]?' checked':'')+'> '+b[0]+'</label>';}).join('');}catch(e){}try{var _t=tkgS();document.getElementById('d_tkgOn').checked=!!_t.on;document.getElementById('d_tkgList').value=_t.list.join('\n');var _ms=document.getElementById('d_mpMS');if(_ms)_ms.innerHTML=mpStartOpts('m');}catch(e){}try{var _k=phwS().kz,_s=document.getElementById('d_kzNext');_s.innerHTML=KZ_T.map(function(t,i){return '<option value="'+i+'">'+kzName(i)+'</option>';}).join('');_s.value=String(Math.min(_k.ng,KZ_T.length-1));document.getElementById('d_kzOn').checked=!!_k.on;document.getElementById('d_kzBook').value=_k.book||'';document.getElementById('d_kzN').value=String(_k.n||2);}catch(e){}try{var _p=phwS();document.getElementById('d_phwOn').checked=!!_p.on;document.getElementById('d_phwBook').value=_p.book||'';var _q=phwPg(_p.ng);document.getElementById('d_phwKai').value=_q.k;document.getElementById('d_phwHalf').value=String(_q.i);document.getElementById('d_phwMax').value=_p.max||20;}catch(e){}try{var _cd=document.getElementById('d_clDate');_cd.value=yesterday();_cd.max=yesterday();document.getElementById('d_clLv').value=String(clLevel(yesterday()));_cd.onchange=function(){document.getElementById('d_clLv').value=String(clLevel(_cd.value));};}catch(e){}
   document.getElementById('d_meName').value=S.me.name;document.getElementById('d_meEmoji').value=S.me.emoji;
   document.getElementById('d_paName').value=S.pa.name;document.getElementById('d_paEmoji').value=S.pa.emoji;
   document.getElementById('d_fixed').value=S.cfg.fixed.join('\n');
