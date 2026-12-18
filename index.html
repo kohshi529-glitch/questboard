@@ -1092,6 +1092,7 @@ html.kjc-on,html.kjc-on body{overflow:hidden}
     <p class="hint">iPhone に無料アプリ「ntfy」を入れ、下の通知トピック名を購読すると、娘が申請した瞬間に通知が届きます。トピック名は合言葉なので「生成」で作った推測されにくい名前を使ってください。</p>
     <div class="two"><div><input id="d_ntfy" placeholder="例: qb-xxxxxxxx"></div><div style="flex:0 0 auto"><button class="btn gray" style="width:auto;padding:8px 12px" onclick="genNtfy()">生成</button></div></div>
     <button class="btn gray" style="margin-top:6px" onclick="testNtfy()">🔔 テスト通知を送る</button>
+    <button class="btn gray" style="margin-top:6px" onclick="ntLogShow()">📨 通知の記録を見る（送れたか・失敗したか）</button>
     <p class="hint" style="margin-top:10px">通知をタップすると Safari などでボードが開きますが、通知のリンク自体に同期設定が入っているので、開いた画面は自動で同期・パパ表示になります（下のボタンは Safari を手動で設定したいとき用）。</p>
     <button class="btn gray" style="margin-top:4px" onclick="copyJoinLink()">🔗 Safari用の設定リンクをコピー（1回だけ）</button>
     <label style="margin-top:12px">📲 ボード下の「ファミリーリンクを開く」ボタン（パパ表示のときだけ出ます）</label>
@@ -3476,7 +3477,17 @@ function qbNotify(title,msg,opt){var t=ntfyTopic();_ntfyErr='';if(!t){_ntfyErr='
   var acts=opt.fl?('view, 📋 ボードをひらく, '+board+'; view, 📱 ファミリーリンク, '+flUrl()):('view, 📋 ボードをひらく, '+board);
   var url='https://ntfy.sh/'+encodeURIComponent(t)+'?title='+encodeURIComponent(title)+'&priority=high&tags=iphone&click='+encodeURIComponent(click)+'&actions='+encodeURIComponent(acts);
   function go(){var o={method:'POST',body:msg};try{o.keepalive=true;}catch(e){}return fetch(url,o).then(function(r){if(r&&r.ok){_ntfyErr='';return true;}_ntfyErr='HTTP '+(r?r.status:'?');return false;}).catch(function(){_ntfyErr='通信エラー';return false;});}
-  return go().then(function(ok){if(ok)return true;return new Promise(function(res){setTimeout(res,3000);}).then(go);});}
+  var lid=ntLogStart(title);
+  return go().then(function(ok){if(ok)return true;return new Promise(function(res){setTimeout(res,3000);}).then(go);}).then(function(ok){ntLogEnd(lid,ok);return ok;});}
+/* 📨 通知の記録（2026-12-18 パパの指示：申請の通知が届いていない気がする → 送ったか・失敗したかを 両方の端末で あとから 見られるように）。
+   送る前に「送信中」で記録し、結果で上書き。ページが とじて 結果が わからない ときは「送信中」のまま のこる。新しい 30件 */
+function ntLogS(){S.ntlog=S.ntlog||{};return S.ntlog;}
+function ntLogStart(title){try{var L=ntLogS(),id='n'+Date.now().toString(36)+Math.random().toString(36).slice(2,4);L[id]={at:Date.now(),t:String(title||''),ok:-1,w:(typeof calcOwner==='function'?calcOwner():''),ua:(/Android/i.test(navigator.userAgent)?'Android':/iPhone|iPad/i.test(navigator.userAgent)?'iPhone':'PC')+(window.matchMedia&&matchMedia('(display-mode: standalone)').matches?'・ホーム画面':'・ブラウザ')};
+  var ks=Object.keys(L).sort(function(a,b){return (L[b].at||0)-(L[a].at||0);});ks.slice(30).forEach(function(k){delete L[k];});save();try{maybeSync();}catch(e){}return id;}catch(e){return '';}}
+function ntLogEnd(id,ok){try{var x=id&&ntLogS()[id];if(!x)return;x.ok=ok?1:0;x.e=ok?'':(_ntfyErr||'不明');x.done=Date.now();save();try{maybeSync();}catch(e){}}catch(e){}}
+function ntLogShow(){var L=ntLogS(),ks=Object.keys(L).sort(function(a,b){return (L[b].at||0)-(L[a].at||0);}).slice(0,15);
+  if(!ks.length){alert('📨 通知の記録はまだありません（この版から記録します）');return;}
+  alert('📨 通知の記録（新しい順・15件まで）\n通知先：'+(ntfyTopic()||'未設定')+'\n\n'+ks.map(function(k){var x=L[k],d=new Date(x.at||0);return (d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')+'　'+(x.w==='papa'?'パパ':'娘')+'（'+(x.ua||'')+'）\n　'+(x.ok===1?'✅ 送信OK':x.ok===0?'⚠️ 失敗（'+(x.e||'不明')+'）':'❔ 結果不明（送信中に画面がとじた？）')+'　'+x.t;}).join('\n'));}
 function bonusNotify(min){_ntfyLast=Date.now();_ntfyMsg='📨 パパのスマホに知らせています…';renderPass();
   qbNotify('📱 スマホ時間の申請','娘から +'+min+'分 の申請が届きました。通知をタップするとファミリーリンクが開きます。追加したら、ボードで「付与した」を押してください。',{fl:1,tab:'commit'}).then(function(ok){
     _ntfyMsg=ok?'📨 パパのスマホに通知したよ':'⚠️ 通知が送れなかったかも（'+_ntfyErr+'）。パパに直接伝えてね';
@@ -3748,7 +3759,7 @@ function snapshotState(){return {me:S.me,pa:S.pa,cfg:S.cfg,season:S.season,day:S
    日付が変わった時などに自動で送信すると、ほかの端末の新しい記録（パパの宿題のOKなど）が消えていた。
    いまは「前回そろった状態（base）」と「サーバーの今」と「この端末の今」をくらべ、変わった所だけを合わせて送る（3方向マージ）。
    送信はトランザクション（サーバーの最新を見てから書く仕組み）で行うので、古い状態で上書きできない。 */
-var SKEYS=['me','pa','cfg','season','day','prog','rewards','history','photoDays','reactions','papaHistory','homework','phw','bank','hwAllSig','bonusLog','clog','clp','kj','rd','cday','kse','cfgVer','gd','ksPa','tkg','dbg','clman','clt','dn','esy','lb','mem'];
+var SKEYS=['me','pa','cfg','season','day','prog','rewards','history','photoDays','reactions','papaHistory','homework','phw','bank','hwAllSig','bonusLog','clog','clp','kj','rd','cday','kse','cfgVer','gd','ksPa','tkg','dbg','clman','clt','dn','esy','lb','mem','ntlog'];
 function _sEmp(x){return x===undefined||x===null||(typeof x==='object'&&(Array.isArray(x)?x.length===0:Object.keys(x).length===0));}
 function _sObj(x){return !!x&&typeof x==='object'&&!Array.isArray(x);}
 function _sEq(a,b){if(a===b)return true;if(_sEmp(a)&&_sEmp(b))return true;if(!a||!b||typeof a!=='object'||typeof b!=='object')return false;
