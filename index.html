@@ -1439,7 +1439,10 @@ function tkgBuild(t,reset){var old={},out=[],k=0,seen={},mp=(t.items||[]).filter
 function tkgS(){var t=S.tkg;if(!t||!t.v){t=S.tkg={v:2,on:1,list:TKG_DEF.slice(),items:[]};tkgBuild(t,true);}
   else if(t.v<2){t.v=2;t.list=TKG_DEF.slice();delete t.pr;tkgBuild(t,false);} /* 初期値の更新（同じ名前の項目のチェックは残す） */
   if(t.v<3){t.v=3;var _td=today();t.list=(t.items||[]).filter(function(x){return !x.p&&(x.st==='sub'||x.st==='ng'||(x.st==='ok'&&x.okDate===_td));}).map(function(x){return x.t;});tkgBuild(t,false);t.mp=t.mp||{};} /* 2026-12-18：プリントの 一覧は 確認待ち・やり直し・今日OK の ものだけ のこして、マイパスワークに 切りかえ */
-  t.items=t.items||[];t.list=t.list||[];if(t.v>=3)mpSync(t);return t;}
+  t.items=t.items||[];t.list=t.list||[];if(t.v>=3){tkgPrune(t);mpSync(t);}return t;}
+/* 2026-12-19 パパの指示：OK に なった 宿題は 日付が かわったら タスクリストから 消す。そのほかのプリントは 項目ごと 消す（一覧 t.list からも 外す）。マイパスワークは 進みぐあいの 数に 使うので データは のこし、表示だけ しない */
+function tkgPrune(t){var td=today(),gone={},ch=false;t.items=t.items.filter(function(x){if(!x.p&&x.st==='ok'&&x.okDate&&x.okDate!==td){gone[x.t]=1;ch=true;return false;}return true;});
+  if(ch)t.list=t.list.filter(function(l){return !gone[String(l||'').trim()];});return ch;}
 function tkgFind(id){return tkgS().items.find(function(x){return x.id===id;});}
 function tkgTap(id){var t=tkgS(),it=tkgFind(id);if(!it||!t.on)return;
   if(calcOwner()==='papa'){if(it.st==='sub')return;if(it.st==='ok'){if(confirm('「'+it.t+'」を未完了に戻しますか？'))tkgUnok(id);}else if(confirm('写真なしで「'+it.t+'」を完了（OK）にしますか？'))tkgOk(id);return;}
@@ -1472,7 +1475,7 @@ function renderTkg(){var el=document.getElementById('tkgCard');if(!el)return;var
 function renderTkgMp(el,t,isPapa,per,td,pend){renderTkgRowFn(isPapa,per,td);var row=window._tkgRow,h='';
   var tip=isPapa?(pend?'<div class="hw-tip">🔔 確認待ちが '+pend+'件 あります。写真を見て OK／やり直し を押してください</div>':'<div class="hw-tip">タップすると 写真なしで OK にできます（そばで見たとき）</div>')
     :'<div class="hw-tip">📷 1つ（4ページ）終わったら タップして写真をとってパパに送ろう'+(S.cfg.bonusOn&&per?'（OKで +'+per+'分・宿題1つに数えるよ）':'（宿題1つに数えるよ）')+'</div>';
-  var other=t.items.filter(function(x){return !x.p;});if(other.length)h+='<div class="mp-h">🗒️ そのほかのプリント</div><div class="hw-list">'+other.map(row).join('')+'</div>';
+  var other=t.items.filter(function(x){return !x.p&&(x.st!=='ok'||x.okDate===td);});if(other.length)h+='<div class="mp-h">🗒️ そのほかのプリント</div><div class="hw-list">'+other.map(row).join('')+'</div>';
   MP_PARTS.forEach(function(P){var T=mpTasks(P.k),st=mpSt(t,P.k),by={};t.items.forEach(function(x){if(x.p===P.k)by[x.id]=x;});
     var dn=T.filter(function(x,i){return i<(st.start||0)||(by[x.id]&&by[x.id].st==='ok');}).length;
     h+='<div class="mp-h">'+P.e+' '+P.n+(T.length?'<span>'+T[0].vol+'・'+dn+' / '+T.length+'（1つ＝4ページ）</span>':'')+'</div>';
@@ -4232,6 +4235,8 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)refr
 window.addEventListener('pageshow',refreshAppCards);
 window.addEventListener('focus',refreshAppCards);
 
+/* 2026-12-19：アプリを ひらいたまま 日付が かわったら 描きなおす（OK ずみの 宿題を 消す・その日の 表示に する） */
+var _qbDay=today();function qbDayCheck(){var d=today();if(d!==_qbDay){_qbDay=d;try{render();}catch(e){}}}setInterval(qbDayCheck,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)qbDayCheck();});
 tabGo(_tab,true);
 render();
 if(SYNC.creds)initSync();
