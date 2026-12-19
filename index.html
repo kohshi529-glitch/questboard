@@ -583,6 +583,21 @@
   .hero-spk{position:absolute;font-style:normal;font-size:11px;color:#f5b301;text-shadow:0 0 6px rgba(255,214,90,.9);z-index:5;animation:heroTw 1.8s ease-in-out infinite;pointer-events:none}
   @keyframes heroTw{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.15)}}
 .mp-h{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-weight:900;font-size:.9rem;margin:10px 2px 4px;color:#5a4020}.mp-h span{font-size:.72rem;color:#8a7a55;font-weight:800}
+.kycard{border-color:#b9e0c4;background:#f4fbf6}
+.kyv{position:fixed;inset:0;z-index:9000;display:none;justify-content:center;background:#f4fbf6;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.kyv-in{width:100%;max-width:520px;padding:12px 14px calc(30px + env(safe-area-inset-bottom));padding-top:max(12px,env(safe-area-inset-top))}
+.kyv-h{display:flex;align-items:center;gap:8px;justify-content:space-between;color:#2f5d3a}.kyv-h span{font-weight:800;font-size:.9rem}
+.kyv-h button{border:none;background:#fff;border-radius:50%;width:36px;height:36px;font-size:1rem;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.kyv-bar{height:6px;border-radius:999px;background:#dcefe2;margin:8px 0 14px;overflow:hidden}.kyv-bar i{display:block;height:100%;background:#3f9a5c}
+.kyv-q{background:#fff;border:2px solid #b9e0c4;border-radius:16px;padding:18px 14px;font-size:1.35rem;line-height:1.8;text-align:center}
+.kyv-q b{color:#c0302c;border-bottom:3px solid #f0b8b3;padding:0 2px}
+.kyv-ask{text-align:center;font-weight:800;color:#2f5d3a;margin:12px 0 8px}
+.kyv-ch{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kyv-ch button{border:2px solid #b9e0c4;background:#fff;border-radius:14px;padding:16px 6px;font-size:1.25rem;font-weight:800;font-family:inherit;color:#26402e}
+.kyv-ch button.ok{background:#dff5e5;border-color:#3f9a5c}.kyv-ch button.ng{background:#fdecea;border-color:#d6504e}
+.kyv-res{text-align:center;margin:20px 0}.kyv-big{font-size:3.2rem}.kyv-sc{font-size:2rem;font-weight:900;color:#2f5d3a}.kyv-msg{font-weight:800;color:#2f5d3a;margin-top:4px}
+.kyv-ng{background:#fff;border:2px solid #f0d2cf;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:.92rem}.kyv-ng>div{padding:6px 0;border-top:1px dashed #f0d2cf}.kyv-ng>div:first-of-type{border-top:none}.kyv-ng span{color:#c0302c;font-weight:900}
+.kyv-btn{display:block;width:100%;border:none;border-radius:14px;padding:13px;font-weight:900;font-size:1rem;font-family:inherit;background:#3f9a5c;color:#fff;box-shadow:0 3px 0 #2f7a46;margin-top:8px}.kyv-btn.gray{background:#e6dcc8;color:#5a4a2a;box-shadow:0 3px 0 #cbbf9f}
 .kjc{position:fixed;inset:0;z-index:9000;display:none;flex-direction:column;height:100vh;height:100dvh;background:#fdf3e3}
 .kjc-h{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));background:#d6504e;color:#fff;font-size:.95rem}
 .kjc-h button{border:none;border-radius:999px;padding:6px 14px;font-weight:900;font-family:inherit;background:#fff;color:#b23a37}
@@ -921,6 +936,7 @@ html.kjc-on,html.kjc-on body{overflow:hidden}
   <div id="calcCard"></div>
   <div id="kanjiCard"></div>
   <div id="readCard"></div>
+  <div id="kyCard"></div>
   <div id="ruCard"></div>
   </div>
 
@@ -1999,7 +2015,81 @@ function qbQuizTodayTxt(key){var r=qbQuizToday(key);if(!r.length)return '・📝
   var p=Math.round(b[0]/b[1]*100),ok=b[1]>=min&&p>=pct;
   return '・📝 検問 <b>'+b[0]+'/'+b[1]+'問（'+p+'%）</b>'+(ok?' ✅':'')+(r.length>1?'（'+r.length+'回）':'');}
 function renderVocab(){var el=document.getElementById('vocabCard');if(!el)return;var st={learned:0,goal:1900,deckSize:0};try{var s=JSON.parse(localStorage.getItem('vocab_stats')||'null');if(s)st=s;}catch(e){}var goal=st.goal||1900;var QBK='vocab';var _ks=qbKStat('vocab');var learned=_ks?_ks.learned:(st.learned||0);var _dk=qbDeck('vocab'),deck=_dk?_dk.w.length:(st.deckSize||0);var pct=Math.min(100,Math.round(learned/goal*100));var deckPct=deck?Math.min(100,Math.round(learned/deck*100)):0;var cnt=deck?(learned+' / '+deck+' 語'):(learned+' 語');var _td=_ks?_ks.today:((st.tday===qbTodayStr())?(st.today||0):0);var _tdl='<br>今日 覚えた '+_td+'語'+qbQuizTodayTxt('vocab');var _q=st.quiz||null,_ql=(_q&&_q.tests)?('<br>📝 検問 '+_q.tests+'回・満点 '+_q.perfects+'回'+(_q.bestPct?'・ベスト '+_q.bestPct+'%':'')):'';var _mn=qbMastN(QBK);_ql=_ql+(_mn?'<br>🏅 マスター '+_mn+'語（検問を卒業）':'');var _last=fmtLast(Math.max(+(st.studiedAt||st.updated)||0,_ks?_ks.last:0)),_lh=_last?('<br><span style="opacity:.85">最終学習：'+_last+'</span>'):'';el.innerHTML='<div class="card vcard"><div class="v-h"><span>🔤 単語クエスト（英検準1級）</span><span class="v-count">'+cnt+'</span></div><div class="v-bar"><div class="v-fill" style="width:'+(deck?deckPct:pct)+'%"></div></div><div class="v-sub">いま収録 '+deck+'語のうち 覚えた '+learned+'語（'+deckPct+'%）<br>合格までの目標 約'+goal.toLocaleString()+'語 ・ 達成 '+pct+'%'+_tdl+_ql+_lh+'</div><a class="v-open" href="./vocab.html">▶ 単語カードをひらく</a></div>';}
-function renderJvocab(){var el=document.getElementById('jvocabCard');if(!el)return;var st={learned:0,goal:1400,deckSize:0};try{var s=JSON.parse(localStorage.getItem('jvocab_stats')||'null');if(s)st=s;}catch(e){}var goal=st.goal||1400;var QBK='jvocab';var _ks=qbKStat('jvocab');var learned=_ks?_ks.learned:(st.learned||0);var _dk=qbDeck('jvocab'),deck=_dk?_dk.w.length:(st.deckSize||0);var pct=Math.min(100,Math.round(learned/goal*100));var deckPct=deck?Math.min(100,Math.round(learned/deck*100)):0;var cnt=deck?(learned+' / '+deck+' 語'):(learned+' 語');var _td=_ks?_ks.today:((st.tday===qbTodayStr())?(st.today||0):0);var _tdl='<br>今日 覚えた '+_td+'語'+qbQuizTodayTxt('jvocab');var _q=st.quiz||null,_ql=(_q&&_q.tests)?('<br>📝 検問 '+_q.tests+'回・満点 '+_q.perfects+'回'+(_q.bestPct?'・ベスト '+_q.bestPct+'%':'')):'';var _mn=qbMastN(QBK);_ql=_ql+(_mn?'<br>🏅 マスター '+_mn+'語（検問を卒業）':'');var _last=fmtLast(Math.max(+(st.studiedAt||st.updated)||0,_ks?_ks.last:0)),_lh=_last?('<br><span style="opacity:.85">最終学習：'+_last+'</span>'):'';el.innerHTML='<div class="card jvcard"><div class="v-h"><span>📖 語彙クエスト（中学入試）</span><span class="v-count">'+cnt+'</span></div><div class="v-bar"><div class="v-fill" style="width:'+(deck?deckPct:pct)+'%"></div></div><div class="v-sub">いま収録 '+deck+'語のうち 覚えた '+learned+'語（'+deckPct+'%）<br>めざす目標 約'+goal.toLocaleString()+'語 ・ 達成 '+pct+'%'+_tdl+_ql+_lh+'</div><a class="v-open" href="./jvocab.html">▶ 語彙カードをひらく</a></div>';renderKanji();renderRead();try{renderRuCard();}catch(e){}}
+function renderJvocab(){var el=document.getElementById('jvocabCard');if(!el)return;var st={learned:0,goal:1400,deckSize:0};try{var s=JSON.parse(localStorage.getItem('jvocab_stats')||'null');if(s)st=s;}catch(e){}var goal=st.goal||1400;var QBK='jvocab';var _ks=qbKStat('jvocab');var learned=_ks?_ks.learned:(st.learned||0);var _dk=qbDeck('jvocab'),deck=_dk?_dk.w.length:(st.deckSize||0);var pct=Math.min(100,Math.round(learned/goal*100));var deckPct=deck?Math.min(100,Math.round(learned/deck*100)):0;var cnt=deck?(learned+' / '+deck+' 語'):(learned+' 語');var _td=_ks?_ks.today:((st.tday===qbTodayStr())?(st.today||0):0);var _tdl='<br>今日 覚えた '+_td+'語'+qbQuizTodayTxt('jvocab');var _q=st.quiz||null,_ql=(_q&&_q.tests)?('<br>📝 検問 '+_q.tests+'回・満点 '+_q.perfects+'回'+(_q.bestPct?'・ベスト '+_q.bestPct+'%':'')):'';var _mn=qbMastN(QBK);_ql=_ql+(_mn?'<br>🏅 マスター '+_mn+'語（検問を卒業）':'');var _last=fmtLast(Math.max(+(st.studiedAt||st.updated)||0,_ks?_ks.last:0)),_lh=_last?('<br><span style="opacity:.85">最終学習：'+_last+'</span>'):'';el.innerHTML='<div class="card jvcard"><div class="v-h"><span>📖 語彙クエスト（中学入試）</span><span class="v-count">'+cnt+'</span></div><div class="v-bar"><div class="v-fill" style="width:'+(deck?deckPct:pct)+'%"></div></div><div class="v-sub">いま収録 '+deck+'語のうち 覚えた '+learned+'語（'+deckPct+'%）<br>めざす目標 約'+goal.toLocaleString()+'語 ・ 達成 '+pct+'%'+_tdl+_ql+_lh+'</div><a class="v-open" href="./jvocab.html">▶ 語彙カードをひらく</a></div>';renderKanji();renderRead();try{renderKyCard();}catch(e){}try{renderRuCard();}catch(e){}}
+
+/* ===== 📗 漢字読みクエスト（2026-12-19 パパの指示）=====
+   漢字カードとは べつの クエスト。収録して 学習ずみの 漢字（パートクリア・テストした字）の 読みを、短い文の 中で きく。20問・4択・90%（18問）で 合格。
+   まちがえやすい 選択肢：その字の 音読み⇔訓読みの 入れかえ を いちばんに、のこりは にごり・のばす音・小さい「っ」「ょ」の ちがい。
+   ナイス・パーフェクトの 条件には 入れない。合格した日は 宿題タスクの 数に 1つ（1日1回まで）。記録は 娘の 端末だけ（S.ky.d[日付]={n,best,pass}） */
+var KY_N=20,KY_PASS=0.9,_kyQ=null,_kyPool=null,_kyPoolKey='';
+function kyS(){S.ky=S.ky||{};S.ky.d=S.ky.d||{};S.ky.st=S.ky.st||{};S.ky.m=S.ky.m||{};return S.ky;}
+/* 🏅 マスター（2026-12-19 パパの指示：単語クエストと 同じ）：同じ ことば（読み）を 3回つづけて 正解したら マスター → もう 出さない。まちがえたら 0回に もどる。娘の 端末だけ 記録 */
+var KY_MS=3;
+function kyKey(x){return x.w+'|'+x.r;}
+function kyAvail(){var M=kyS().m;return kyPool().filter(function(x){return !M[kyKey(x)];});}
+function kyMCount(){var M=kyS().m,P={},n=0;kyPool().forEach(function(x){P[kyKey(x)]=1;});for(var k in M)if(P[k])n++;return n;}
+function kyDay(){return kyS().d[today()]||{};}
+function kyHwToday(){try{return kyDay().pass?1:0;}catch(e){return 0;}}
+function kyList(t){return String(t||'').split(/[・、,，\s]+/).map(function(x){return x.trim();}).filter(Boolean);}
+function kyAlts(c){var D=kjDict().d[c];if(!D)return [];var o=[];kyList(D.on).forEach(function(r){r=k2hira(r);if(o.indexOf(r)<0)o.push(r);});kyList(D.kun).forEach(function(r){r=r.replace(/[（(].*$/,'').replace(/[-－]/g,'');if(r&&o.indexOf(r)<0)o.push(r);});return o;}
+function kyLearned(){var L={},U=window.KANJI_UNITS||[],ud=kjUD(),pr=kjS().prog||{};U.forEach(function(u,i){if(ud[i])u.k.forEach(function(x){L[x[0]]=1;});});for(var c in pr)L[c]=1;return L;}
+function kyPool(){var L=kyLearned(),key=Object.keys(L).sort().join('');if(_kyPool&&_kyPoolKey===key)return _kyPool;var U=window.KANJI_UNITS||[],out=[],seen={};
+  function add(c,w,r,sn){if(!L[c]||!w||!r)return;var k=sn+'|'+w;if(seen[k])return;seen[k]=1;out.push({c:c,w:w,r:r,s:sn});}
+  U.forEach(function(u){u.k.forEach(function(x){var m=String(x[3]).match(/［([^］]*)］/);if(!m)return;add(x[0],x[4],k2hira(m[1]),esc(String(x[3]).replace(/［[^］]*］/,'\u0001')).replace('\u0001','<b>'+esc(x[4])+'</b>'));});});
+  U.forEach(function(u,ui){var P=kjPass(ui);if(!P)return;var re=/\{([^|}]+)\|([^|}]+)(?:\|([^}]+))?\}/g,bi=0;
+    String(P.raw).replace(/〈([^〉]+)〉/g,'$1').match(/[^。！？]+[。！？]?/g).forEach(function(sen){var bl=[],m;re.lastIndex=0;while((m=re.exec(sen)))bl.push({a:m[1],k:m[2],c:(P.b[bi++]||{}).c});
+      bl.forEach(function(b,j){var n=0,txt=esc(sen.replace(re,function(_,a){return (n++===j)?'\u0001':a;})).replace('\u0001','<b>'+esc(b.a)+'</b>').trim();if(txt.length>60)return;add(b.c,b.a,k2hira(b.k),txt);});});});
+  _kyPoolKey=key;_kyPool=out;return out;}
+var KY_DK={'か':'が','き':'ぎ','く':'ぐ','け':'げ','こ':'ご','さ':'ざ','し':'じ','す':'ず','せ':'ぜ','そ':'ぞ','た':'だ','ち':'ぢ','つ':'づ','て':'で','と':'ど','は':'ば','ひ':'び','ふ':'ぶ','へ':'べ','ほ':'ぼ'};
+function kyNoise(r){var o=[],i,ch,inv={};for(var k in KY_DK)inv[KY_DK[k]]=k;
+  for(i=0;i<r.length;i++){ch=r.charAt(i);if(KY_DK[ch])o.push(r.slice(0,i)+KY_DK[ch]+r.slice(i+1));if(inv[ch])o.push(r.slice(0,i)+inv[ch]+r.slice(i+1));}
+  for(i=0;i<r.length;i++){ch=r.charAt(i);if('こそとのほもよろごぞどぼょ'.indexOf(ch)>=0&&r.charAt(i+1)!=='う')o.push(r.slice(0,i+1)+'う'+r.slice(i+1));if(ch==='う'&&i>0&&'こそとのほもよろごぞどぼょ'.indexOf(r.charAt(i-1))>=0)o.push(r.slice(0,i)+r.slice(i+1));
+    if(ch==='っ')o.push(r.slice(0,i)+'つ'+r.slice(i+1));if(ch==='ょ'||ch==='ゅ'||ch==='ゃ')o.push(r.slice(0,i)+({'ょ':'よ','ゅ':'ゆ','ゃ':'や'})[ch]+r.slice(i+1));}
+  return o;}
+function kyShuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+/* 選択肢：正しい読みの 中の「その字の 部分」を、ほかの 読み（音⇔訓）に 入れかえた もの → のこりは 読みまちがえ（にごり・のばす音・小さい字）→ それでも 足りなければ ほかの 問題の 読み */
+function kyBad(v){return /っ([あいうえおなにぬねのまみむめもやゆよらりるれろわをんっ]|$)/.test(v)||/^[んっ]/.test(v)||/うっ/.test(v);}
+/* 字ごとの 音・訓を 組みあわせた 読み（例：愛媛 → あいひめ・あいえん）。ことばの 漢字が ぜんぶ 辞書に あるときだけ */
+function kyCombos(w,R){var ks=w.replace(/[ぁ-ん]+$/,''),tail=w.slice(ks.length),A=[],out=[];if(ks.length<2||ks.length>3)return out;
+  for(var i=0;i<ks.length;i++){var a=kyAlts(ks.charAt(i));if(!a.length)return out;A.push(a);}
+  (function go(i,acc){if(out.length>40)return;if(i===A.length){var v=acc+tail;if(v!==R&&out.indexOf(v)<0)out.push(v);return;}A[i].forEach(function(r){go(i+1,acc+r);});})(0,'');return out;}
+/* 選択肢：① その字の 部分を ほかの 読み（音⇔訓）に 入れかえ ② 字ごとの 音訓の 組みあわせ ③ 読みまちがえ（にごり・のばす音・小さい字）④ 同じ 音で 始まる ほかの 問題の 読み */
+function kyChoices(q,pool){var R=q.r,alts=kyAlts(q.c),idx=q.w.indexOf(q.c),seg=null,pos=-1,cand=[];
+  function put(v){if(v&&v!==R&&cand.indexOf(v)<0&&!kyBad(v))cand.push(v);}
+  alts.forEach(function(a){if(seg)return;[a,KY_DK[a.charAt(0)]?KY_DK[a.charAt(0)]+a.slice(1):null,a.length>1?a.slice(0,-1)+'っ':null].forEach(function(v){if(seg||!v)return;var p=idx===0?(R.indexOf(v)===0?0:-1):R.indexOf(v,idx>0?1:0);if(p>=0){seg=v;pos=p;}});});
+  if(seg)kyShuffle(alts.slice()).forEach(function(a){if(a!==seg&&cand.length<2)put(R.slice(0,pos)+a+R.slice(pos+seg.length));});
+  kyShuffle(kyCombos(q.w,R)).forEach(function(v){if(cand.length<2)put(v);});
+  kyShuffle(kyNoise(R)).forEach(function(v){if(cand.length<3)put(v);});
+  kyShuffle(kyCombos(q.w,R)).forEach(function(v){if(cand.length<3)put(v);});
+  var oth=kyShuffle(pool.map(function(x){return x.r;})),f=R.charAt(0);oth.filter(function(v){return v.charAt(0)===f&&Math.abs(v.length-R.length)<=1;}).forEach(function(v){if(cand.length<3)put(v);});
+  oth.filter(function(v){return Math.abs(v.length-R.length)<=2;}).forEach(function(v){if(cand.length<3)put(v);});
+  oth.forEach(function(v){if(cand.length<3)put(v);});
+  return kyShuffle([R].concat(cand.slice(0,3)));}
+function kyStart(){var pool=kyPool(),av=kyAvail();if(av.length<4){alert(pool.length<4?'まだ 出せる 漢字が 少ないよ。漢字クエストで パートを クリアしてね':'🏅 出せる 読みを ほとんど マスターしたよ！ 漢字クエストで 新しい パートを クリアすると ふえるよ');return;}
+  var byC={},qs=[];kyShuffle(av.slice()).forEach(function(x){(byC[x.c]=byC[x.c]||[]).push(x);});var cs=kyShuffle(Object.keys(byC));
+  for(var r=0;qs.length<KY_N&&r<5;r++)cs.forEach(function(c){if(qs.length<KY_N&&byC[c][r])qs.push(byC[c][r]);}); /* なるべく ちがう 字から */
+  qs=kyShuffle(qs).map(function(x){return {c:x.c,w:x.w,r:x.r,s:x.s,ch:kyChoices(x,pool)};});_kyQ={qs:qs,i:0,ok:0,ng:[],nm:[],lock:false};
+  var v=document.getElementById('kyView');if(!v){v=document.createElement('div');v.id='kyView';v.className='kyv';document.body.appendChild(v);}v.style.display='flex';document.documentElement.classList.add('kjc-on');kyDraw();}
+function kyClose(){var v=document.getElementById('kyView');if(v){v.style.display='none';v.innerHTML='';}_kyQ=null;document.documentElement.classList.remove('kjc-on');try{renderKyCard();}catch(e){}}
+function kyDraw(){var Q=_kyQ,v=document.getElementById('kyView');if(!Q||!v)return;var n=Q.qs.length;
+  if(Q.i>=n){var need=Math.ceil(n*KY_PASS),pass=Q.ok>=need,rec=calcOwner()!=='papa',first=false;
+    if(rec){var d=kyS().d[today()]=kyS().d[today()]||{n:0,best:0};d.n=_num(d.n)+1;d.best=Math.max(_num(d.best),Q.ok);if(pass&&!d.pass){d.pass=1;d.at=Date.now();first=true;}save();maybeSync();try{render();}catch(e){}}
+    v.innerHTML='<div class="kyv-in"><div class="kyv-h"><b>📗 漢字読みクエスト</b><button onclick="kyClose()">✕</button></div><div class="kyv-res"><div class="kyv-big">'+(pass?'🎉':'💪')+'</div><div class="kyv-sc">'+Q.ok+' / '+n+'</div><div class="kyv-msg">'+(pass?'合格！'+(first?'<br>宿題 1つ クリアに 数えたよ':''):'あと '+(need-Q.ok)+'問で 合格（'+need+'問）')+(rec?'':'<br><span style="font-size:.8rem">パパの 端末では 記録しないよ</span>')+'</div></div>'
+      +(Q.nm.length?'<div class="kyv-ng" style="border-color:#f3d27a;background:#fffbea"><b>🏅 マスター！（3回つづけて 正解。もう 出ないよ）</b>'+Q.nm.map(function(x){return '<div><b>'+esc(x.w)+'</b>＝<span style="color:#9a6b00">'+esc(x.r)+'</span></div>';}).join('')+'</div>':'')
+      +(Q.ng.length?'<div class="kyv-ng"><b>まちがえた 読み</b>'+Q.ng.map(function(x){return '<div>'+x.s+'<br>→ <b>'+esc(x.w)+'</b>＝<span>'+esc(x.r)+'</span></div>';}).join('')+'</div>':'')
+      +'<button class="kyv-btn" onclick="kyStart()">🔁 もう一度</button><button class="kyv-btn gray" onclick="kyClose()">とじる</button></div>';if(first)try{sWin();burst();}catch(e){}return;}
+  var q=Q.qs[Q.i];v.innerHTML='<div class="kyv-in"><div class="kyv-h"><b>📗 漢字読みクエスト</b><span>'+(Q.i+1)+' / '+n+'・○'+Q.ok+'</span><button onclick="if(confirm(\'やめる？（記録されないよ）\'))kyClose()">✕</button></div>'
+    +'<div class="kyv-bar"><i style="width:'+Math.round(Q.i/n*100)+'%"></i></div><div class="kyv-q">'+q.s+'</div><div class="kyv-ask">赤い ことばの 読みは？</div>'
+    +'<div class="kyv-ch">'+q.ch.map(function(c,j){return '<button id="kyc'+j+'" onclick="kyAns('+j+')">'+esc(c)+'</button>';}).join('')+'</div></div>';}
+function kyAns(j){var Q=_kyQ;if(!Q||Q.lock)return;var q=Q.qs[Q.i],ok=q.ch[j]===q.r;Q.lock=true;
+  q.ch.forEach(function(c,k){var b=document.getElementById('kyc'+k);if(!b)return;if(c===q.r)b.classList.add('ok');else if(k===j)b.classList.add('ng');b.disabled=true;});
+  if(ok){Q.ok++;try{sTick();}catch(e){}}else Q.ng.push(q);
+  if(calcOwner()!=='papa'){var K=kyS(),key=kyKey(q);if(ok){K.st[key]=_num(K.st[key])+1;if(K.st[key]>=KY_MS){K.m[key]=today();delete K.st[key];Q.nm.push(q);var mb=document.getElementById('kyc'+j);if(mb)mb.textContent='🏅 '+mb.textContent;}}else if(K.st[key])delete K.st[key];try{save();}catch(e){}}setTimeout(function(){if(_kyQ!==Q)return;Q.i++;Q.lock=false;kyDraw();},ok?700:1600);}
+function renderKyCard(){var el=document.getElementById('kyCard');if(!el)return;if(!kjOn()){el.innerHTML='';return;}var pool=kyAvail(),all=(function(){var P={};kyPool().forEach(function(x){P[kyKey(x)]=1;});return Object.keys(P).length;})(),mc=kyMCount(),d=kyDay(),need=Math.ceil(KY_N*KY_PASS),nc=Object.keys(kyLearned()).length;
+  el.innerHTML='<div class="card kycard"><div class="v-h"><span>📗 漢字読みクエスト</span><span class="v-count">'+(d.pass?'今日 合格 ✅':d.n?'今日 '+d.n+'回・ベスト '+d.best+'/'+KY_N:'今日 まだ')+'</span></div>'
+    +'<div class="v-sub" style="color:#2f5d3a">学習した 漢字 '+nc+'字の 読みを、文の中で 4択で 答えるよ。'+KY_N+'問で <b>'+need+'問</b>（90%）とれたら 合格！<br>合格すると 宿題 1つに 数えるよ（1日1回）。音読み・訓読みの ちがいに 気をつけてね<br>🏅 同じ 読みを 3回つづけて 正解すると マスター（もう 出ないよ）：<b>'+mc+'</b> / '+all+'</div>'
+    +(pool.length>=4?'<button class="kj-btn" style="background:#3f9a5c;box-shadow:0 3px 0 #2f7a46" onclick="kyStart()">📗 読みクエストに ちょうせん</button>':'<div class="kj-mini">'+(all>=4?'🏅 出せる 読みは ほとんど マスターしたよ！ 新しい パートを クリアすると ふえるよ':'漢字クエストで パートを クリアすると 出題されるよ')+'</div>')+'</div>';}
+
 /* ===== 漢字クエスト（書き取りテスト） =====
    流れ：娘がテスト開始（10問）→ ノートに書く → 写真で提出 → パパが丸つけ（×だけタップ）
          → ×の問題は［］の中を5回書いて写真で提出 → パパが1問ずつ OK／やり直し → 10問ぜんぶクリアで完了
@@ -3401,7 +3491,7 @@ function bonusDay(){var b=(S.day&&S.day.date===today()&&S.day.bonus)||{};return 
    今日OKになった宿題そのもの（先生・パパの宿題・TKG）からも数えて、多いほうを使う */
 function hwOkFromItems(){var td=today(),n=0;function c(it){if(it&&it.st==='ok'&&it.okDate===td)n++;}(S.homework||[]).forEach(c);((S.tkg&&S.tkg.items)||[]).forEach(c);
   var p=S.phw||{},pi=0;((p.items)||[]).forEach(function(it){if(it&&it.st==='ok'&&it.okDate===td)pi++;});var pl=((p.log||{})[td]||[]).length;return n+Math.max(pi,pl);}
-function bonusHw(){var d=(S.day&&S.day.date===today())?S.day:{};return {n:Math.max(_num(d.hwOk),hwOkFromItems()),all:!!d.hwAll};}
+function bonusHw(){var d=(S.day&&S.day.date===today())?S.day:{};return {n:Math.max(_num(d.hwOk),hwOkFromItems())+kyHwToday(),all:!!d.hwAll};}
 function bonusEarned(n,all){if(!S.cfg.bonusOn)return 0;var w=bonusHw();return n*(+S.cfg.bonusPer||0)+w.n*(+S.cfg.hwPer||0)+qbPbToday()*(+S.cfg.pbPer||0)+dtGoiN()*(+S.cfg.taskPer||0)+qbKanjiToday().min;}
 /* がんばりタスク（娘の今日のタスク）の達成数 */
 function taskBonusMemo(){var tp=+S.cfg.taskPer||0;if(!S.cfg.bonusOn||!tp)return '';var n=qbTaskDone();
@@ -3826,13 +3916,13 @@ function restoreAuto(){var b;try{b=JSON.parse(localStorage.getItem('qb_backup')|
 function restoreUndo(){var u;try{u=JSON.parse(localStorage.getItem('qb_undo')||'null');}catch(e){}if(!u||!u.s){alert('取り消せる操作がありません');return;}if(!confirm('直前の状態（'+_fmtTs(u.t)+'）に戻します。よろしいですか？'))return;if(restoreFrom(u.s)){alert('直前の状態に戻しました');dadClose();}}
 
 /* ---- two-device sync (Firebase Realtime DB) ---- */
-function snapshotState(){return {me:S.me,pa:S.pa,cfg:S.cfg,season:S.season,day:S.day,prog:S.prog,rewards:S.rewards,history:S.history,photoDays:S.photoDays,reactions:S.reactions,papaHistory:S.papaHistory,homework:S.homework,phw:S.phw,bank:S.bank,hwAllSig:S.hwAllSig,bonusLog:S.bonusLog,clog:S.clog,clp:S.clp,kj:S.kj,rd:S.rd,cday:S.cday,kse:S.kse,cfgVer:S.cfgVer,gd:S.gd,ksPa:S.ksPa,tkg:S.tkg,dbg:S.dbg,clman:S.clman,clt:S.clt,dn:S.dn,esy:S.esy,lb:S.lb,mem:S.mem};}
+function snapshotState(){return {me:S.me,pa:S.pa,cfg:S.cfg,season:S.season,day:S.day,prog:S.prog,rewards:S.rewards,history:S.history,photoDays:S.photoDays,reactions:S.reactions,papaHistory:S.papaHistory,homework:S.homework,phw:S.phw,bank:S.bank,hwAllSig:S.hwAllSig,bonusLog:S.bonusLog,clog:S.clog,clp:S.clp,kj:S.kj,rd:S.rd,cday:S.cday,kse:S.kse,cfgVer:S.cfgVer,gd:S.gd,ksPa:S.ksPa,tkg:S.tkg,dbg:S.dbg,clman:S.clman,clt:S.clt,dn:S.dn,esy:S.esy,lb:S.lb,mem:S.mem,ntlog:S.ntlog,ky:S.ky};}
 /* 2026-11-22：同期の巻き戻し対策。
    以前は「最後に送った端末の状態で全部上書き」だったので、しばらく通信が切れていた端末（古い状態のまま）が
    日付が変わった時などに自動で送信すると、ほかの端末の新しい記録（パパの宿題のOKなど）が消えていた。
    いまは「前回そろった状態（base）」と「サーバーの今」と「この端末の今」をくらべ、変わった所だけを合わせて送る（3方向マージ）。
    送信はトランザクション（サーバーの最新を見てから書く仕組み）で行うので、古い状態で上書きできない。 */
-var SKEYS=['me','pa','cfg','season','day','prog','rewards','history','photoDays','reactions','papaHistory','homework','phw','bank','hwAllSig','bonusLog','clog','clp','kj','rd','cday','kse','cfgVer','gd','ksPa','tkg','dbg','clman','clt','dn','esy','lb','mem','ntlog'];
+var SKEYS=['me','pa','cfg','season','day','prog','rewards','history','photoDays','reactions','papaHistory','homework','phw','bank','hwAllSig','bonusLog','clog','clp','kj','rd','cday','kse','cfgVer','gd','ksPa','tkg','dbg','clman','clt','dn','esy','lb','mem','ntlog','ky'];
 function _sEmp(x){return x===undefined||x===null||(typeof x==='object'&&(Array.isArray(x)?x.length===0:Object.keys(x).length===0));}
 function _sObj(x){return !!x&&typeof x==='object'&&!Array.isArray(x);}
 function _sEq(a,b){if(a===b)return true;if(_sEmp(a)&&_sEmp(b))return true;if(!a||!b||typeof a!=='object'||typeof b!=='object')return false;
