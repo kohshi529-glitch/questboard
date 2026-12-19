@@ -592,8 +592,10 @@
 .kyv-q{background:#fff;border:2px solid #b9e0c4;border-radius:16px;padding:18px 14px;font-size:1.35rem;line-height:1.8;text-align:center}
 .kyv-q b{color:#c0302c;border-bottom:3px solid #f0b8b3;padding:0 2px}
 .kyv-ask{text-align:center;font-weight:800;color:#2f5d3a;margin:12px 0 8px}
-.kyv-ch{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.kyv-ch button{border:2px solid #b9e0c4;background:#fff;border-radius:14px;padding:16px 6px;font-size:1.25rem;font-weight:800;font-family:inherit;color:#26402e}
+.kyv-ch{display:grid;grid-template-columns:1fr;gap:8px} /* 2026-12-19：6つを たてに */
+.kyv-ask span{font-size:.8rem;color:#6b8a72}
+.kyv-q .ky-ok{display:inline-block;color:#c0302c;border:2px dashed #f0b8b3;border-radius:6px;width:1.3em;line-height:1.1;margin-left:2px;font-size:.85em;text-align:center}
+.kyv-ch button{border:2px solid #b9e0c4;background:#fff;border-radius:14px;padding:11px 6px;font-size:1.2rem;font-weight:800;font-family:inherit;color:#26402e}
 .kyv-ch button.ok{background:#dff5e5;border-color:#3f9a5c}.kyv-ch button.ng{background:#fdecea;border-color:#d6504e}
 .kyv-res{text-align:center;margin:20px 0}.kyv-big{font-size:3.2rem}.kyv-sc{font-size:2rem;font-weight:900;color:#2f5d3a}.kyv-msg{font-weight:800;color:#2f5d3a;margin-top:4px}
 .kyv-ng{background:#fff;border:2px solid #f0d2cf;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:.92rem}.kyv-ng>div{padding:6px 0;border-top:1px dashed #f0d2cf}.kyv-ng>div:first-of-type{border-top:none}.kyv-ng span{color:#c0302c;font-weight:900}
@@ -2035,10 +2037,10 @@ function kyAlts(c){var D=kjDict().d[c];if(!D)return [];var o=[];kyList(D.on).for
 function kyLearned(){var L={},U=window.KANJI_UNITS||[],ud=kjUD(),pr=kjS().prog||{};U.forEach(function(u,i){if(ud[i])u.k.forEach(function(x){L[x[0]]=1;});});for(var c in pr)L[c]=1;return L;}
 function kyPool(){var L=kyLearned(),key=Object.keys(L).sort().join('');if(_kyPool&&_kyPoolKey===key)return _kyPool;var U=window.KANJI_UNITS||[],out=[],seen={};
   function add(c,w,r,sn){if(!L[c]||!w||!r)return;var k=sn+'|'+w;if(seen[k])return;seen[k]=1;out.push({c:c,w:w,r:r,s:sn});}
-  U.forEach(function(u){u.k.forEach(function(x){var m=String(x[3]).match(/［([^］]*)］/);if(!m)return;add(x[0],x[4],k2hira(m[1]),esc(String(x[3]).replace(/［[^］]*］/,'\u0001')).replace('\u0001','<b>'+esc(x[4])+'</b>'));});});
+  U.forEach(function(u){u.k.forEach(function(x){var m=String(x[3]).match(/［([^］]*)］/);if(!m)return;add(x[0],x[4],k2hira(m[1]),esc(String(x[3]).replace(/［[^］]*］/,'\u0001')).replace('\u0001',kyWordHTML(x[4])));});});
   U.forEach(function(u,ui){var P=kjPass(ui);if(!P)return;var re=/\{([^|}]+)\|([^|}]+)(?:\|([^}]+))?\}/g,bi=0;
     String(P.raw).replace(/〈([^〉]+)〉/g,'$1').match(/[^。！？]+[。！？]?/g).forEach(function(sen){var bl=[],m;re.lastIndex=0;while((m=re.exec(sen)))bl.push({a:m[1],k:m[2],c:(P.b[bi++]||{}).c});
-      bl.forEach(function(b,j){var n=0,txt=esc(sen.replace(re,function(_,a){return (n++===j)?'\u0001':a;})).replace('\u0001','<b>'+esc(b.a)+'</b>').trim();if(txt.length>60)return;add(b.c,b.a,k2hira(b.k),txt);});});});
+      bl.forEach(function(b,j){var n=0,txt=esc(sen.replace(re,function(_,a){return (n++===j)?'\u0001':a;})).replace('\u0001',kyWordHTML(b.a)).trim();if(txt.length>60)return;add(b.c,b.a,k2hira(b.k),txt);});});});
   _kyPoolKey=key;_kyPool=out;return out;}
 var KY_DK={'か':'が','き':'ぎ','く':'ぐ','け':'げ','こ':'ご','さ':'ざ','し':'じ','す':'ず','せ':'ぜ','そ':'ぞ','た':'だ','ち':'ぢ','つ':'づ','て':'で','と':'ど','は':'ば','ひ':'び','ふ':'ぶ','へ':'べ','ほ':'ぼ'};
 function kyNoise(r){var o=[],i,ch,inv={};for(var k in KY_DK)inv[KY_DK[k]]=k;
@@ -2048,23 +2050,32 @@ function kyNoise(r){var o=[],i,ch,inv={};for(var k in KY_DK)inv[KY_DK[k]]=k;
   return o;}
 function kyShuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
 /* 選択肢：正しい読みの 中の「その字の 部分」を、ほかの 読み（音⇔訓）に 入れかえた もの → のこりは 読みまちがえ（にごり・のばす音・小さい字）→ それでも 足りなければ ほかの 問題の 読み */
+/* 2026-12-19 パパの指示：送りがなが 見えると 読みが わかって しまうので、文の 中では 漢字の 部分だけ 見せ、送りがなは ？ に する。選択肢で 送りがなまで えらぶ */
+var KY_CH=6;
+function kySplit(w){var m=String(w).match(/^(.*[一-龥々〆])([ぁ-ゖ]+)$/);return m?{k:m[1],t:m[2]}:{k:String(w),t:''};}
+function kyWordHTML(w){var p=kySplit(w);return '<b>'+esc(p.k)+'</b>'+(p.t?'<span class="ky-ok">？</span>':'');}
+/* 送りがなの まちがい：自動詞・他動詞の 取りちがえ（加える↔加わる・改める↔改まる など）、1字 ぬける */
+var KY_OKX={'え':['わ','あ'],'わ':['え'],'め':['ま','む'],'ま':['め'],'け':['か'],'か':['け'],'て':['つ'],'つ':['て'],'せ':['さ','す'],'さ':['せ'],'れ':['ら'],'ら':['れ'],'い':['え','し'],'し':['い'],'す':['る'],'る':['す'],'む':['め'],'げ':['が'],'が':['げ'],'べ':['ぶ'],'ぶ':['べ'],'び':['ぶ'],'ね':['な'],'な':['ね']};
+function kyOkuri(R,w){var t=kySplit(w).t,out=[];if(!t||R.slice(-t.length)!==t)return out;var b=R.slice(0,R.length-t.length),f=t.charAt(0);
+  (KY_OKX[f]||[]).forEach(function(c){out.push(b+c+t.slice(1));});if(t.length>=2)out.push(b+t.slice(1));if(t==='える'||t==='める'||t==='げる'||t==='ける'||t==='てる'||t==='れる')out.push(b+'う');
+  if(b.length>1)out.push(b.slice(0,-1)+t);return out;}
 function kyBad(v){return /っ([あいうえおなにぬねのまみむめもやゆよらりるれろわをんっ]|$)/.test(v)||/^[んっ]/.test(v)||/うっ/.test(v);}
 /* 字ごとの 音・訓を 組みあわせた 読み（例：愛媛 → あいひめ・あいえん）。ことばの 漢字が ぜんぶ 辞書に あるときだけ */
 function kyCombos(w,R){var ks=w.replace(/[ぁ-ん]+$/,''),tail=w.slice(ks.length),A=[],out=[];if(ks.length<2||ks.length>3)return out;
   for(var i=0;i<ks.length;i++){var a=kyAlts(ks.charAt(i));if(!a.length)return out;A.push(a);}
   (function go(i,acc){if(out.length>40)return;if(i===A.length){var v=acc+tail;if(v!==R&&out.indexOf(v)<0)out.push(v);return;}A[i].forEach(function(r){go(i+1,acc+r);});})(0,'');return out;}
-/* 選択肢：① その字の 部分を ほかの 読み（音⇔訓）に 入れかえ ② 字ごとの 音訓の 組みあわせ ③ 読みまちがえ（にごり・のばす音・小さい字）④ 同じ 音で 始まる ほかの 問題の 読み */
-function kyChoices(q,pool){var R=q.r,alts=kyAlts(q.c),idx=q.w.indexOf(q.c),seg=null,pos=-1,cand=[];
-  function put(v){if(v&&v!==R&&cand.indexOf(v)<0&&!kyBad(v))cand.push(v);}
+/* 選択肢（6つ）：① その字の 部分を ほかの 読み（音⇔訓）に 入れかえ ② 送りがなの まちがい ③ 字ごとの 音訓の 組みあわせ ④ 読みまちがえ（にごり・のばす音・小さい字）⑤ 同じ 音で 始まる ほかの 読み */
+function kyChoices(q,pool){var R=q.r,alts=kyAlts(q.c),idx=q.w.indexOf(q.c),seg=null,pos=-1,cand=[],N=KY_CH-1;
+  function put(v,lim){if(cand.length<lim&&v&&v!==R&&cand.indexOf(v)<0&&!kyBad(v))cand.push(v);}
   alts.forEach(function(a){if(seg)return;[a,KY_DK[a.charAt(0)]?KY_DK[a.charAt(0)]+a.slice(1):null,a.length>1?a.slice(0,-1)+'っ':null].forEach(function(v){if(seg||!v)return;var p=idx===0?(R.indexOf(v)===0?0:-1):R.indexOf(v,idx>0?1:0);if(p>=0){seg=v;pos=p;}});});
-  if(seg)kyShuffle(alts.slice()).forEach(function(a){if(a!==seg&&cand.length<2)put(R.slice(0,pos)+a+R.slice(pos+seg.length));});
-  kyShuffle(kyCombos(q.w,R)).forEach(function(v){if(cand.length<2)put(v);});
-  kyShuffle(kyNoise(R)).forEach(function(v){if(cand.length<3)put(v);});
-  kyShuffle(kyCombos(q.w,R)).forEach(function(v){if(cand.length<3)put(v);});
-  var oth=kyShuffle(pool.map(function(x){return x.r;})),f=R.charAt(0);oth.filter(function(v){return v.charAt(0)===f&&Math.abs(v.length-R.length)<=1;}).forEach(function(v){if(cand.length<3)put(v);});
-  oth.filter(function(v){return Math.abs(v.length-R.length)<=2;}).forEach(function(v){if(cand.length<3)put(v);});
-  oth.forEach(function(v){if(cand.length<3)put(v);});
-  return kyShuffle([R].concat(cand.slice(0,3)));}
+  if(seg)kyShuffle(alts.slice()).forEach(function(a){if(a!==seg)put(R.slice(0,pos)+a+R.slice(pos+seg.length),2);});
+  kyShuffle(kyOkuri(R,q.w)).forEach(function(v){put(v,cand.length+2>N?N:cand.length+2);});
+  kyShuffle(kyCombos(q.w,R)).forEach(function(v){put(v,N-1);});
+  kyShuffle(kyNoise(R)).forEach(function(v){put(v,N);});
+  kyShuffle(kyCombos(q.w,R)).concat(kyShuffle(kyOkuri(R,q.w))).forEach(function(v){put(v,N);});
+  var oth=kyShuffle(pool.map(function(x){return x.r;})),f=R.charAt(0);oth.filter(function(v){return v.charAt(0)===f&&Math.abs(v.length-R.length)<=1;}).forEach(function(v){put(v,N);});
+  oth.filter(function(v){return Math.abs(v.length-R.length)<=2;}).forEach(function(v){put(v,N);});oth.forEach(function(v){put(v,N);});
+  return kyShuffle([R].concat(cand.slice(0,N)));}
 function kyStart(){var pool=kyPool(),av=kyAvail();if(av.length<4){alert(pool.length<4?'まだ 出せる 漢字が 少ないよ。漢字クエストで パートを クリアしてね':'🏅 出せる 読みを ほとんど マスターしたよ！ 漢字クエストで 新しい パートを クリアすると ふえるよ');return;}
   var byC={},qs=[];kyShuffle(av.slice()).forEach(function(x){(byC[x.c]=byC[x.c]||[]).push(x);});var cs=kyShuffle(Object.keys(byC));
   for(var r=0;qs.length<KY_N&&r<5;r++)cs.forEach(function(c){if(qs.length<KY_N&&byC[c][r])qs.push(byC[c][r]);}); /* なるべく ちがう 字から */
@@ -2079,7 +2090,7 @@ function kyDraw(){var Q=_kyQ,v=document.getElementById('kyView');if(!Q||!v)retur
       +(Q.ng.length?'<div class="kyv-ng"><b>まちがえた 読み</b>'+Q.ng.map(function(x){return '<div>'+x.s+'<br>→ <b>'+esc(x.w)+'</b>＝<span>'+esc(x.r)+'</span></div>';}).join('')+'</div>':'')
       +'<button class="kyv-btn" onclick="kyStart()">🔁 もう一度</button><button class="kyv-btn gray" onclick="kyClose()">とじる</button></div>';if(first)try{sWin();burst();}catch(e){}return;}
   var q=Q.qs[Q.i];v.innerHTML='<div class="kyv-in"><div class="kyv-h"><b>📗 漢字読みクエスト</b><span>'+(Q.i+1)+' / '+n+'・○'+Q.ok+'</span><button onclick="if(confirm(\'やめる？（記録されないよ）\'))kyClose()">✕</button></div>'
-    +'<div class="kyv-bar"><i style="width:'+Math.round(Q.i/n*100)+'%"></i></div><div class="kyv-q">'+q.s+'</div><div class="kyv-ask">赤い ことばの 読みは？</div>'
+    +'<div class="kyv-bar"><i style="width:'+Math.round(Q.i/n*100)+'%"></i></div><div class="kyv-q">'+q.s+'</div><div class="kyv-ask">赤い ことばの 読みは？'+(kySplit(q.w).t?'<br><span>？は 送りがな。送りがなまで ふくめて えらんでね</span>':'')+'</div>'
     +'<div class="kyv-ch">'+q.ch.map(function(c,j){return '<button id="kyc'+j+'" onclick="kyAns('+j+')">'+esc(c)+'</button>';}).join('')+'</div></div>';}
 function kyAns(j){var Q=_kyQ;if(!Q||Q.lock)return;var q=Q.qs[Q.i],ok=q.ch[j]===q.r;Q.lock=true;
   q.ch.forEach(function(c,k){var b=document.getElementById('kyc'+k);if(!b)return;if(c===q.r)b.classList.add('ok');else if(k===j)b.classList.add('ng');b.disabled=true;});
