@@ -231,6 +231,16 @@
   .row{display:flex;gap:10px}
   .avs{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
   .avs .hero-st{width:144px;margin-left:auto;margin-right:auto}
+  /* 2026-12-19 パパの指示：ホームの アバターと なかまたちの ならびを、きせかえの 見本（.ks-prev）と 同じ わりあいに。
+     絵の 欄（144×118）は 見本（はば:高さ ほぼ 同じ）と 同じ 形なので、見本の % を そのまま あてはめる */
+  .avs .hero-st.wfr .hero-img,.avs .hero-st.wfr.wbg .hero-img{left:50%;top:2px;height:114px;transform:translateX(-63%)}
+  .avs .hero-st.wmem .hero-img,.avs .hero-st.wmem.wbg .hero-img,.avs .hero-st.wfr.wmem .hero-img{left:50%;top:2px;height:114px;transform:translateX(-72%)}
+  .avs .hero-memw,.avs .hero-memw.full{left:47%;bottom:2px}
+  .avs .hero-mem{height:73px!important}.avs .hero-mem.full{height:57px!important}
+  .avs .hero-st .hero-frw,.avs .hero-st.wmem .hero-frw{right:4%;bottom:2px}
+  .avs .hero-st .hero-fr,.avs .hero-st.wmem .hero-fr{height:54px}
+  .avs .hero-tkw{right:5%;top:6%;zoom:.73}
+  .avs .fr-bub,.avs .mem-bub,.avs .tk-bub{font-size:6.5px;padding:2px 5px;border-width:1px;border-radius:7px;max-width:120px} /* 拡大されるので ふきだしは 小さめに（画面では 約15px） */
   .avs .hero-next,.avs .hero-pw{font-size:.78rem}.avs .hero-lv,.avs .hero-cls{font-size:.8rem}
   .flame{font-size:2.3rem;line-height:1}
   .stat-big{font-size:1.9rem;font-weight:800}
