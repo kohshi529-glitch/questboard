@@ -321,6 +321,15 @@
   .esy-inp{width:100%;box-sizing:border-box;font:inherit;padding:7px;border:2px solid #f0d6c4;border-radius:10px;margin-bottom:6px;background:#fff}
   .ebcard .phw-sub{color:#5a3f8a;margin-top:10px}.eb-cnt{font-size:.7rem;font-weight:700;color:#8a78ad;margin-left:4px}
   .dn-x{border:0;background:none;color:#a08cc4;font-size:1.1rem;font-weight:900;padding:0 6px;cursor:pointer}
+  .ms-st{font-size:.9rem;font-weight:800;color:#8a3b1f;margin:2px 0 4px}
+  .ms-list{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+  .ms-ex{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:2px solid #f3d3c4;border-radius:12px;padding:6px 10px}.ms-ex.ok{border-color:#7cc58a;background:#f1fbf2}
+  .ms-n{font-weight:900;font-size:.9rem;color:#4a2a1a}.ms-n small{font-weight:700;color:#a06a50}
+  .ms-sets{display:flex;gap:6px;flex:0 0 auto}.ms-set{width:38px;height:38px;border-radius:50%;border:2px solid #e8b9a3;background:#fff7f2;color:#a06a50;font:inherit;font-weight:900;cursor:pointer}.ms-set.on{background:#e0583a;border-color:#e0583a;color:#fff}.ms-set:disabled{cursor:default}
+  .ms-ap{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0}.ms-ap span{flex:1;font-weight:800;font-size:.88rem}
+  .ms-test{margin-top:8px;border:2px solid #f0b35a;background:#fffaf0;border-radius:14px;padding:8px 10px}.ms-tt{font-weight:900;color:#a0620a}.ms-tt small{font-weight:700}
+  .ms-tg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.ms-tg label{display:flex;flex-direction:column;font-size:.8rem;font-weight:800;color:#6b4a2a}.ms-tg input{margin-top:2px;font:inherit;padding:6px 8px;border:1.5px solid #e6cfa8;border-radius:8px}
+  .ms-rw{margin-top:8px;border-radius:12px;background:#fff0f5;border:2px dashed #ff8fb0;padding:8px 10px;font-weight:800;color:#a0305a}
   .dn-add{width:100%;margin-top:6px;border:2px dashed #b9a3e0;background:#fff;color:#5a3f8a;border-radius:12px;padding:10px;font:inherit;font-weight:900;cursor:pointer}
   .dn-form{margin-top:6px;background:#fff;border:2px solid #d6c6ef;border-radius:12px;padding:10px}
   .dn-g{font-size:.78rem;font-weight:900;color:#5a3f8a;margin:6px 0 4px}
@@ -1056,6 +1065,7 @@ html.kjc-on,html.kjc-on body{overflow:hidden}
     <p class="hint">Sweet Cherry Publishing のシャーロック・ホームズ（子ども向け）のまだ読んでいない8冊から、娘が一覧で読みたい本を選びます。1日1回分ずつ出します。180ページ以上の本（A Study in Scarlet・The Sign of the Four）は4日で1冊、それより少ない本は2日で1冊。その日のページを読んだら、ショートエッセイを写真でパパに出し、パパOKで宿題1つに数えます。OKした次の日に、次の回が出ます。ページ数は本と違っていたら直してください（1日のページ数が計算し直されます）。</p>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="d_ebOn" style="width:auto"> 英語の本を表示する</label>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="d_dnOn" style="width:auto"> ダンス（自分で決めるノルマ・宿題の数には入れない）を表示する</label>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="d_msOn" style="width:auto"> 💪 マッスルコミット（毎日4種目×3セット・パパのOKで数える・30日連続でテスト）を表示する</label>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="d_lbOn" style="width:auto"> 英語の長い本（しおり方式・ハリー・ポッター3と4・シャーロック全集Ⅰ）を表示する</label>
     <label>いま読んでいる本（ふだんは娘が一覧から選ぶ。直すときだけ変える）</label><select id="d_ebBook" onchange="ebPick()"></select>
     <label>次に出す日</label><select id="d_ebDay"></select>
@@ -1696,7 +1706,7 @@ function ebPick(keep){var g=function(id){return document.getElementById(id);},i=
   var pg=keep?(parseInt(g('d_ebPg').value)||ebPages(i)):ebPages(i);if(!keep)g('d_ebPg').value=pg;
   var n=pg>=180?4:2,per=Math.ceil(pg/n),v=g('d_ebDay').value;g('d_ebDay').innerHTML=Array.from({length:n},function(_,k){return '<option value="'+k+'">'+(k+1)+'日目（p.'+(k*per+1)+'〜'+Math.min(pg,(k+1)*per)+'）</option>';}).join('');if(keep&&+v<n)g('d_ebDay').value=v;}
 function ebSave(){var p=phwS(),e=ebS(),g=function(id){return document.getElementById(id);};
-  e.on=g('d_ebOn').checked?1:0;dnS().on=g('d_dnOn').checked?1:0;lbS().on=g('d_lbOn').checked?1:0;var bi=+g('d_ebBook').value,pg=parseInt(g('d_ebPg').value)||0;
+  e.on=g('d_ebOn').checked?1:0;dnS().on=g('d_dnOn').checked?1:0;msS().on=g('d_msOn').checked?1:0;lbS().on=g('d_lbOn').checked?1:0;var bi=+g('d_ebBook').value,pg=parseInt(g('d_ebPg').value)||0;
   if(bi>=0){if(pg>0&&pg!==EB_BOOKS[bi][1])e.pp[bi]=pg;else delete e.pp[bi];}
   EB_BOOKS.forEach(function(_,i){var c=g('d_ebDone'+i);if(c){if(c.checked)e.done[i]=1;else delete e.done[i];}});
   var d=bi>=0?Math.min(+g('d_ebDay').value||0,ebDays(bi)-1):0,rd=ebReading(),od=ebOpen()[0]?ebOpen()[0].d:e.d;
@@ -1799,6 +1809,70 @@ function dnHTML(isPapa){var l=dnToday(),wk=dnWeek();
   return '<div class="phw-sub">💃 ダンス <span class="eb-cnt">自分へのコミット・宿題の数には入らないよ</span></div>'
     +(l.length?'':'<div class="hw-tip">'+(isPapa?'今日のノルマはまだ決めていません':'ボールルームとラテンの10種目から えらんで、自分でノルマを決めよう。できたら タップで ✓')+'</div>')
     +'<div class="hw-list">'+rows+'</div>'+form+sum;}
+/* ===== 💪 マッスルコミット（2026-12-20 パパの指示）=====
+   毎日 プッシュアップ・スクワット・バックエクステンション・腹筋 を 各15回×3セット。できたら パパに コミット → パパが OK で その日を 数える。
+   1日でも ぬけたら 連続記録は 0 から。30日 連続で 🏁テストモード：パパが 決めた ターゲット（各種目 連続○回）に とどいたら パパが 決める ごほうび。
+   記録 S.ms = {on, d:{日付:{s:{pu:セット数…}, st:''|'sub'|'ok'|'ng', at, okAt, note, nt}}, best, cs:ごほうびを もらった日（つぎの 30日は その 次の日から）, t:テスト, rw:[ごほうびの 記録]} */
+var MS_EX=[['pu','プッシュアップ','💪'],['sq','スクワット','🦵'],['be','バックエクステンション','🧘'],['ab','腹筋','🔥']],MS_REP=15,MS_SET=3,MS_GOAL=30;
+function msS(){if(!S.ms)S.ms={on:1,d:{}};var m=S.ms;m.d=m.d||{};m.t=m.t||{};m.rw=m.rw||[];return m;}
+function msYmd(t){return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2);}
+function msDay(k){var m=msS();k=k||today();return m.d[k]||{};}
+function msSetN(k){var x=msDay(k),s=x.s||{},n=0;MS_EX.forEach(function(e){n+=Math.min(MS_SET,_num(s[e[0]]));});return n;}
+function msAll(k){return msSetN(k)>=MS_EX.length*MS_SET;}
+/* 連続：今日が OK なら 今日から、まだなら きのうから さかのぼる。パパの 確認待ちの 日は 切らない（数えるのは OK の 日だけ） */
+function msStreak(lim){var d=msS().d,t=new Date(today()+'T00:00:00'),n=0,p=0,k0=msYmd(t),x=(lim&&k0<=lim)?null:d[k0];if(x&&x.st==='ok')n++;else if(x&&x.st==='sub')p++;
+  for(var i=1;i<800;i++){t.setDate(t.getDate()-1);var k=msYmd(t);if(lim&&k<=lim)break;x=d[k];if(x&&x.st==='ok')n++;else if(x&&x.st==='sub')p++;else break;}return {n:n,p:p};}
+function msProg(){return msStreak(msS().cs).n;}
+function msSave(){var m=msS(),ks=Object.keys(m.d).sort();while(ks.length>400)delete m.d[ks.shift()];var s=msStreak().n;if(s>_num(m.best))m.best=s;save();maybeSync();render();}
+function msTapSet(e,i){if(calcOwner()==='papa')return;var m=msS(),td=today(),x=m.d[td]=m.d[td]||{};if(x.st==='sub'||x.st==='ok')return;x.s=x.s||{};var c=_num(x.s[e]);x.s[e]=(c>i)?i:i+1;
+  if(x.s[e]>c){try{sTick();}catch(er){}if(msAll())showCheer('💪 4種目 ぜんぶ できた！ パパに コミットしよう');}msSave();}
+function msCommit(){if(calcOwner()==='papa')return;var m=msS(),td=today(),x=m.d[td]=m.d[td]||{};if(!msAll()){alert('4種目 × '+MS_SET+'セット ぜんぶ できたら 送れるよ');return;}
+  x.st='sub';x.at=Date.now();delete x.note;x.nt=0;msSave();showCheer('💪 パパに コミットしたよ！');try{sTick();}catch(e){}
+  qbNotify('💪 マッスルコミット','ビカが 今日の マッスル（4種目×'+MS_SET+'セット・各'+MS_REP+'回）を やりました。ボードで OK／やり直し を押してください。',{tab:'hw'}).then(function(ok){var y=msS().d[td];if(y&&y.st==='sub'){y.nt=ok?1:(_ntfyErr||'不明');save();maybeSync();renderPhw();}});}
+function msOk(k){if(calcOwner()!=='papa')return;var m=msS(),x=m.d[k];if(!x||x.st!=='sub')return;x.st='ok';x.okAt=Date.now();delete x.note;msSave();
+  var pg=msProg();
+  if(pg>=MS_GOAL&&!m.t.on){m.t={on:1,ud:today()};save();maybeSync();render();try{burst(30,true,['💪','🏁','✨']);}catch(e){}
+    alert('🏁 マッスル '+MS_GOAL+'日 連続 達成！ テストモードに なりました。ボードの マッスルの ところで テストの ターゲットを 決めてください');}}
+function msNg(k){if(calcOwner()!=='papa')return;var x=msS().d[k];if(!x||x.st!=='sub')return;var note=prompt('やり直しの理由（娘に表示されます）','もう一度 4種目 やってから 送ってね');if(note===null)return;x.st='ng';x.note=note||'もう一度 やってみよう';msSave();}
+function msUnok(k){if(calcOwner()!=='papa')return;var x=msS().d[k];if(!x||x.st!=='ok')return;if(!confirm(k.slice(5).replace('-','/')+' の マッスルを 承認前（確認待ち）に もどしますか？'))return;x.st='sub';delete x.okAt;msSave();}
+/* 🏁 テストモード：パパが ターゲットを 決める → 娘が 結果を 送る → パパが 合格なら ごほうび */
+function msTgSave(){if(calcOwner()!=='papa')return;var t=msS().t,tg={},ok=0;MS_EX.forEach(function(e){var v=parseInt((document.getElementById('msTg_'+e[0])||{}).value,10);if(v>0){tg[e[0]]=v;ok++;}});
+  if(!ok){alert('ターゲットの 回数を 入れてください');return;}t.tg=tg;t.tgAt=Date.now();delete t.res;t.st='';delete t.note;msSave();alert('テストの ターゲットを 決めました。娘の 画面に 出ます');}
+function msTestSend(){if(calcOwner()==='papa')return;var t=msS().t,r={},ok=1;MS_EX.forEach(function(e){if(!t.tg[e[0]])return;var v=parseInt((document.getElementById('msRs_'+e[0])||{}).value,10);if(!(v>=0))ok=0;r[e[0]]=v;});
+  if(!ok){alert('ぜんぶの 種目の 回数を 入れてね');return;}if(!confirm('この 結果で パパに 送る？'))return;t.res=r;t.st='sub';t.at=Date.now();delete t.note;msSave();showCheer('🏁 テストの 結果を 送ったよ！');
+  var body='ビカが マッスルテストの 結果を 送りました：'+MS_EX.filter(function(e){return t.tg[e[0]];}).map(function(e){return e[1]+' '+r[e[0]]+'/'+t.tg[e[0]]+'回';}).join('、')+'。ボードで 合格／もう一度 を 押してください。';
+  qbNotify('🏁 マッスルテストの 結果',body,{tab:'hw'});}
+function msTestPass(){if(calcOwner()!=='papa')return;var m=msS(),t=m.t;if(t.st!=='sub')return;var g=prompt('🎁 ごほうびの 中身（娘に 表示されます。あとで 決めるなら 空のまま）','');if(g===null)return;
+  m.rw.push({d:today(),tg:t.tg,res:t.res,g:g||'',got:0});m.cs=today();m.t={};msSave();try{burst(30,true,['🎁','💪','✨']);}catch(e){}}
+function msTestRetry(){if(calcOwner()!=='papa')return;var t=msS().t;if(t.st!=='sub')return;var note=prompt('ひとこと（娘に 表示されます）','おしい！ また ちょうせんしよう');if(note===null)return;t.st='ng';t.note=note||'また ちょうせんしよう';msSave();}
+function msGot(i){if(calcOwner()!=='papa')return;var r=msS().rw[i];if(!r)return;if(!r.g){var g=prompt('🎁 ごほうびの 中身','');if(g===null)return;r.g=g;}if(!confirm('「'+(r.g||'ごほうび')+'」を わたしましたか？'))return;r.got=1;r.gotAt=Date.now();msSave();}
+function msRowHTML(){if(!msS().on)return '';var x=msDay(),n=msSetN(),all=MS_EX.length*MS_SET,s=msStreak().n,pg=msProg(),t=msS().t;
+  var sub=x.st==='ok'?'今日 OK ✅ 🔥'+s+'日 連続':x.st==='sub'?'パパの 確認待ち（🔥'+s+'日 連続中）':x.st==='ng'?'やり直し：'+esc(x.note||''):'今日 '+n+'/'+all+'セット・🔥'+s+'日 連続'+(t.on?'・🏁テスト中':'（テストまで あと '+Math.max(0,MS_GOAL-pg)+'日）');
+  return '<div class="quest dt dn-row'+(x.st==='ok'?' done':'')+'" onclick="tabGo(\'hw\')"><div class="chk">'+(x.st==='ok'?'✓':x.st==='sub'?'⏳':'')+'</div><div>💪 マッスルコミット（4種目×'+MS_SET+'セット）<span class="dt-sub">'+sub+'</span></div></div>';}
+function msHTML(isPapa){var m=msS(),td=today(),x=msDay(),s=msStreak(),pg=msProg(),t=m.t,lock=(x.st==='sub'||x.st==='ok'),h='';
+  h+='<div class="phw-sub">💪 マッスル <span class="eb-cnt">毎日 4種目 × '+MS_SET+'セット（各'+MS_REP+'回）・パパの OK で 数える</span></div>';
+  h+='<div class="ms-st">🔥 <b>'+s.n+'</b>日 連続'+(s.p?'（確認待ち '+s.p+'日）':'')+'　ベスト '+_num(m.best)+'日</div>';
+  if(!t.on){var pct=Math.min(100,Math.round(pg/MS_GOAL*100));h+='<div class="v-bar"><div class="v-fill" style="width:'+pct+'%;background:linear-gradient(90deg,#ffb38a,#e0583a)"></div></div><div class="hw-tip">🏁 '+MS_GOAL+'日 連続で テストモード（あと '+Math.max(0,MS_GOAL-pg)+'日）。1日でも ぬけると 0 から</div>';}
+  h+='<div class="ms-list">'+MS_EX.map(function(e){var c=_num((x.s||{})[e[0]]);var b='';for(var i=0;i<MS_SET;i++)b+='<button class="ms-set'+(i<c?' on':'')+'"'+(isPapa||lock?' disabled':'')+' onclick="msTapSet(\''+e[0]+'\','+i+')">'+(i<c?'✓':(i+1))+'</button>';
+    return '<div class="ms-ex'+(c>=MS_SET?' ok':'')+'"><span class="ms-n">'+e[2]+' '+e[1]+' <small>'+MS_REP+'回</small></span><span class="ms-sets">'+b+'</span></div>';}).join('')+'</div>';
+  if(!isPapa){if(x.st==='ok')h+='<div class="hw-tip" style="font-weight:900">✅ 今日の マッスルは パパが OK！</div>';
+    else if(x.st==='sub')h+='<div class="hw-st">⏳ パパの 確認待ち</div>'+((x.nt&&x.nt!==1)?'<div class="hw-st ng">⚠️ パパに 通知できなかったよ。直接「マッスル やったよ」と 伝えてね</div>':'');
+    else{if(x.st==='ng')h+='<div class="hw-st ng">↩ やり直し：'+esc(x.note||'')+'</div>';h+='<button class="hw-ab" style="margin-top:6px;width:100%"'+(msAll()?'':' disabled')+' onclick="msCommit()">💪 パパに コミット'+(msAll()?'':'（ぜんぶ ✓ したら）')+'</button>';}}
+  else{var pend=Object.keys(m.d).sort().filter(function(k){return m.d[k]&&m.d[k].st==='sub';});
+    if(pend.length)h+='<div class="hw-tip">🔔 マッスルの 確認待ち</div>'+pend.map(function(k){return '<div class="ms-ap"><span>'+k.slice(5).replace('-','/')+' 4種目×'+MS_SET+'セット</span><button class="hw-ab" onclick="msOk(\''+k+'\')">OK</button><button class="hw-ab ng" onclick="msNg(\''+k+'\')">やり直し</button></div>';}).join('');
+    else if(x.st==='ok')h+='<div class="hw-tip">✅ 今日の 分は 承認ずみ <button class="hw-ab ng" style="margin-left:6px" onclick="msUnok(\''+td+'\')">取り消す</button></div>';
+    else h+='<div class="hw-tip">娘が 4種目 やって コミットすると、ここに OK／やり直し が 出ます</div>';}
+  if(t.on){h+='<div class="ms-test"><div class="ms-tt">🏁 テストモード <small>（'+MS_GOAL+'日 連続 達成！ '+(t.ud?String(t.ud).slice(5).replace('-','/'):'')+'）</small></div>';
+    var tg=t.tg||null;
+    if(isPapa){h+='<div class="hw-tip">'+(tg?'ターゲット（変えるときは 入れなおして 保存）':'🎯 テストの ターゲットを 決めてください（各種目 連続で 何回）')+'</div><div class="ms-tg">'+MS_EX.map(function(e){return '<label>'+e[2]+' '+e[1]+'<input id="msTg_'+e[0]+'" type="number" inputmode="numeric" min="1" value="'+(tg&&tg[e[0]]?tg[e[0]]:'')+'" placeholder="回"></label>';}).join('')+'</div><button class="hw-ab" onclick="msTgSave()">🎯 ターゲットを 決める</button>';
+      if(t.st==='sub'){var all=MS_EX.every(function(e){return !tg[e[0]]||_num(t.res[e[0]])>=tg[e[0]];});h+='<div class="hw-tip" style="font-weight:900">📝 結果：'+MS_EX.filter(function(e){return tg[e[0]];}).map(function(e){var r=_num(t.res[e[0]]);return e[1]+' '+r+'/'+tg[e[0]]+(r>=tg[e[0]]?'✅':'❌');}).join('・')+(all?'　ぜんぶ とどいた！':'')+'</div><div class="ms-ap"><button class="hw-ab" onclick="msTestPass()">🎁 合格（ごほうび）</button><button class="hw-ab ng" onclick="msTestRetry()">もう一度</button></div>';}}
+    else{if(!tg)h+='<div class="hw-tip">🎯 パパが テストの ターゲットを 決めるのを まってね</div>';
+      else if(t.st==='sub')h+='<div class="hw-st">⏳ 結果を 送ったよ。パパの 確認待ち</div>';
+      else{h+='<div class="hw-tip">🎯 ターゲット：'+MS_EX.filter(function(e){return tg[e[0]];}).map(function(e){return e[1]+' 連続'+tg[e[0]]+'回';}).join('・')+'<br>ぜんぶ とどいたら ごほうび！ できた 回数を 入れて 送ろう</div>'+(t.st==='ng'?'<div class="hw-st ng">↩ '+esc(t.note||'')+'</div>':'')
+        +'<div class="ms-tg">'+MS_EX.filter(function(e){return tg[e[0]];}).map(function(e){return '<label>'+e[2]+' '+e[1]+'（'+tg[e[0]]+'回）<input id="msRs_'+e[0]+'" type="number" inputmode="numeric" min="0" placeholder="できた回数"></label>';}).join('')+'</div><button class="hw-ab" onclick="msTestSend()">🏁 テストの 結果を 送る</button>';}}
+    h+='</div>';}
+  m.rw.forEach(function(r,i){if(r.got)return;h+='<div class="ms-rw">🎁 マッスルテスト 合格（'+r.d.slice(5).replace('-','/')+'）'+(r.g?'：<b>'+esc(r.g)+'</b>':'')+(isPapa?' <button class="hw-ab" onclick="msGot('+i+')">わたした</button>':'<br>パパから ごほうびを もらおう！')+'</div>';});
+  return h;}
 function phwLast(p){return (+p.max||20)*PHW_PP-1;}
 function phwFinished(){var p=phwS();return p.ng>phwLast(p)&&!p.items.some(function(x){return x.t!==5&&x.t!==6&&x.t!==7&&x.st!=='ok';});}
 var PHW_H=['①','②','③'],PHW_H2=['①〜④','⑤〜⑦'];
@@ -1836,7 +1910,7 @@ function phwNg(id){var it=phwFind(id);if(!it)return;var note=prompt('やり直�
 function phwUnok(id){var p=phwS(),it=phwFind(id);if(!it)return;rollover();if(it.t===6&&it.d>=ebDays(it.b)-1)delete ebS().done[it.b];if(it.okDate===today()&&_num(S.day.hwOk)>0)S.day.hwOk=_num(S.day.hwOk)-1;
   var lg=p.log&&p.log[today()];if(lg){var k=lg.indexOf(phwLabel(it));if(k>=0)lg.splice(k,1);}it.st='';delete it.okDate;save();maybeSync();render();}
 function phwOkToday(){var td=today();return phwS().items.filter(function(x){return x.st==='ok'&&x.okDate===td;}).length;}
-function renderPhw(){var el=document.getElementById('phwCard');if(!el)return;var p=phwS(),eb=ebS();if(!p.on&&!p.kz.on&&!eb.on&&!dnS().on&&!lbS().on){el.innerHTML='';return;}
+function renderPhw(){var el=document.getElementById('phwCard');if(!el)return;var p=phwS(),eb=ebS();if(!p.on&&!p.kz.on&&!eb.on&&!dnS().on&&!lbS().on&&!msS().on){el.innerHTML='';return;}
   var isPapa=(calcOwner()==='papa'),per=+S.cfg.hwPer||0,td=today(),pend=p.items.filter(function(x){return x.st==='sub'&&x.t!==6&&x.t!==7;}).length,okN=p.items.filter(function(x){return x.st==='ok'&&x.okDate===td&&x.t!==6&&x.t!==7;}).length;
   var row=function(it){var st=it.st||'',cls=st==='ok'?' done':st==='sub'?' sub':st==='ng'?' ng':'',box=st==='ok'?'✓':st==='sub'?(it.tx?'⌨️':'📷'):st==='ng'?'↩':'',info='',idq="'"+it.id+"'";
     if(st==='sub'){if(isPapa){var src=HWPH[it.ph];info='<div class="hw-act">'+(it.tx?'<span class="esy-txp" onclick="event.stopPropagation();esyTxView('+idq+')">⌨️ '+esc(it.tx.slice(0,70))+(it.tx.length>70?'…':'')+'</span>':src?'<img class="hw-th" src="'+src+'" onclick="event.stopPropagation();viewHwPhoto(\''+it.ph+'\')">':'<span class="hw-st">📷 写真を読み込み中…</span>')+'<button class="hw-ab" onclick="event.stopPropagation();phwOk('+idq+')">✅ OK</button><button class="hw-ab ng" onclick="event.stopPropagation();phwNg('+idq+')">↩ やり直し</button></div>'+ntfyLine(it.nt);}
@@ -1863,7 +1937,7 @@ function renderPhw(){var el=document.getElementById('phwCard');if(!el)return;var
     else if(!open&&eOk)body+='<div class="hw-tip" style="font-weight:900">✅ 今日の分は おわり！ つぎは あした</div>';
     if(!left.length&&!open)body+='<div class="hw-tip" style="font-weight:900">🎉 シャーロック・ホームズ '+EB_BOOKS.length+'冊 ぜんぶ読んだよ！</div>';
     ebSec='<div class="phw-sub">📚 英語の本 <span class="eb-cnt">読んだ本 '+nDone+'／'+EB_BOOKS.length+(ePend?' ・確認待ち '+ePend:'')+'</span></div>'+eTip+'<div class="hw-list">'+body+'</div>';}
-  var dnSec=dnS().on?dnHTML(isPapa):'',lbSec=lbS().on?lbHTML(isPapa,row):'';
+  var dnSec=(dnS().on?dnHTML(isPapa):'')+(msS().on?msHTML(isPapa):''),lbSec=lbS().on?lbHTML(isPapa,row):'';
   if(ebSec||lbSec||dnSec)html+='<div class="card hwcard phwcard ebcard"><div class="hw-h"><span>✨ ビカのセルフ宿題</span></div>'+ebSec+lbSec+dnSec+'</div>';
   if(eb.on||lbS().on||esyList().length)html+=esyCardHTML(isPapa);
   el.innerHTML=html;}
@@ -3694,7 +3768,7 @@ function heroLevelUp(before,after){var t0=heroTier(before),t1=heroTier(after),g=
   else{showCheer('⭐ ランクアップ！「'+g.cls+' '+heroRank(sub)+'」 '+heroStars(sub)+'　台座が'+['銅','銀','金','宝石'][Math.min(3,sub-1)]+'に！ 戦闘力 '+heroPower().toLocaleString());sWin();burst();}}
 function dtRowsHTML(){var l=dtList(),av=l.filter(function(x){return x.av;}),dn=av.filter(function(x){return x.done;}).length,tp=+S.cfg.taskPer||0;
   return '<div class="gq-h">✅ がんばりタスク<span>'+dn+' / '+av.length+'・自動で ✓</span></div>'+l.map(function(x){var sub=x.auto?(x.done?'ノルマ クリア！'+((S.cfg.bonusOn&&tp)?' +'+tp+'分':''):'語彙クエストのノルマで ✓'):(!x.av?'今日は宿題なし（数えない）':x.done?'今日OKが出たよ':'1つOKで ✓');
-    return '<div class="quest dt'+(x.done?' done':'')+(x.av?'':' off')+'"><div class="chk">'+(x.done?'✓':'')+'</div><div>'+x.e+' '+x.n+'<span class="dt-sub">'+sub+'</span></div></div>';}).join('')+dnRowHTML()+lbRowHTML();}
+    return '<div class="quest dt'+(x.done?' done':'')+(x.av?'':' off')+'"><div class="chk">'+(x.done?'✓':'')+'</div><div>'+x.e+' '+x.n+'<span class="dt-sub">'+sub+'</span></div></div>';}).join('')+dnRowHTML()+msRowHTML()+lbRowHTML();}
 /* がんばりタスク（毎日の3つ）の結果を、アバターの経験値（1つ +10）とシーズンのクリア（全部で1日クリア）に反映 */
 var _dtQuiet=false;
 function dtSync(){if(!S.season||!S.season.reward)return;var aw=S.day.dtxp=S.day.dtxp||{},ch=false,before=lv(S.me.xp);
@@ -3753,7 +3827,7 @@ function ntfyCache(t){try{if(t)localStorage.setItem('qb_ntfy',t);else localStora
 function ntfyTopic(){var t=(S.cfg.ntfyTopic||'').trim();if(!t){try{t=(localStorage.getItem('qb_ntfy')||'').trim();}catch(e){}}return t;}
 function ntfyRef(){try{return (SYNC.on&&SYNC.creds&&window.firebase)?firebase.database().ref('rooms/'+SYNC.creds.room+'/notify/topic'):null;}catch(e){return null;}}
 function ntfyPush(t){var r=ntfyRef();if(r){try{r.set(t||'');}catch(e){}}}
-function qbNotify(title,msg,opt){var t=ntfyTopic();_ntfyErr='';if(!t){_ntfyErr='通知先が未設定';return Promise.resolve(false);}if(!window.fetch){_ntfyErr='この端末は非対応';return Promise.resolve(false);}
+function qbNotify(title,msg,opt){var t=(opt&&opt.topic)||ntfyTopic();_ntfyErr='';if(!t){_ntfyErr='通知先が未設定';return Promise.resolve(false);}if(!window.fetch){_ntfyErr='この端末は非対応';return Promise.resolve(false);}
   opt=opt||{};var board=boardLink()+(opt.tab?'&tab='+opt.tab:''),click=opt.fl?flUrl():board;
   /* ボタン：通知タップ先とは別の行き先をボタンで出す（ファミリーリンク申請のときは「ボードをひらく」） */
   var acts=opt.fl?('view, 📋 ボードをひらく, '+board+'; view, 📱 ファミリーリンク, '+flUrl()):('view, 📋 ボードをひらく, '+board);
@@ -3972,7 +4046,7 @@ function render(){
   dl.addEventListener('contextmenu',e=>e.preventDefault());
 })();
 function fillExport(){document.getElementById('d_export').value=cfgExport();}
-function dadOpen(){try{gdOvList();}catch(e){}try{var _e=ebS(),_b=document.getElementById('d_ebBook'),_r=ebReading();_b.innerHTML='<option value="-1">（娘が一覧から選ぶ）</option>'+EB_BOOKS.map(function(b,i){return '<option value="'+i+'">'+b[0]+'（'+ebPages(i)+'ページ・'+ebDays(i)+'日）</option>';}).join('');_b.value=String(_r);ebPick();var _o=ebOpen()[0];document.getElementById('d_ebDay').value=String(_o?_o.d:_e.d);document.getElementById('d_ebOn').checked=!!_e.on;document.getElementById('d_dnOn').checked=!!dnS().on;document.getElementById('d_lbOn').checked=!!lbS().on;document.getElementById('d_ebDoneList').innerHTML=EB_BOOKS.map(function(b,i){return '<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="d_ebDone'+i+'" style="width:auto"'+(_e.done[i]?' checked':'')+'> '+b[0]+'</label>';}).join('');}catch(e){}try{var _t=tkgS();document.getElementById('d_tkgOn').checked=!!_t.on;document.getElementById('d_tkgList').value=_t.list.join('\n');var _ms=document.getElementById('d_mpMS');if(_ms)_ms.innerHTML=mpStartOpts('m');}catch(e){}try{var _k=phwS().kz,_s=document.getElementById('d_kzNext');_s.innerHTML=KZ_T.map(function(t,i){return '<option value="'+i+'">'+kzName(i)+'</option>';}).join('');_s.value=String(Math.min(_k.ng,KZ_T.length-1));document.getElementById('d_kzOn').checked=!!_k.on;document.getElementById('d_kzBook').value=_k.book||'';document.getElementById('d_kzN').value=String(_k.n||2);}catch(e){}try{var _p=phwS();document.getElementById('d_phwOn').checked=!!_p.on;document.getElementById('d_phwBook').value=_p.book||'';var _q=phwPg(_p.ng);document.getElementById('d_phwKai').value=_q.k;document.getElementById('d_phwHalf').value=String(_q.i);document.getElementById('d_phwMax').value=_p.max||20;}catch(e){}try{var _cd=document.getElementById('d_clDate');_cd.value=yesterday();_cd.max=yesterday();document.getElementById('d_clLv').value=String(clLevel(yesterday()));_cd.onchange=function(){document.getElementById('d_clLv').value=String(clLevel(_cd.value));};}catch(e){}
+function dadOpen(){try{gdOvList();}catch(e){}try{var _e=ebS(),_b=document.getElementById('d_ebBook'),_r=ebReading();_b.innerHTML='<option value="-1">（娘が一覧から選ぶ）</option>'+EB_BOOKS.map(function(b,i){return '<option value="'+i+'">'+b[0]+'（'+ebPages(i)+'ページ・'+ebDays(i)+'日）</option>';}).join('');_b.value=String(_r);ebPick();var _o=ebOpen()[0];document.getElementById('d_ebDay').value=String(_o?_o.d:_e.d);document.getElementById('d_ebOn').checked=!!_e.on;document.getElementById('d_dnOn').checked=!!dnS().on;document.getElementById('d_msOn').checked=!!msS().on;document.getElementById('d_lbOn').checked=!!lbS().on;document.getElementById('d_ebDoneList').innerHTML=EB_BOOKS.map(function(b,i){return '<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="d_ebDone'+i+'" style="width:auto"'+(_e.done[i]?' checked':'')+'> '+b[0]+'</label>';}).join('');}catch(e){}try{var _t=tkgS();document.getElementById('d_tkgOn').checked=!!_t.on;document.getElementById('d_tkgList').value=_t.list.join('\n');var _ms=document.getElementById('d_mpMS');if(_ms)_ms.innerHTML=mpStartOpts('m');}catch(e){}try{var _k=phwS().kz,_s=document.getElementById('d_kzNext');_s.innerHTML=KZ_T.map(function(t,i){return '<option value="'+i+'">'+kzName(i)+'</option>';}).join('');_s.value=String(Math.min(_k.ng,KZ_T.length-1));document.getElementById('d_kzOn').checked=!!_k.on;document.getElementById('d_kzBook').value=_k.book||'';document.getElementById('d_kzN').value=String(_k.n||2);}catch(e){}try{var _p=phwS();document.getElementById('d_phwOn').checked=!!_p.on;document.getElementById('d_phwBook').value=_p.book||'';var _q=phwPg(_p.ng);document.getElementById('d_phwKai').value=_q.k;document.getElementById('d_phwHalf').value=String(_q.i);document.getElementById('d_phwMax').value=_p.max||20;}catch(e){}try{var _cd=document.getElementById('d_clDate');_cd.value=yesterday();_cd.max=yesterday();document.getElementById('d_clLv').value=String(clLevel(yesterday()));_cd.onchange=function(){document.getElementById('d_clLv').value=String(clLevel(_cd.value));};}catch(e){}
   document.getElementById('d_meName').value=S.me.name;document.getElementById('d_meEmoji').value=S.me.emoji;
   document.getElementById('d_paName').value=S.pa.name;document.getElementById('d_paEmoji').value=S.pa.emoji;
   document.getElementById('d_fixed').value=S.cfg.fixed.join('\n');
@@ -4035,13 +4109,13 @@ function restoreAuto(){var b;try{b=JSON.parse(localStorage.getItem('qb_backup')|
 function restoreUndo(){var u;try{u=JSON.parse(localStorage.getItem('qb_undo')||'null');}catch(e){}if(!u||!u.s){alert('取り消せる操作がありません');return;}if(!confirm('直前の状態（'+_fmtTs(u.t)+'）に戻します。よろしいですか？'))return;if(restoreFrom(u.s)){alert('直前の状態に戻しました');dadClose();}}
 
 /* ---- two-device sync (Firebase Realtime DB) ---- */
-function snapshotState(){return {me:S.me,pa:S.pa,cfg:S.cfg,season:S.season,day:S.day,prog:S.prog,rewards:S.rewards,history:S.history,photoDays:S.photoDays,reactions:S.reactions,papaHistory:S.papaHistory,homework:S.homework,phw:S.phw,bank:S.bank,hwAllSig:S.hwAllSig,bonusLog:S.bonusLog,clog:S.clog,clp:S.clp,kj:S.kj,rd:S.rd,cday:S.cday,kse:S.kse,cfgVer:S.cfgVer,gd:S.gd,ksPa:S.ksPa,tkg:S.tkg,dbg:S.dbg,clman:S.clman,clt:S.clt,dn:S.dn,esy:S.esy,lb:S.lb,mem:S.mem,ntlog:S.ntlog,ky:S.ky};}
+function snapshotState(){return {me:S.me,pa:S.pa,cfg:S.cfg,season:S.season,day:S.day,prog:S.prog,rewards:S.rewards,history:S.history,photoDays:S.photoDays,reactions:S.reactions,papaHistory:S.papaHistory,homework:S.homework,phw:S.phw,bank:S.bank,hwAllSig:S.hwAllSig,bonusLog:S.bonusLog,clog:S.clog,clp:S.clp,kj:S.kj,rd:S.rd,cday:S.cday,kse:S.kse,cfgVer:S.cfgVer,gd:S.gd,ksPa:S.ksPa,tkg:S.tkg,dbg:S.dbg,clman:S.clman,clt:S.clt,dn:S.dn,esy:S.esy,lb:S.lb,mem:S.mem,ntlog:S.ntlog,ky:S.ky,ms:S.ms};}
 /* 2026-11-22：同期の巻き戻し対策。
    以前は「最後に送った端末の状態で全部上書き」だったので、しばらく通信が切れていた端末（古い状態のまま）が
    日付が変わった時などに自動で送信すると、ほかの端末の新しい記録（パパの宿題のOKなど）が消えていた。
    いまは「前回そろった状態（base）」と「サーバーの今」と「この端末の今」をくらべ、変わった所だけを合わせて送る（3方向マージ）。
    送信はトランザクション（サーバーの最新を見てから書く仕組み）で行うので、古い状態で上書きできない。 */
-var SKEYS=['me','pa','cfg','season','day','prog','rewards','history','photoDays','reactions','papaHistory','homework','phw','bank','hwAllSig','bonusLog','clog','clp','kj','rd','cday','kse','cfgVer','gd','ksPa','tkg','dbg','clman','clt','dn','esy','lb','mem','ntlog','ky'];
+var SKEYS=['me','pa','cfg','season','day','prog','rewards','history','photoDays','reactions','papaHistory','homework','phw','bank','hwAllSig','bonusLog','clog','clp','kj','rd','cday','kse','cfgVer','gd','ksPa','tkg','dbg','clman','clt','dn','esy','lb','mem','ntlog','ky','ms'];
 function _sEmp(x){return x===undefined||x===null||(typeof x==='object'&&(Array.isArray(x)?x.length===0:Object.keys(x).length===0));}
 function _sObj(x){return !!x&&typeof x==='object'&&!Array.isArray(x);}
 function _sEq(a,b){if(a===b)return true;if(_sEmp(a)&&_sEmp(b))return true;if(!a||!b||typeof a!=='object'||typeof b!=='object')return false;
