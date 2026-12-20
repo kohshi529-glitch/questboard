@@ -45,6 +45,7 @@ window.QB_APP='keisan';
       if(pc||pl){if(dpc===dpl){var pm={},pk,a1=(pc&&pc.m)||{},a2=(pl&&pl.m)||{};for(pk in a1)pm[pk]=a1[pk];for(pk in a2)pm[pk]=Math.max(num(pm[pk]),num(a2[pk]));m.perf={d:(pc||pl).d,m:pm};}else m.perf=(dpc>dpl)?pc:pl;}
       var fb={};for(k in m.best){if(del[k]!=null&&m.best[k]===del[k])continue;fb[k]=m.best[k];}m.best=fb;
       var bc=ck.pbs,bl2=ls.pbs,dbc=dnum(bc&&bc.d),dbl=dnum(bl2&&bl2.d);if(bc||bl2){if(dbc===dbl){var kk={},q1;for(q1 in ((bc&&bc.k)||{}))kk[q1]=1;for(q1 in ((bl2&&bl2.k)||{}))kk[q1]=1;m.pbs={d:(bc||bl2).d,n:Math.max(num(bc&&bc.n),num(bl2&&bl2.n)),k:kk};}else m.pbs=(dbc>dbl)?bc:bl2;}
+      var rc=ck.rv,rl=ls.rv,drc=dnum(rc&&rc.d),drl=dnum(rl&&rl.d);if(rc||rl)m.rv=(drc===drl)?{d:(rc||rl).d,n:Math.max(num(rc&&rc.n),num(rl&&rl.n))}:((drc>drl)?rc:rl); /* リバイブの 回数 */
       var hm=mergeHistK(ck.hist,ls.hist);if(hm)m.hist=hm;var pm2=mergePbl(ck.pbl,ls.pbl);if(pm2)m.pbl=pm2;
       cur.keisan=m;return cur;
     },function(){if(!adopt)return;try{localStorage.setItem('keisan_stats',JSON.stringify(adopt.k));localStorage.setItem('qb_kep_'+r,String(adopt.ep));}catch(e){}
@@ -145,6 +146,15 @@ window.QB_APP='keisan';
   .ans{min-width:180px;min-height:84px;padding:8px 28px;border:3px solid var(--line2);border-radius:18px;background:var(--card);font-family:var(--disp);font-weight:700;font-size:clamp(46px,8vw,68px);color:var(--accent-d);display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
   .ans.ok{border-color:var(--good);background:var(--good-flash)}
   .ans.ng{border-color:var(--bad);background:var(--bad-soft)}
+  /* リバイブ（まちがえた しゅんかんに 2秒だけ 出る） */
+  .rvbox{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translateX(-50%);z-index:50;width:min(92vw,420px);background:#fff;border:3px solid #ff6b81;border-radius:22px;box-shadow:0 10px 30px rgba(255,80,110,.35);padding:12px 14px 10px;text-align:center;animation:rvpop .25s ease-out}
+  @keyframes rvpop{from{transform:translateX(-50%) scale(.6);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+  .rvbox .rvh{display:flex;justify-content:center;gap:6px;margin-bottom:4px}
+  .rvbox .rvh button{font-size:40px;line-height:1;border:0;background:none;padding:2px;cursor:pointer;animation:rvbeat .6s ease-in-out infinite alternate}
+  @keyframes rvbeat{from{transform:scale(1)}to{transform:scale(1.18)}}
+  .rvbox .rvt{font-family:var(--disp);font-weight:900;font-size:19px;color:#e0405e}
+  .rvbox .rvc{font-weight:900;font-size:15px;color:var(--ink-soft);margin-top:2px}
+  .rvbox .rvbar{height:6px;border-radius:3px;background:#ffe0e6;margin-top:6px;overflow:hidden}.rvbox .rvbar i{display:block;height:100%;background:#ff6b81;width:100%}
   .ngmsg{min-height:22px;font-size:15px;font-weight:800;color:var(--bad)}
   .pad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,clamp(62px,10.5vh,92px));gap:12px}
   .key{border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:16px;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:700;font-size:38px;cursor:pointer;box-shadow:var(--shadow);font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -282,6 +292,7 @@ window.QB_APP='keisan';
       <span class="timer" id="timer">0:00</span>
     </div>
     <div class="track"><div class="f" id="track"></div></div>
+    <div class="rvbox" id="rvbox" hidden></div>
     <div class="playmid">
     <div class="qbox">
       <div class="q" id="q">7 × 8 =</div>
@@ -481,10 +492,26 @@ function submit(){
     setTimeout(nextProblem,320);
   }else{
     a.classList.add('ng');
-    document.getElementById('ngmsg').textContent='せいかい：'+problems[pi].ans;
-    setTimeout(nextProblem,1100);
+    if(inMode!=='note'&&rvOffer())return; /* ❤️ が あれば 2秒 まつ（答えは まだ 見せない） */
+    rvMiss();
   }
 }
+function rvMiss(){document.getElementById('ngmsg').textContent='せいかい：'+problems[pi].ans;setTimeout(nextProblem,1100);}
+/* 2026-12-20 娘の要望（パパ経由）：リバイブ。押しまちがい・うっかりで まちがえたら、その日 計算の ベスト更新で ためた 分（1回分＝❤️1つ）を 使って、
+   まちがいを なかった ことにして 同じ 問題から つづけられる（それまでの 正解は そのまま）。❤️は 最大5つ 表示。2秒 以内に ❤️を 押す。
+   使った 回数は stats.rv={d,n}。クエストボードの「ゲット中」の 分から ひかれる（1つ＝ベスト更新 1回分の 分） */
+var RV_MS=2000,_rv=null;
+function rvCfg(){var c={};try{c=(JSON.parse(localStorage.getItem('questboard_v3')||'{}')||{}).cfg||{};}catch(e){}return {on:!!c.bonusOn,per:+c.pbPer||0};}
+function rvUsed(){return (stats.rv&&stats.rv.d===todayStr())?(+stats.rv.n||0):0;}
+function rvHearts(){var c=rvCfg();if(!c.on||!c.per)return 0;var pb=(stats.pbs&&stats.pbs.d===todayStr())?(+stats.pbs.n||0):0;return Math.max(0,pb-rvUsed());}
+function rvClear(){if(_rv){clearTimeout(_rv.t);clearInterval(_rv.iv);_rv=null;}var b=document.getElementById('rvbox');if(b){b.hidden=true;b.innerHTML='';}}
+function rvOffer(){var n=rvHearts();if(n<=0)return false;rvClear();var b=document.getElementById('rvbox'),k=Math.min(5,n),per=rvCfg().per,t0=Date.now(),h='';
+  for(var i=0;i<k;i++)h+='<button onclick="rvUse()" aria-label="リバイブ">❤️</button>';
+  b.innerHTML='<div class="rvh">'+h+'</div><div class="rvt">リバイブできるよ。押す？</div><div class="rvc"><span id="rvsec">2</span>　（❤️1つ＝'+per+'分・のこり '+n+'つ）</div><div class="rvbar"><i id="rvbar"></i></div>';b.hidden=false;
+  _rv={t:setTimeout(function(){rvClear();rvMiss();},RV_MS),iv:setInterval(function(){var l=Math.max(0,RV_MS-(Date.now()-t0)),s=document.getElementById('rvsec'),r=document.getElementById('rvbar');if(s)s.textContent=Math.ceil(l/1000);if(r)r.style.width=(l/RV_MS*100)+'%';},50)};
+  return true;}
+function rvUse(){if(!_rv)return;rvClear();var td=todayStr();stats.rv={d:td,n:rvUsed()+1};saveStats();
+  showProblem();var g=document.getElementById('ngmsg');if(g){g.textContent='❤️ リバイブ！ もう一度 どうぞ';g.style.color='#e0405e';setTimeout(function(){if(g.textContent.indexOf('リバイブ')>=0)g.textContent='';g.style.color='';},1400);}}
 function nextProblem(){pi++;if(pi>=SZ){finish();}else{showProblem();}}
 function finish(){
   if(timerId)clearInterval(timerId);vStop();
@@ -522,7 +549,7 @@ function finish(){
 }
 function again(){start(mode);}
 function goHome(){show('home');document.getElementById('h1').textContent='計算クエスト ⚡';renderHome();window.scrollTo(0,0);}
-function quit(){if(timerId)clearInterval(timerId);vStop();goHome();}
+function quit(){rvClear();if(timerId)clearInterval(timerId);vStop();goHome();}
 
 /* ---- 🎤 声で答えるモード（2026-11-28 娘の要望）----
    端末の音声認識（Chrome の webkitSpeechRecognition・日本語）で、言った数を読み取る。

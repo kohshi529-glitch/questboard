@@ -522,6 +522,7 @@
   .kiroku-link{display:block;margin:10px auto 0;width:max-content;max-width:100%;padding:7px 16px;border-radius:999px;background:#fff;border:2px solid #3b6fe0;color:#3b6fe0;font-weight:900;font-size:.82rem;text-decoration:none}
   .task-pb{margin:-10px 0 18px;padding:8px 10px;border-radius:12px;background:#fff6d6;border:1.5px dashed #e0a800;color:#7a5600;font-size:.8rem;font-weight:800;text-align:center;line-height:1.5}
   .task-pb b{color:#c25e00}
+  .c-hearts{font-size:1.25rem;letter-spacing:2px;white-space:nowrap}.c-hearts b{font-size:1rem;color:#e0405e;margin-left:2px}
   .c-pb{margin:8px 0 2px;padding:7px 10px;border-radius:12px;background:#fff6d6;border:1.5px dashed #e0a800;color:#7a5600;font-size:.78rem;font-weight:800;text-align:center;line-height:1.45}
   .c-pb b{color:#c25e00}
   .c-grid{display:grid;grid-template-columns:auto 1fr 1fr 1fr 1fr;gap:5px 6px;align-items:center}
@@ -2009,7 +2010,7 @@ function renderCalc(){
   var cap=any?'⏱️ ベストタイム（1セット全問正解）':'まだ記録なし — 全問正解でベストが載るよ！';
   var _cday=(function(d){if(!d)return '';var p=(''+d).split('-');return p.length>=3?(p[1]+'/'+p[2]):'';})(childK&&childK.date);
   var _clast=(childK&&childK.ts)?fmtLast(childK.ts):_cday,_clh=_clast?'<div style="font-size:12px;color:var(--ink-faint);font-weight:700;margin-top:8px;text-align:center">娘の最終学習：'+_clast+'</div>':'';
-  var _pp=+((S.cfg||{}).pbPer)||0,_pbn=qbPbToday(),_pbh=((S.cfg||{}).bonusOn&&_pp)?'<div class="c-pb">🏆 全問正解でベストタイム更新したら<br>📱 <b>＋'+_pp+'分</b> お願いできるよっ！'+(_pbn?'<br>きょうは '+_pbn+'回 更新 → <b>＋'+(_pbn*_pp)+'分</b> ゲット中✨':'')+'</div>':'';
+  var _pp=+((S.cfg||{}).pbPer)||0,_pbn=qbPbToday(),_rvn=qbRvToday(),_net=Math.max(0,_pbn-_rvn),_pbh=((S.cfg||{}).bonusOn&&_pp)?'<div class="c-pb">🏆 全問正解でベストタイム更新したら<br>📱 <b>＋'+_pp+'分</b> お願いできるよっ！'+(_pbn?'<br>きょうは '+_pbn+'回 更新 → <b>＋'+(_net*_pp)+'分</b> ゲット中✨'+(_rvn?'<br><span style="font-size:.85em">（❤️リバイブ '+_rvn+'回で −'+(_rvn*_pp)+'分）</span>':''):'')+'<div style="margin-top:4px">'+calcHearts(_net)+'</div><div style="font-size:.78em;opacity:.8">'+(_net?'❤️ 1つで まちがえた 問題を 1回 リバイブできるよ':'ベストを 更新すると ❤️が たまるよ（リバイブ用）')+'</div></div>':'';
   el.innerHTML='<div class="card ccard"><div class="c-h"><span>⚡ 計算クエスト</span><span class="c-count">今日 '+today+' 問</span></div>'
     +'<div class="c-cap">'+cap+'</div>'+grid+_pbh+_clh
     +'<div style="font-size:12px;font-weight:700;color:#5a6a8a;margin-top:8px;line-height:1.55;text-align:center">🎯 コミットライン：➕➖✖️➗🎲 を <b>'+CALC_DLBL[+S.cfg.calcDiff||0]+'</b>で 全問正解<br>🌱 やさしいは れんしゅう用（数えない）／やさふつ＝やさしいと ふつうが 半分ずつ</div>'
@@ -2468,6 +2469,12 @@ function qbNewToday(key){var ks=qbKStat(key);if(ks)return ks.today||0;var st=_ls
 function qbCalcPerfToday(){var rem=SYNC.astatRemote||{},cache=_lsGet('qb_appstats')||{},p=null;
   [rem.child&&rem.child.keisan,rem.keisan,cache.child&&cache.child.keisan,cache.keisan,(calcOwner()==='child')?_lsGet('keisan_stats'):null].forEach(function(k){if(k&&k.perf)p=mergePerf(p,k.perf);});
   return (p&&p.d===qbTodayStr())?(p.m||{}):{};}
+/* 2026-12-20 計算の リバイブ（❤️）を 使った 回数。ベスト更新の 分から ひく */
+function qbRvToday(){var rem=SYNC.astatRemote||{},cache=_lsGet('qb_appstats')||{},p=null;
+  [rem.child&&rem.child.keisan,rem.keisan,cache.child&&cache.child.keisan,cache.keisan,(calcOwner()==='child')?_lsGet('keisan_stats'):null].forEach(function(k){if(k&&k.rv)p=mergePbs(p,k.rv);});
+  return (p&&p.d===qbTodayStr())?_num(p.n):0;}
+function qbPbNet(){return Math.max(0,qbPbToday()-qbRvToday());}
+function calcHearts(n){var h='';for(var i=0;i<5;i++)h+=i<n?'❤️':'🤍';return '<span class="c-hearts">'+h+(n>5?'<b>＋</b>':'')+'</span>';}
 function qbPbToday(){var rem=SYNC.astatRemote||{},cache=_lsGet('qb_appstats')||{},p=null;
   [rem.child&&rem.child.keisan,rem.keisan,cache.child&&cache.child.keisan,cache.keisan,(calcOwner()==='child')?_lsGet('keisan_stats'):null].forEach(function(k){if(k&&k.pbs)p=mergePbs(p,k.pbs);});
   return (p&&p.d===qbTodayStr())?_num(p.n):0;}
@@ -3568,6 +3575,7 @@ function renderRules(){renderCalRule();var el=document.getElementById('rulesCard
     +'<tr><td>📒 宿題 1つ（先生の宿題・<img class="pface" src="./papa-face.png" alt="">パパの宿題　写真→パパOK）</td><td class="mn">'+m(c.hwPer)+'</td></tr>'
     +'<tr><td>📘 語彙トレ（毎日タスク）</td><td class="mn">'+m(c.taskPer)+'</td></tr>'
     +'<tr><td>⚡ 計算ベスト更新 1回</td><td class="mn">'+m(c.pbPer)+'</td></tr>'
+    +'<tr><td>❤️ 計算の リバイブ 1回（まちがえた 問題を なかった ことに。ベスト更新で ためた 分から 使う・2秒 以内に ❤️を 押す）</td><td class="mn">'+(bon&&+c.pbPer?'−'+(+c.pbPer)+'分':'–')+'</td></tr>'
     +(kon?'<tr><td>✍️ 漢字 正解か直しOK 1字</td><td class="mn">'+m(c.kanjiPer)+'</td></tr><tr><td>✍️ 漢字 1パート（10字）クリア</td><td class="mn">'+m(c.kanjiAll)+'</td></tr>':'')+'</table>';
   var t3='<table class="rl-t"><tr><th>できたこと</th><th>⭐ 経験値</th></tr>'
     +'<tr><td>⭐ がんばりクエスト 1つ</td><td class="mn">+10</td></tr>'
@@ -3596,7 +3604,7 @@ function bonusDay(){var b=(S.day&&S.day.date===today()&&S.day.bonus)||{};return 
 function hwOkFromItems(){var td=today(),n=0;function c(it){if(it&&it.st==='ok'&&it.okDate===td)n++;}(S.homework||[]).forEach(c);((S.tkg&&S.tkg.items)||[]).forEach(c);
   var p=S.phw||{},pi=0;((p.items)||[]).forEach(function(it){if(it&&it.st==='ok'&&it.okDate===td)pi++;});var pl=((p.log||{})[td]||[]).length;return n+Math.max(pi,pl);}
 function bonusHw(){var d=(S.day&&S.day.date===today())?S.day:{};return {n:Math.max(_num(d.hwOk),hwOkFromItems())+kyHwToday(),all:!!d.hwAll};}
-function bonusEarned(n,all){if(!S.cfg.bonusOn)return 0;var w=bonusHw();return n*(+S.cfg.bonusPer||0)+w.n*(+S.cfg.hwPer||0)+qbPbToday()*(+S.cfg.pbPer||0)+dtGoiN()*(+S.cfg.taskPer||0)+qbKanjiToday().min;}
+function bonusEarned(n,all){if(!S.cfg.bonusOn)return 0;var w=bonusHw();return n*(+S.cfg.bonusPer||0)+w.n*(+S.cfg.hwPer||0)+qbPbNet()*(+S.cfg.pbPer||0)+dtGoiN()*(+S.cfg.taskPer||0)+qbKanjiToday().min;}
 /* がんばりタスク（娘の今日のタスク）の達成数 */
 function taskBonusMemo(){var tp=+S.cfg.taskPer||0;if(!S.cfg.bonusOn||!tp)return '';var n=qbTaskDone();
   return '<div class="task-pb">📱 がんばりタスクを1つ達成するごとに <b>＋'+tp+'分</b> お願いできるよっ！'+(n?'<br>きょうは '+n+'個 達成 → <b>＋'+(n*tp)+'分</b> ゲット中✨':'')+'</div>';}
@@ -3694,7 +3702,7 @@ function dtCardHTML(){var l=dtList(),tp=+S.cfg.taskPer||0,av=l.filter(function(x
       return '<div class="quest dt'+(x.done?' done':'')+(x.av?'':' off')+'"'+(x.self?' onclick="dtToggle()"':'')+'><div class="chk">'+(x.done?'✓':'')+'</div><div>'+x.e+' '+x.n+'<span class="dt-sub">'+sub+'</span></div></div>';}).join('')
     +'<div class="dt-note">宿題は1つOKごとに カレンダーの「プラス」1つ（🌈2つ・💜3つ・👑4つ＋②か③コンプ・🦄②③ぜんぶコンプ）。⭐ がんばりクエストは、アバターのレベルアップ用だよ</div></div>';}
 function qbTaskDone(){try{if(!meReady())return 0;return meQuests().filter(function(q){return S.day.me[q.key];}).length;}catch(e){return 0;}}
-function bonusBreak(n,all){var w=bonusHw(),p=[];if(w.n)p.push('宿題 '+w.n+'つ +'+(w.n*(+S.cfg.hwPer||0))+'分');if(n)p.push('コミットライン '+n+'つ +'+(n*(+S.cfg.bonusPer||0))+'分');var pb=qbPbToday();if(pb&&+S.cfg.pbPer)p.push('計算ベスト更新 '+pb+'回 +'+(pb*(+S.cfg.pbPer))+'分');if(dtGoiN()&&+S.cfg.taskPer)p.push('語彙トレ +'+(+S.cfg.taskPer)+'分');var kj=qbKanjiToday();if(kj.min)p.push('漢字 '+(kj.c?'正解'+kj.c:'')+(kj.c&&kj.f?'・':'')+(kj.f?'直し'+kj.f:'')+(kj.d?(kj.c||kj.f?'・':'')+'パートクリア'+kj.d+'回':'')+' +'+kj.min+'分');return p.join('・');}
+function bonusBreak(n,all){var w=bonusHw(),p=[];if(w.n)p.push('宿題 '+w.n+'つ +'+(w.n*(+S.cfg.hwPer||0))+'分');if(n)p.push('コミットライン '+n+'つ +'+(n*(+S.cfg.bonusPer||0))+'分');var pb=qbPbToday(),rvn=qbRvToday(),pbn=Math.max(0,pb-rvn);if(pb&&+S.cfg.pbPer)p.push('計算ベスト更新 '+pb+'回'+(rvn?'（リバイブ '+rvn+'回 ひく）':'')+' +'+(pbn*(+S.cfg.pbPer))+'分');if(dtGoiN()&&+S.cfg.taskPer)p.push('語彙トレ +'+(+S.cfg.taskPer)+'分');var kj=qbKanjiToday();if(kj.min)p.push('漢字 '+(kj.c?'正解'+kj.c:'')+(kj.c&&kj.f?'・':'')+(kj.f?'直し'+kj.f:'')+(kj.d?(kj.c||kj.f?'・':'')+'パートクリア'+kj.d+'回':'')+' +'+kj.min+'分');return p.join('・');}
 function bonusLogSet(e,g){S.bonusLog=S.bonusLog||{};S.bonusLog[today()]={e:e,g:g};var ks=Object.keys(S.bonusLog).sort();while(ks.length>400)delete S.bonusLog[ks.shift()];}
 /* ===== 📱 スマホ時間の貯金：解放しなかった分は次の日に持ちこす =====
    S.bank={m:その日の朝の貯金(分), d:日付}。日付が変わるとき「朝の貯金＋その日たまった分−解放した分」を次の日の貯金にする */
@@ -4155,7 +4163,7 @@ function mergeKeisan(a,b){
   else{res.date=b.date;res.today=_num(b.today);res.lastAcc=b.lastAcc;}
   res.ts=Math.max(_num(a.ts),_num(b.ts));
   var pf=mergePerf(a.perf,b.perf);if(pf)res.perf=pf;
-  var pb=mergePbs(a.pbs,b.pbs);if(pb)res.pbs=pb;
+  var pb=mergePbs(a.pbs,b.pbs);if(pb)res.pbs=pb;var rv=mergePbs(a.rv,b.rv);if(rv)res.rv=rv;
   var hm=mergeDayMax(a.hist,b.hist);if(hm)res.hist=hm;
   var pl=mergePbl(a.pbl,b.pbl);if(pl)res.pbl=pl;
   return res;
