@@ -45,7 +45,7 @@
   .chart text{font-family:inherit;fill:var(--soft);font-size:10px;font-weight:700}
   .tip{position:absolute;pointer-events:none;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:6px 9px;font-size:.75rem;font-weight:800;line-height:1.45;white-space:nowrap;box-shadow:2px 3px 0 rgba(0,0,0,.08);z-index:5;display:none}
   .tip .sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
-  .bgrid{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:5px;align-items:center}
+  .bgrid{display:grid;grid-template-columns:auto 1fr 1fr 1fr 1fr;gap:5px;align-items:center}
   .bgrid .gh{font-size:.7rem;font-weight:900;color:var(--soft);text-align:center}
   .bgrid .rl{font-size:.8rem;font-weight:900;white-space:nowrap;padding-right:4px}
   .bgrid .bc{background:#fff;border:1.5px solid var(--line);border-radius:10px;text-align:center;padding:4px 2px;min-width:0}
@@ -94,8 +94,8 @@ var RANGE='nov';
 var D=null; /* 読み込んだデータ */
 var WD=['日','月','火','水','木','金','土'];
 var MODES=[['add','➕','たし'],['sub','➖','ひき'],['mul','✖️','かけ'],['div','➗','わり'],['mix','🎲','ミックス']];
-var DIFF=['やさしい','ふつう','むずかしい'];
-var DIFF_S=['やさ','ふつう','むず'];
+var DIFF=['やさしい','ふつう','むずかしい','やさふつ'],DORD=[0,3,1,2];
+var DIFF_S=['やさ','ふつう','むず','やさふつ'];
 
 function num(x){x=+x;return isFinite(x)?x:0;}
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
@@ -214,8 +214,8 @@ function render(){
   h+='<div class="card"><h2>⚡ 計算：毎日 正解した問題数</h2><p class="note">⭐ はベスト更新した日'+(D.calcStart?'':'（記録はこれから始まります）')+'</p><div class="chart" id="chCalc"></div></div>';
   /* ベスト表 */
   var latestByKey={};C.plog.forEach(function(p){if(!latestByKey[p.k])latestByKey[p.k]=p;});
-  var g='<div class="bgrid"><div></div>'+DIFF_S.map(function(x){return '<div class="gh">'+x+'</div>';}).join('');
-  MODES.forEach(function(m){g+='<div class="rl">'+m[1]+' '+m[2]+'</div>';[0,1,2].forEach(function(di){var key=m[0]+di,b=C.best[key],lp=latestByKey[key];
+  var g='<div class="bgrid"><div></div>'+DORD.map(function(i){return '<div class="gh">'+DIFF_S[i]+'</div>';}).join('');
+  MODES.forEach(function(m){g+='<div class="rl">'+m[1]+' '+m[2]+'</div>';DORD.forEach(function(di){var key=m[0]+di,b=C.best[key],lp=latestByKey[key];
     var inR=lp&&dkey(new Date(lp.t))>=first;
     g+=(b==null)?'<div class="bc none"><b>–</b><span>&nbsp;</span></div>':'<div class="bc'+(inR?' new':'')+'"><b>'+ft(b)+'</b><span>'+(lp&&lp.s===b?md(dkey(new Date(lp.t)))+' 更新':'それ以前')+'</span></div>';});});
   g+='</div>';

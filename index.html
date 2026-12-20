@@ -524,7 +524,7 @@
   .task-pb b{color:#c25e00}
   .c-pb{margin:8px 0 2px;padding:7px 10px;border-radius:12px;background:#fff6d6;border:1.5px dashed #e0a800;color:#7a5600;font-size:.78rem;font-weight:800;text-align:center;line-height:1.45}
   .c-pb b{color:#c25e00}
-  .c-grid{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:5px 6px;align-items:center}
+  .c-grid{display:grid;grid-template-columns:auto 1fr 1fr 1fr 1fr;gap:5px 6px;align-items:center}
   .c-grid .gh{font-size:.68rem;color:#8591ad;font-weight:800;text-align:center}
   .c-grid .rl{font-size:.8rem;color:#2f5bc0;font-weight:800;white-space:nowrap;display:flex;align-items:center;gap:3px}
   .c-grid .rl-t{font-size:.72rem}
@@ -594,6 +594,7 @@
 .kyv-ask{text-align:center;font-weight:800;color:#2f5d3a;margin:12px 0 8px}
 .kyv-ch{display:grid;grid-template-columns:1fr;gap:8px} /* 2026-12-19：6つを たてに */
 .kyv-ask span{font-size:.8rem;color:#6b8a72}
+.kyv-q .ky-t{text-decoration:underline 3px #f0a000;text-underline-offset:4px}
 .kyv-q .ky-ok{display:inline-block;color:#c0302c;border:2px dashed #f0b8b3;border-radius:6px;width:1.3em;line-height:1.1;margin-left:2px;font-size:.85em;text-align:center}
 .kyv-ch button{border:2px solid #b9e0c4;background:#fff;border-radius:14px;padding:11px 6px;font-size:1.2rem;font-weight:800;font-family:inherit;color:#26402e}
 .kyv-ch button.ok{background:#dff5e5;border-color:#3f9a5c}.kyv-ch button.ng{background:#fdecea;border-color:#d6504e}
@@ -1079,7 +1080,7 @@ html.kjc-on,html.kjc-on body{overflow:hidden}
     </div>
     <div class="two">
       <div><label>検問の問題数</label><select id="d_passMin"><option value="5">5問以上</option><option value="10">10問以上</option><option value="20">20問（フル）</option></select></div>
-      <div><label>計算の難易度</label><select id="d_calcDiff"><option value="0">どれでもOK</option><option value="1">ふつう以上</option><option value="2">むずかしい</option></select></div>
+      <div><label>計算の難易度</label><select id="d_calcDiff"><option value="0">やさふつ以上（やさしいは数えない）</option><option value="1">ふつう以上</option><option value="2">むずかしい</option></select></div>
     </div>
     <h3 style="margin-top:12px">📱 スマホ時間ボーナス（Family Link）</h3>
     <p class="hint">クエストを1つクリアするごとにボーナス時間がたまり、娘がボードから申請できます。パパの端末（「この端末で計算するのは？」で🧔パパを選んだ端末）に申請が出るので、Family Link の「ボーナス時間」で追加してから「付与した」を押してください。</p>
@@ -1171,7 +1172,7 @@ html.kjc-on,html.kjc-on body{overflow:hidden}
       <div><label>対象</label><select id="del_role"><option value="child">👧 娘</option><option value="papa">🧔 パパ</option></select></div>
       <div><label>演算</label><select id="del_mode"><option value="add">たし算</option><option value="sub">ひき算</option><option value="mul">かけ算</option><option value="div">わり算</option><option value="mix" selected>ミックス</option></select></div>
     </div>
-    <label>難易度</label><select id="del_diff"><option value="0">やさしい</option><option value="1" selected>ふつう</option><option value="2">むずかしい</option></select>
+    <label>難易度</label><select id="del_diff"><option value="0">やさしい</option><option value="3">やさふつ</option><option value="1" selected>ふつう</option><option value="2">むずかしい</option></select>
     <button class="btn gray" style="margin-top:8px" onclick="deleteBestUI()">🗑️ このマスのベストを削除</button>
   </div>
 
@@ -1996,14 +1997,14 @@ function renderCalc(){
   function ft(sec){return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}
   function cell(best,key,cls){var v=best[key];return '<div class="gv'+(cls||'')+(v!=null?'':' empty')+'">'+(v!=null?ft(v):'–')+'</div>';}
   var rows=[['add','➕','たし'],['sub','➖','ひき'],['mul','✖️','かけ'],['div','➗','わり'],['mix','🎲','ミックス']];
-  var any=rows.some(function(r){return [0,1,2].some(function(d){return cb[r[0]+d]!=null;});});
-  var grid='<div class="c-grid"><div class="gh"></div><div class="gh">やさ</div><div class="gh">ふつう</div><div class="gh">むず</div>';
+  var any=rows.some(function(r){return [0,3,1,2].some(function(d){return cb[r[0]+d]!=null;});});
+  var grid='<div class="c-grid"><div class="gh"></div><div class="gh">やさ</div><div class="gh">やさふつ</div><div class="gh">ふつう</div><div class="gh">むず</div>';
   rows.forEach(function(r){
-    grid+='<div class="rl">'+r[1]+'<span class="rl-t">'+r[2]+'</span></div>'+cell(cb,r[0]+'0')+cell(cb,r[0]+'1')+cell(cb,r[0]+'2');
+    grid+='<div class="rl">'+r[1]+'<span class="rl-t">'+r[2]+'</span></div>'+cell(cb,r[0]+'0')+cell(cb,r[0]+'3')+cell(cb,r[0]+'1')+cell(cb,r[0]+'2');
   });
   var paName=(S.pa&&S.pa.name)||'パパ',paEmoji=(S.pa&&S.pa.emoji)||'🧔';
   grid+='<div class="sep"></div>';
-  grid+='<div class="rl papa">'+paEmoji+'<span class="rl-t">'+esc(paName)+'🎲</span></div>'+cell(pb,'mix0',' papa')+cell(pb,'mix1',' papa')+cell(pb,'mix2',' papa');
+  grid+='<div class="rl papa">'+paEmoji+'<span class="rl-t">'+esc(paName)+'🎲</span></div>'+cell(pb,'mix0',' papa')+cell(pb,'mix3',' papa')+cell(pb,'mix1',' papa')+cell(pb,'mix2',' papa');
   grid+='</div>';
   var cap=any?'⏱️ ベストタイム（1セット全問正解）':'まだ記録なし — 全問正解でベストが載るよ！';
   var _cday=(function(d){if(!d)return '';var p=(''+d).split('-');return p.length>=3?(p[1]+'/'+p[2]):'';})(childK&&childK.date);
@@ -2011,6 +2012,7 @@ function renderCalc(){
   var _pp=+((S.cfg||{}).pbPer)||0,_pbn=qbPbToday(),_pbh=((S.cfg||{}).bonusOn&&_pp)?'<div class="c-pb">🏆 全問正解でベストタイム更新したら<br>📱 <b>＋'+_pp+'分</b> お願いできるよっ！'+(_pbn?'<br>きょうは '+_pbn+'回 更新 → <b>＋'+(_pbn*_pp)+'分</b> ゲット中✨':'')+'</div>':'';
   el.innerHTML='<div class="card ccard"><div class="c-h"><span>⚡ 計算クエスト</span><span class="c-count">今日 '+today+' 問</span></div>'
     +'<div class="c-cap">'+cap+'</div>'+grid+_pbh+_clh
+    +'<div style="font-size:12px;font-weight:700;color:#5a6a8a;margin-top:8px;line-height:1.55;text-align:center">🎯 コミットライン：➕➖✖️➗🎲 を <b>'+CALC_DLBL[+S.cfg.calcDiff||0]+'</b>で 全問正解<br>🌱 やさしいは れんしゅう用（数えない）／やさふつ＝やさしいと ふつうが 半分ずつ</div>'
     +'<a class="c-open" href="./keisan.html">▶ 計算をはじめる</a></div>';
 }
 /* カードの「今日の検問」：その日のいちばん良い点（何回受けたか・合格ラインをこえたか） */
@@ -2030,7 +2032,7 @@ var KY_N=20,KY_PASS=0.9,_kyQ=null,_kyPool=null,_kyPoolKey='';
 function kyS(){S.ky=S.ky||{};S.ky.d=S.ky.d||{};S.ky.st=S.ky.st||{};S.ky.m=S.ky.m||{};return S.ky;}
 /* 🏅 マスター（2026-12-19 パパの指示：単語クエストと 同じ）：同じ ことば（読み）を 3回つづけて 正解したら マスター → もう 出さない。まちがえたら 0回に もどる。娘の 端末だけ 記録 */
 var KY_MS=3;
-function kyKey(x){return x.w+'|'+x.r;}
+function kyKey(x){return x.w+'|'+x.r+(x.kt?'|'+x.kt:'');}
 function kyAvail(){var M=kyS().m;return kyPool().filter(function(x){return !M[kyKey(x)];});}
 function kyMCount(){var M=kyS().m,P={},n=0;kyPool().forEach(function(x){P[kyKey(x)]=1;});for(var k in M)if(P[k])n++;return n;}
 function kyDay(){return kyS().d[today()]||{};}
@@ -2038,10 +2040,12 @@ function kyHwToday(){try{return kyDay().pass?1:0;}catch(e){return 0;}}
 function kyList(t){return String(t||'').split(/[・、,，\s]+/).map(function(x){return x.trim();}).filter(Boolean);}
 function kyAlts(c){var D=kjDict().d[c];if(!D)return [];var o=[];kyList(D.on).forEach(function(r){r=k2hira(r);if(o.indexOf(r)<0)o.push(r);});kyList(D.kun).forEach(function(r){r=r.replace(/[（(].*$/,'').replace(/[-－]/g,'');if(r&&o.indexOf(r)<0)o.push(r);});return o;}
 function kyLearned(){var L={},U=window.KANJI_UNITS||[],ud=kjUD(),pr=kjS().prog||{};U.forEach(function(u,i){if(ud[i])u.k.forEach(function(x){L[x[0]]=1;});});for(var c in pr)L[c]=1;return L;}
-function kyPool(){var L=kyLearned(),key=Object.keys(L).sort().join('');if(_kyPool&&_kyPoolKey===key)return _kyPool;var U=window.KANJI_UNITS||[],out=[],seen={};
+function kyPool(){var L=kyLearned(),key=Object.keys(L).sort().join('');if(_kyPool&&_kyPoolKey===key)return _kyPool;var U=window.KANJI_UNITS||[],out=[],seen={},ks={};
   function add(c,w,r,sn){if(!L[c]||!w||!r)return;var k=sn+'|'+w;if(seen[k])return;seen[k]=1;var o=kyOkParts(w,r),p=kySplit(w),qw=w,qr=r,h='<b>'+esc(w)+'</b>';if(o&&kyOkChoices(o).length<4)o=null;
     if(!o&&p.t&&r.slice(-p.t.length)===p.t&&r.length>p.t.length){qw=p.k;qr=r.slice(0,r.length-p.t.length);h='<b>'+esc(p.k)+'</b>'+esc(p.t);} /* 活用・送りがなは 見せて、漢字の 部分の 読みだけ きく（泣いた → な） */
-    out.push({c:c,w:w,r:r,qw:qw,qr:qr,s:sn.replace('\u0002',o?kyOkHTML(o):h),o:o});}
+    var _x={c:c,w:w,r:r,qw:qw,qr:qr,s:sn.replace('\u0002',o?kyOkHTML(o):h),o:o,ku:'',kp:null};var _k=(o||qw!==w)?null:kyKuFind(c,w,r);if(_k){_x.ku=_k.t;_x.kp=_k.p;}out.push(_x);
+    /* ことばの 先頭・最後の ほかの 字（小4まで）も 音訓問題に する（案内 の 内・名札 の 名 など）。音訓問題 だけに 使う（xo） */
+    if(!o&&qw===w&&/^[一-龥々]{2,3}$/.test(w))[w.charAt(0),w.charAt(w.length-1)].forEach(function(t){if(t===c||ks[w+'|'+t])return;var k=kyKuFind(t,w,r);if(k&&k.p){ks[w+'|'+t]=1;out.push({c:t,w:w,r:r,qw:w,qr:r,s:sn.replace('\u0002',h),o:null,ku:k.t,kp:k.p,kt:t,xo:1});}});} /* 送りがなが 見える ことば（泣いた など）は 訓と わかって しまうので 音訓問題に しない */
   U.forEach(function(u){u.k.forEach(function(x){var m=String(x[3]).match(/［([^］]*)］/);if(!m)return;add(x[0],x[4],k2hira(m[1]),esc(String(x[3]).replace(/［[^］]*］/,'\u0001')).replace('\u0001','\u0002'));});});
   U.forEach(function(u,ui){var P=kjPass(ui);if(!P)return;var re=/\{([^|}]+)\|([^|}]+)(?:\|([^}]+))?\}/g,bi=0;
     String(P.raw).replace(/〈([^〉]+)〉/g,'$1').match(/[^。！？]+[。！？]?/g).forEach(function(sen){var bl=[],m;re.lastIndex=0;while((m=re.exec(sen)))bl.push({a:m[1],k:m[2],c:(P.b[bi++]||{}).c});
@@ -2097,10 +2101,46 @@ function kyChoices(q,pool){var R=q.r,alts=kyAlts(q.c),idx=q.w.indexOf(q.c),seg=n
   var oth=kyShuffle(pool.map(function(x){return x.qr||x.r;})),f=R.charAt(0);oth.filter(function(v){return v.charAt(0)===f&&Math.abs(v.length-R.length)<=1;}).forEach(function(v){put(v,N);});
   oth.filter(function(v){return Math.abs(v.length-R.length)<=2;}).forEach(function(v){put(v,N);});oth.forEach(function(v){put(v,N);});
   return kyShuffle([R].concat(cand.slice(0,N)));}
+/* 2026-12-20 パパの指示：20問の 内わけ＝送りがな問題 5・音訓の分かれ目 5・読み問題 10。
+   音訓の分かれ目：漢字1字の ことば（千円札＝さつ／名札＝ふだ）で、その字の 音読み・訓読み（にごり・つまる形も）を（音）（訓）の 札つき 6択に して 読み分けさせる。
+   正解が 訓読みに かたよる（25パートで 音9・訓102）ので、音読みが 正解の 問題を 5問中 2問まで 先に 入れる */
+var KY_MIX={ok:5,ku:5},KY_KU_ON=2;
+/* 小1〜4の 漢字（642字）の 小学校で 習う 音・訓（2026-12-20 パパの指示：音訓問題は 小4までの 漢字に 広げる。漢字クエストで まだ 習って いない 字も ふくむ）。
+   出典：@diglabo/kanji-data（CC BY-SA 4.0）＝ KANJIDIC2 © EDRDG（CC BY-SA 4.0）・文部科学省「音訓の小・中・高等学校段階別割り振り表」から 作成。この 表は CC BY-SA 4.0。
+   形：字 音,音|訓の語幹,…（; くぎり） */
+var KY_EDU_RAW='一いち,いつ|ひと;七しち|なな,なの;三さん|み,みっ;上じょう|うえ,かみ,あ,のぼ,うわ;下か,げ|した,しも,さ,くだ,お;中ちゅう,じゅう|なか;九きゅう,く|ここの;二に|ふた;五ご|いつ;人じん,にん|ひと;休きゅう|やす;先せん|さき;入にゅう|い,はい;八はち|や,やっ,よう;六ろく|む,むっ,むい;円えん|まる;出しゅつ|で,だ;力りょく,りき|ちから;十じゅう,じっ|とお,と;千せん|ち;口こう,く|くち;右う,ゆう|みぎ;名めい,みょう|な;四し|よ,よっ,よん;土ど,と|つち;夕|ゆう;大だい,たい|おお;天てん|あま;女じょ|おんな;子し,す|こ;字じ|;学がく|まな;小しょう|ちい,こ,お;山さん|やま;川|かわ;左さ|ひだり;年ねん|とし;手しゅ|て;文ぶん,もん|;日にち,じつ|ひ,か;早そう|はや;月げつ,がつ|つき;木ぼく,もく|き,こ;本ほん|もと;村そん|むら;林りん|はやし;校こう|;森しん|もり;正せい,しょう|ただ,まさ;気き,け|;水すい|みず;火か|ひ;犬けん|いぬ;玉ぎょく|たま;王おう|;生せい,しょう|い,う,は,なま;田でん|た;男だん,なん|おとこ;町ちょう|まち;白はく|しろ,しら;百ひゃく|;目もく|め;石せき,しゃく|いし;空くう|そら,あ,から;立りつ|た;竹ちく|たけ;糸し|いと;耳|みみ;花か|はな;草そう|くさ;虫ちゅう|むし;見けん|み;貝|かい;赤せき|あか;足そく|あし,た;車しゃ|くるま;金きん,こん|かね,かな;雨う|あめ,あま;青せい|あお;音おん|おと,ね;万まん|;丸がん|まる;交こう|まじ,ま;京きょう|;今こん|いま;会かい|あ;体たい|からだ;何|なに,なん;作さく,さ|つく;元げん,がん|もと;兄きょう|あに;光こう|ひか,ひかり;公こう|;内ない|うち;冬とう|ふゆ;刀とう|かたな;分ぶん,ふん,ぶ|わ;切せつ|き;前ぜん|まえ;北ほく|きた;午ご|;半はん|なか;南なん|みなみ;原げん|はら;友ゆう|とも;古こ|ふる;台だい,たい|;合ごう,がっ,かっ|あ;同どう|おな;回かい|まわ;図ず,と|;国こく|くに;園えん|;地ち,じ|;場じょう|ば;声せい|こえ;売ばい|う;夏か|なつ;外がい|そと,ほか,はず;多た|おお;夜や|よ,よる;太たい,た|ふと;妹|いもうと;姉|あね;室しつ|;家か,け|いえ,や;寺じ|てら;少しょう|すく,すこ;岩がん|いわ;工こう,く|;市し|いち;帰き|かえ;広こう|ひろ;店てん|みせ;弓|ゆみ;引いん|ひ;弟だい|おとうと;弱じゃく|よわ;強きょう|つよ;当とう|あ;形けい,ぎょう|かた,かたち;後ご,こう|のち,うし,あと;心しん|こころ;思し|おも;戸こ|と;才さい|;教きょう|おし,おそ;数すう|かず,かぞ;新しん|あたら,あら,にい;方ほう|かた;明めい,みょう|あ,あか,あき;星せい|ほし;春しゅん|はる;昼ちゅう|ひる;時じ|とき;晴せい|は;曜よう|;書しょ|か;朝ちょう|あさ;来らい|く;東とう|ひがし;楽がく,らく|たの;歌か|うた;止し|と;歩ほ|ある,あゆ;母ぼ|はは;毎まい|;毛もう|け;池ち|いけ;汽き|;活かつ|;海かい|うみ;点てん|;父ふ|ちち;牛ぎゅう|うし;理り|;用よう|もち;画が,かく|;番ばん|;直ちょく,じき|ただ,なお;矢|や;知ち|し;社しゃ|やしろ;秋しゅう|あき;科か|;答とう|こた;算さん|;米べい,まい|こめ;紙し|かみ;細さい|ほそ,こま;組そ|く,くみ;絵かい,え|;線せん|;羽|は,はね;考こう|かんが;聞ぶん|き;肉にく|;自じ,し|みずか;船せん|ふね,ふな;色しょく,しき|いろ;茶ちゃ|;行こう,ぎょう|い,ゆ,おこな;西せい,さい|にし;親しん|おや,した;角かく|かど,つの;言げん,ごん|い,こと;計けい|はか;記き|しる;話わ|はな,はなし;語ご|かた;読どく,とく,とう|よ;谷|たに;買ばい|か;走そう|はし;近きん|ちか;通つう|とお,かよ;週しゅう|;道どう|みち;遠えん|とお;里り|さと;野や|の;長ちょう|なが;門もん|;間かん,けん|あいだ,ま;雪せつ|ゆき;雲うん|くも;電でん|;頭とう,ず|あたま;顔がん|かお;風ふう|かぜ,かざ;食しょく|く,た;首しゅ|くび;馬ば|うま,ま;高こう|たか;魚ぎょ|うお,さかな;鳥ちょう|とり;鳴めい|な;麦|むぎ;黄おう|き;黒こく|くろ;丁ちょう|;世せい,せ|よ;両りょう|;主しゅ|ぬし,おも;乗じょう|の;予よ|;事じ|こと;仕し|つか;他た|ほか;代だい,たい|か,よ;住じゅう|す;使し|つか;係けい|かか,かかり;倍ばい|;全ぜん|まった,すべ;具ぐ|;写しゃ|うつ;列れつ|;助じょ|たす;勉べん|;動どう|うご;勝しょう|か;化か|ば;区く|;医い|;去きょ,こ|さ;反はん|そ;取しゅ|と;受じゅ|う;号ごう|;向こう|む;君くん|きみ;味み|あじ;命めい|いのち;和わ|;品ひん|しな;員いん|;商しょう|;問もん|と,とん;坂|さか;央おう|;始し|はじ;委い|ゆだ;守しゅ,す|まも;安あん|やす;定てい,じょう|さだ;実じつ|み,みの;客きゃく|;宮きゅう|みや;宿しゅく|やど;寒かん|さむ;対たい|;局きょく|;屋おく|や;岸がん|きし;島とう|しま;州しゅう|;帳ちょう|;平へい,びょう|たい,ひら;幸こう|さいわ,しあわ;度ど|;庫こ|;庭てい|にわ;式しき|;役やく|;待たい|ま;急きゅう|いそ;息そく|いき;悪あく|わる;悲ひ|かな;想そう|;意い|;感かん|;所しょ|ところ;打だ|う;投とう|な;拾|ひろ;持じ|も;指し|ゆび,さ;放ほう|はな,ほう;整せい|ととの;旅りょ|たび;族ぞく|;昔|むかし;昭しょう|;暑しょ|あつ;暗あん|くら;曲きょく|ま;有ゆう|あ;服ふく|;期き|;板はん,ばん|いた;柱ちゅう|はしら;根こん|ね;植しょく|う;業ぎょう|;様よう|さま;横おう|よこ;橋きょう|はし;次じ|つ,つぎ;歯し|は;死し|し;氷ひょう|こおり;決けつ|き;油ゆ|あぶら;波は|なみ;注ちゅう|そそ;泳えい|およ;洋よう|;流りゅう|なが;消しょう|き,け;深しん|ふか;温おん|あたた;港こう|みなと;湖こ|みずうみ;湯とう|ゆ;漢かん|;炭たん|すみ;物ぶつ,もつ|もの;球きゅう|たま;由ゆ,ゆう|;申|もう;界かい|;畑|はた,はたけ;病びょう|やまい;発はつ|;登とう,と|のぼ;皮ひ|かわ;皿|さら;相そう|あい;県けん|;真しん|ま;着ちゃく|き,つ;短たん|みじか;研けん|;礼れい|;神しん,じん|かみ;祭さい|まつ;福ふく|;秒びょう|;究きゅう|;章しょう|;童どう|;笛てき|ふえ;第だい|;筆ひつ|ふで;等とう|ひと;箱|はこ;級きゅう|;終しゅう|お;緑りょく|みどり;練れん|ね;羊よう|ひつじ;美び|うつく;習しゅう|なら;者しゃ|もの;育いく|そだ,はぐく;苦く|くる,にが;荷|に;落らく|お;葉よう|は;薬やく|くすり;血けつ|ち;表ひょう|おもて,あらわ;詩し|;調ちょう|しら;談だん|;豆とう,ず|まめ;負ふ|ま,お;起き|お;路ろ|じ;身しん|み;転てん|ころ;軽けい|かる;農のう|;返へん|かえ;追つい|お;送そう|おく;速そく|はや;進しん|すす;遊ゆう|あそ;運うん|はこ;部ぶ|;都と,つ|みやこ;配はい|くば;酒しゅ|さけ,さか;重じゅう,ちょう|え,おも,かさ;鉄てつ|;銀ぎん|;開かい|ひら,あ;院いん|;陽よう|;階かい|;集しゅう|あつ;面めん|;題だい|;飲いん|の;館かん|やかた;駅えき|;鼻|はな;不ふ,ぶ|;争そう|あらそ;井|い;付ふ|つ;令れい|;以い|;仲|なか;伝でん|つた;位い|くらい;低てい|ひく;佐さ|;例れい|たと;便べん,びん|たよ;信しん|;倉そう|くら;候こう|;借しゃく|か;健けん|;側そく|がわ;働どう|はたら;億おく|;兆ちょう|;児じ|;共きょう|とも;兵へい,ひょう|;典てん|;冷れい|つめ,ひ,さ;初しょ|はじ,はつ;別べつ|わか;利り|;刷さつ|す;副ふく|;功こう|;加か|くわ;努ど|つと;労ろう|;勇ゆう|いさ;包ほう|つつ;卒そつ|;協きょう|;単たん|;博はく|;印いん|しるし;参さん|まい;司し|;各かく|;周しゅう|まわ;唱しょう|とな;器き|;固こ|かた;城じょう|しろ;埼|さい;塩えん|しお;変へん|か;夫ふ|おっと;失しつ|うしな;奈な|;好こう|この,す;媛|;季き|;孫そん|まご;完かん|;官かん|;害がい|;富ふ|と,とみ;察さつ|;岐|;岡|おか;崎|さき;巣|す;差さ|さ;希き|;席せき|;帯たい|お,おび;底てい|そこ;府ふ|;康こう|;建けん|た;径けい|;徒と|;徳とく|;必ひつ|かなら;念ねん|;愛あい|;成せい|な;戦せん|たたか;折せつ|お,おり;挙きょ|あ;改かい|あらた;敗はい|やぶ;散さん|ち;料りょう|;旗き|はた;昨さく|;景けい|;最さい|もっと;望ぼう|のぞ;未み|;末まつ|すえ;札さつ|ふだ;材ざい|;束そく|たば;松しょう|まつ;果か|は;栃|とち;栄えい|さか;案あん|;梅ばい|うめ;梨|なし;械かい|;極きょく|;標ひょう|;機き|;欠けつ|か;残ざん|のこ;氏し|;民みん|;求きゅう|もと;沖|おき;治じ,ち|おさ,なお;法ほう|;泣|な;浅|あさ;浴よく|あ;清せい|きよ;満まん|み;滋|;漁ぎょ,りょう|;潟|かた;灯とう|;無む,ぶ|な;然ぜん,ねん|;焼|や;照しょう|て;熊|くま;熱ねつ|あつ;牧ぼく|;特とく|;産さん|う;的てき|まと;省せい,しょう|はぶ;祝しゅく|いわ;票ひょう|;種しゅ|たね;積せき|つ;競きょう,けい|;笑|わら;管かん|くだ;節せつ|ふし;約やく|;結けつ|むす;給きゅう|;続ぞく|つづ;縄|なわ;置ち|お;群ぐん|む,むら;老ろう|お;臣しん,じん|;良りょう|よ;芸げい|;芽が|め;英えい|;茨|いばら;菜さい|な;街がい|まち;衣い|;要よう|かなめ;覚かく|おぼ,さ;観かん|;訓くん|;試し|こころ;説せつ|と;課か|;議ぎ|;貨か|;賀が|;軍ぐん|;輪りん|わ;辞じ|;辺へん|あた,べ;連れん|つら,つ;達たつ|;選せん|えら;郡ぐん|;量りょう|はか;録ろく|;鏡きょう|かがみ;関かん|せき,かか;阜ふ|;阪|;陸りく|;隊たい|;静せい|しず;順じゅん|;願がん|ねが;類るい|たぐ;飛ひ|と;飯はん|めし;養よう|やしな;香|か,かお;験けん|;鹿|しか,か',_kyEdu=null;
+function kyEdu(c){if(!_kyEdu){_kyEdu={};KY_EDU_RAW.split(';').forEach(function(s){var p=s.slice(1).split('|');_kyEdu[s.charAt(0)]={on:p[0]?p[0].split(','):[],kun:p[1]?p[1].split(','):[]};});}return _kyEdu[c]||null;}
+function kyOnKun(c){var E=kyEdu(c);if(E)return E;var D=kjDict().d[c];if(!D)return null;var on=[],kun=[];kyList(D.on).forEach(function(r){r=k2hira(r);if(on.indexOf(r)<0)on.push(r);});
+  kyList(D.kun).forEach(function(r){r=r.replace(/[（(].*$/,'').replace(/[-－]/g,'');if(r&&kun.indexOf(r)<0)kun.push(r);});return {on:on,kun:kun};}
+function kyVars(r){var inv={},v=[r],f=r.charAt(0);for(var k in KY_DK)inv[KY_DK[k]]=k;if(KY_DK[f])v.push(KY_DK[f]+r.slice(1));if(inv[f])v.push(inv[f]+r.slice(1));if(r.length>1)v.push(r.slice(0,-1)+'っ');return v;}
+function kyKuTag(w,R){if(!w||w.length!==1)return '';var A=kyOnKun(w);if(!A||!A.on.length||!A.kun.length)return '';
+  var on=A.on.some(function(r){return kyVars(r).indexOf(R)>=0;}),kun=A.kun.some(function(r){return kyVars(r).indexOf(R)>=0;}),t=(on&&!kun)?'音':(kun&&!on)?'訓':'';
+  if(t&&kyKuChoices({qw:w,qr:R,ku:t},1).length<4)t=''; /* 選択肢が 4つ 作れない 字は 読み問題に する */
+  return t;}
+/* 熟語（印刷・名札 など）は、その字の 部分が 音か 訓かを きく。p＝{a:前の読み,b:後の読み}。その字が ことばの 先頭か 最後に ある ときだけ */
+function kyKuFind(c,w,R){if(w.length===1){var t=kyKuTag(w,R);return t?{t:t,p:null}:null;}
+  if(!/^[一-龥々]{2,3}$/.test(w)||w.indexOf(c)!==w.lastIndexOf(c))return null;var i=w.indexOf(c),A=kyOnKun(c);if(!A||!A.on.length||!A.kun.length||(i>0&&i<w.length-1))return null;
+  var hit=[];[['音',A.on],['訓',A.kun]].forEach(function(T){T[1].forEach(function(r){kyVars(r).forEach(function(v){if(v.length>=R.length)return;if(i===0&&R.indexOf(v)===0)hit.push({t:T[0],p:{a:'',b:R.slice(v.length)},v:v});if(i>0&&R.slice(-v.length)===v)hit.push({t:T[0],p:{a:R.slice(0,R.length-v.length),b:''},v:v});});});});
+  var ts={};hit.forEach(function(h){ts[h.t]=1;});if(Object.keys(ts).length!==1)return null;var h=hit.sort(function(x,y){return y.v.length-x.v.length;})[0];
+  if(kyKuChoices({qw:c,qr:R,ku:h.t,kp:h.p},1).length<4)return null;return {t:h.t,p:h.p};}
+function kyKuLbl(r,t){return r+'（'+t+'）';}
+function kyKuChoices(x,all){var P=x.kp,A=kyOnKun(P?x.c||x.qw:x.qw),R=x.qr,T=x.ku,o=T==='音'?'訓':'音',seen={},out=[];
+  function put(r,t){if(!r)return;if(P&&r!==R)r=P.a+r+P.b;if(seen[r]||kyBad(r))return;seen[r]=1;out.push(kyKuLbl(r,t));}
+  put(R,T);if(P){var ans=R.slice(P.a.length,R.length-P.b.length);seen[P.a+ans+P.b]=1;}var S={'音':A.on,'訓':A.kun};
+  S[o].forEach(function(r){put(r,o);});S[T].forEach(function(r){put(r,T);});
+  S[o].forEach(function(r){kyVars(r).forEach(function(v){put(v,o);});});S[T].forEach(function(r){kyVars(r).forEach(function(v){put(v,T);});});
+  function nz(r){return kyNoise(r).filter(function(v){return v.length<=r.length;});} /* にごり・小さい字の まちがえ だけ（もとう・もうと の ような のばす音は 入れない） */
+  if(out.length<4){var sa=P?R.slice(P.a.length,R.length-P.b.length):R;kyShuffle(nz(sa)).forEach(function(v){put(v,T);});S[o].forEach(function(r){nz(r).forEach(function(v){put(v,o);});});} /* 足りない ときだけ */
+  return all?out:kyShuffle(out.slice(0,KY_CH));}
+function kyPick(list,n,used,out,t,keep){(keep?list.slice():kyShuffle(list.slice())).sort(function(a,b){return (used[a.c]?1:0)-(used[b.c]?1:0);}).forEach(function(x){if(n<=0||x._t)return;x._t=t;used[x.c]=1;out.push(x);n--;});return n;}
 function kyStart(){var pool=kyPool(),av=kyAvail();if(av.length<4){alert(pool.length<4?'まだ 出せる 漢字が 少ないよ。漢字クエストで パートを クリアしてね':'🏅 出せる 読みを ほとんど マスターしたよ！ 漢字クエストで 新しい パートを クリアすると ふえるよ');return;}
-  var byC={},qs=[];kyShuffle(av.slice()).forEach(function(x){(byC[x.c]=byC[x.c]||[]).push(x);});var cs=kyShuffle(Object.keys(byC));
-  for(var r=0;qs.length<KY_N&&r<5;r++)cs.forEach(function(c){if(qs.length<KY_N&&byC[c][r])qs.push(byC[c][r]);}); /* なるべく ちがう 字から */
-  qs=kyShuffle(qs).map(function(x){return {c:x.c,w:x.w,r:x.r,s:x.s,o:x.o,qw:x.qw,qr:x.qr,a:x.o?x.o.K+x.o.O:x.qr,ch:x.o?kyShuffle(kyOkChoices(x.o)):kyChoices({c:x.c,w:x.qw,r:x.qr},pool)};});_kyQ={qs:qs,i:0,ok:0,ng:[],nm:[],lock:false};
+  var L=av.map(function(x){var y={};for(var k in x)y[k]=x[k];return y;}),used={},qs=[],okL=L.filter(function(x){return x.o;}),kuL=L.filter(function(x){return x.ku;}),rdL=L.filter(function(x){return !x.o&&!x.ku;});
+  kyPick(okL,KY_MIX.ok,used,qs,'ok');
+  function sg(t){var a=kyShuffle(kuL.filter(function(x){return x.ku===t&&!x.kp;}));return a.slice(0,1).concat(kyShuffle(a.slice(1).concat(kuL.filter(function(x){return x.ku===t&&x.kp;}))));} /* 1字の ことばを 1つ 先に、のこりは 熟語（小4までの 字）と まぜて */
+  var kuLeft=kyPick(sg('音'),KY_KU_ON,used,qs,'ku',1);kyPick(sg('訓'),KY_MIX.ku-(KY_KU_ON-kuLeft),used,qs,'ku',1);kyPick(sg('音'),KY_MIX.ku-qs.filter(function(x){return x._t==='ku';}).length,used,qs,'ku',1);
+  kyPick(rdL,KY_N-qs.length,used,qs,'rd');kyPick(kuL.filter(function(x){return !x.xo;}),KY_N-qs.length,used,qs,'rd');kyPick(kuL,KY_N-qs.length,used,qs,'ku');kyPick(okL,KY_N-qs.length,used,qs,'ok'); /* 足りない ときは ほかの 形で うめる */
+  qs=kyShuffle(qs).map(function(x){var t=x._t,q={t:t,c:x.c,w:x.w,r:x.r,s:x.s,o:t==='ok'?x.o:null,ku:t==='ku'?x.ku:'',kp:t==='ku'?x.kp:null,kt:x.kt,qw:x.qw,qr:x.qr};if(q.kp)q.s=q.s.replace('<b>'+esc(x.w)+'</b>','<b>'+esc(x.w).replace(x.c,'<u class="ky-t">'+x.c+'</u>')+'</b>');
+    if(t==='ok'){q.a=x.o.K+x.o.O;q.ch=kyShuffle(kyOkChoices(x.o));}else if(t==='ku'){q.a=kyKuLbl(x.qr,x.ku);q.ch=kyKuChoices(x);}else{q.a=x.qr;q.ch=kyChoices({c:x.c,w:x.qw,r:x.qr},pool);}return q;});_kyQ={qs:qs,i:0,ok:0,ng:[],nm:[],lock:false};
   var v=document.getElementById('kyView');if(!v){v=document.createElement('div');v.id='kyView';v.className='kyv';document.body.appendChild(v);}v.style.display='flex';document.documentElement.classList.add('kjc-on');kyDraw();}
 function kyClose(){var v=document.getElementById('kyView');if(v){v.style.display='none';v.innerHTML='';}_kyQ=null;document.documentElement.classList.remove('kjc-on');try{renderKyCard();}catch(e){}}
 function kyDraw(){var Q=_kyQ,v=document.getElementById('kyView');if(!Q||!v)return;var n=Q.qs.length;
@@ -2108,18 +2148,19 @@ function kyDraw(){var Q=_kyQ,v=document.getElementById('kyView');if(!Q||!v)retur
     if(rec){var d=kyS().d[today()]=kyS().d[today()]||{n:0,best:0};d.n=_num(d.n)+1;d.best=Math.max(_num(d.best),Q.ok);if(pass&&!d.pass){d.pass=1;d.at=Date.now();first=true;}save();maybeSync();try{render();}catch(e){}}
     v.innerHTML='<div class="kyv-in"><div class="kyv-h"><b>📗 漢字読みクエスト</b><button onclick="kyClose()">✕</button></div><div class="kyv-res"><div class="kyv-big">'+(pass?'🎉':'💪')+'</div><div class="kyv-sc">'+Q.ok+' / '+n+'</div><div class="kyv-msg">'+(pass?'合格！'+(first?'<br>宿題 1つ クリアに 数えたよ':''):'あと '+(need-Q.ok)+'問で 合格（'+need+'問）')+(rec?'':'<br><span style="font-size:.8rem">パパの 端末では 記録しないよ</span>')+'</div></div>'
       +(Q.nm.length?'<div class="kyv-ng" style="border-color:#f3d27a;background:#fffbea"><b>🏅 マスター！（3回つづけて 正解。もう 出ないよ）</b>'+Q.nm.map(function(x){return '<div><b>'+esc(x.w)+'</b>＝<span style="color:#9a6b00">'+esc(x.r)+'</span></div>';}).join('')+'</div>':'')
-      +(Q.ng.length?'<div class="kyv-ng"><b>まちがえた 問題</b>'+Q.ng.map(function(x){return '<div>'+x.s+'<br>→ '+(x.o?'正しい 書き方 <b>'+esc(x.a)+'</b>'+esc(x.o.rest)+'（'+esc(x.r)+'）':'<b>'+esc(x.qw||x.w)+'</b>＝<span>'+esc(x.qr||x.r)+'</span>'+(x.qw&&x.qw!==x.w?'（'+esc(x.w)+'＝'+esc(x.r)+'）':''))+'</div>';}).join('')+'</div>':'')
+      +(Q.ng.length?'<div class="kyv-ng"><b>まちがえた 問題</b>'+Q.ng.map(function(x){return '<div>'+x.s+'<br>→ '+(x.o?'正しい 書き方 <b>'+esc(x.a)+'</b>'+esc(x.o.rest)+'（'+esc(x.r)+'）':'<b>'+esc(x.qw||x.w)+'</b>＝<span>'+esc(x.qr||x.r)+'</span>'+(x.ku?'（'+(x.kp?'「'+esc(x.c)+'」は ':'')+x.ku+'読み）':'')+(x.qw&&x.qw!==x.w?'（'+esc(x.w)+'＝'+esc(x.r)+'）':''))+'</div>';}).join('')+'</div>':'')
       +'<button class="kyv-btn" onclick="kyStart()">🔁 もう一度</button><button class="kyv-btn gray" onclick="kyClose()">とじる</button></div>';if(first)try{sWin();burst();}catch(e){}return;}
   var q=Q.qs[Q.i];v.innerHTML='<div class="kyv-in"><div class="kyv-h"><b>📗 漢字読みクエスト</b><span>'+(Q.i+1)+' / '+n+'・○'+Q.ok+'</span><button onclick="if(confirm(\'やめる？（記録されないよ）\'))kyClose()">✕</button></div>'
-    +'<div class="kyv-bar"><i style="width:'+Math.round(Q.i/n*100)+'%"></i></div><div class="kyv-q">'+q.s+'</div><div class="kyv-ask">'+(q.o?'？に 入る 送りがなは？<br><span>正しい 書き方を えらんでね</span>':'赤い ことばの 読みは？')+'</div>'
+    +'<div class="kyv-bar"><i style="width:'+Math.round(Q.i/n*100)+'%"></i></div><div class="kyv-q">'+q.s+'</div><div class="kyv-ask">'+(q.o?'？に 入る 送りがなは？<br><span>正しい 書き方を えらんでね</span>':q.ku?(q.kp?'「'+esc(q.c)+'」は 音読み？ 訓読み？<br><span>この ことばの 読みを えらんでね</span>':'赤い 字は 音読み？ 訓読み？<br><span>この 文での 読みを えらんでね</span>'):'赤い ことばの 読みは？')+'</div>'
     +'<div class="kyv-ch">'+q.ch.map(function(c,j){return '<button id="kyc'+j+'" onclick="kyAns('+j+')">'+esc(c)+'</button>';}).join('')+'</div></div>';}
 function kyAns(j){var Q=_kyQ;if(!Q||Q.lock)return;var q=Q.qs[Q.i],ok=q.ch[j]===q.a;Q.lock=true;
   q.ch.forEach(function(c,k){var b=document.getElementById('kyc'+k);if(!b)return;if(c===q.a)b.classList.add('ok');else if(k===j)b.classList.add('ng');b.disabled=true;});
   if(ok){Q.ok++;try{sTick();}catch(e){}}else Q.ng.push(q);
-  if(calcOwner()!=='papa'){var K=kyS(),key=kyKey(q);if(ok){K.st[key]=_num(K.st[key])+1;if(K.st[key]>=KY_MS){K.m[key]=today();delete K.st[key];Q.nm.push(q);var mb=document.getElementById('kyc'+j);if(mb)mb.textContent='🏅 '+mb.textContent;}}else if(K.st[key])delete K.st[key];try{save();}catch(e){}}setTimeout(function(){if(_kyQ!==Q)return;Q.i++;Q.lock=false;kyDraw();},ok?700:1600);}
+  if(q.ku){var ak=document.querySelector('#kyView .kyv-ask');if(ak)ak.innerHTML=q.kp?'「<b>'+esc(q.c)+'</b>」は '+esc(q.w)+' では <b>'+q.ku+'読み</b>（'+esc(q.qr.slice(q.kp.a.length,q.qr.length-q.kp.b.length))+'）':'<b>'+esc(q.qw)+'</b> は この 文では <b>'+q.ku+'読み</b>（'+esc(q.qr)+'）';}
+  if(calcOwner()!=='papa'){var K=kyS(),key=kyKey(q);if(ok){K.st[key]=_num(K.st[key])+1;if(K.st[key]>=KY_MS){K.m[key]=today();delete K.st[key];Q.nm.push(q);var mb=document.getElementById('kyc'+j);if(mb)mb.textContent='🏅 '+mb.textContent;}}else if(K.st[key])delete K.st[key];try{save();}catch(e){}}setTimeout(function(){if(_kyQ!==Q)return;Q.i++;Q.lock=false;kyDraw();},ok?(q.ku?1300:700):1600);}
 function renderKyCard(){var el=document.getElementById('kyCard');if(!el)return;if(!kjOn()){el.innerHTML='';return;}var pool=kyAvail(),all=(function(){var P={};kyPool().forEach(function(x){P[kyKey(x)]=1;});return Object.keys(P).length;})(),mc=kyMCount(),d=kyDay(),need=Math.ceil(KY_N*KY_PASS),nc=Object.keys(kyLearned()).length;
   el.innerHTML='<div class="card kycard"><div class="v-h"><span>📗 漢字読みクエスト</span><span class="v-count">'+(d.pass?'今日 合格 ✅':d.n?'今日 '+d.n+'回・ベスト '+d.best+'/'+KY_N:'今日 まだ')+'</span></div>'
-    +'<div class="v-sub" style="color:#2f5d3a">学習した 漢字 '+nc+'字の 読みを、文の中で 4択で 答えるよ。'+KY_N+'問で <b>'+need+'問</b>（90%）とれたら 合格！<br>合格すると 宿題 1つに 数えるよ（1日1回）。音読み・訓読みの ちがいに 気をつけてね<br>🏅 同じ 読みを 3回つづけて 正解すると マスター（もう 出ないよ）：<b>'+mc+'</b> / '+all+'</div>'
+    +'<div class="v-sub" style="color:#2f5d3a">学習した 漢字 '+nc+'字の 読みを、文の中で 6択で 答えるよ。'+KY_N+'問（送りがな '+KY_MIX.ok+'・音訓の分かれ目 '+KY_MIX.ku+'・読み '+(KY_N-KY_MIX.ok-KY_MIX.ku)+'）で <b>'+need+'問</b>（90%）とれたら 合格！<br>合格すると 宿題 1つに 数えるよ（1日1回）。音読み・訓読みの ちがいに 気をつけてね（音訓の分かれ目は 小4までの 漢字から 出るよ）<br>🏅 同じ 読みを 3回つづけて 正解すると マスター（もう 出ないよ）：<b>'+mc+'</b> / '+all+'<div style="font-size:.62rem;color:#8a9a8f;margin-top:4px">読みデータ：@diglabo/kanji-data（KANJIDIC2 © EDRDG・文部科学省 音訓の段階別割り振り表）CC BY-SA 4.0</div></div>'
     +(pool.length>=4?'<button class="kj-btn" style="background:#3f9a5c;box-shadow:0 3px 0 #2f7a46" onclick="kyStart()">📗 読みクエストに ちょうせん</button>':'<div class="kj-mini">'+(all>=4?'🏅 出せる 読みは ほとんど マスターしたよ！ 新しい パートを クリアすると ふえるよ':'漢字クエストで パートを クリアすると 出題されるよ')+'</div>')+'</div>';}
 
 /* ===== 漢字クエスト（書き取りテスト） =====
@@ -2729,7 +2770,7 @@ function ttSync(){var t=ttS(),ch=0,td=today();
   try{var lb=lbS(),en={};LB_BOOKS.forEach(function(b){var p=ttLogPages((lb.bk[b[0]]||{}).log);for(var d in p)en[d]=(en[d]||0)+p[d];});ch|=ttPut(t.d.en,en);}catch(e){}
   try{ch|=ttPut(t.d.ja,ttLogPages(rdS().log));}catch(e){}
   try{var D=dnS().d,dn={};for(var d in D)dn[d]=(D[d]||[]).filter(function(x){return x&&x.ok;}).length;ch|=ttPut(t.d.dn,dn);}catch(e){}
-  try{var m=qbCalcPerfToday(),p=0,W={'0':1,'1':2,'2':4};for(var k in m){var c=_num(m[k]);p+=c*(W[String(k).slice(-1)]||1);if(c>0&&!t.ck[k]){t.ck[k]=1;ch=1;}}var b=qbPbToday();if(p||b){var o={};o[td]={p:p+b*5,b:b};ch|=ttPut(t.d.ca,o);}
+  try{var m=qbCalcPerfToday(),p=0,W={'0':1,'1':2,'2':4};for(var k in m){var c=_num(m[k]);p+=c*(W[String(k).slice(-1)]||1);if(c>0&&!t.ck[k]){t.ck[k]=1;ch=1;}}var b=qbPbToday();if(p||b){var o={};o[td]={p:Math.round(p+b*5),b:b};ch|=ttPut(t.d.ca,o);}
       var best=(qbChildK()||{}).best||{};for(var k2 in best)if(best[k2]!=null&&/^[a-z]+\d$/.test(k2)&&!t.ck[k2]){t.ck[k2]=1;ch=1;}}catch(e){}
   try{var kj={};kjS().tests.forEach(function(x){if(x&&x.res&&x.res.length)kj[x.id]={s:kjTestScore(x),n:x.res.length,f:x.res.every(Boolean)?1:0,d:x.gd||x.d||''};});ch|=ttPut(t.d.kj,kj);}catch(e){}
   return !!ch;}
@@ -3384,6 +3425,10 @@ var QNAME={c:'⚡ 計算',v:'🔤 英単語',j:'📖 語彙',k:'✍️ 漢字',r
 /* 今日パーフェクトのカウント外になるクエスト {v:true…}（日替わり） */
 function qbRotOff(){var off={},kon=kjOn();[['v','j'],kon?['k','r']:null].forEach(function(pr){if(!pr)return;var al=slotAllow(pr[0],pr[1]);pr.forEach(function(i){if(al.indexOf(i)<0)off[i]=true;});});return off;}
 function rotRecord(off){var td=today(),ks=Object.keys(off).sort(),r=S.rot;if(r&&r.d===td&&JSON.stringify(r.off||[])===JSON.stringify(ks))return;S.rot={d:td,off:ks};save();}
+/* 2026-12-20 パパの指示：計算に やさふつ（やさしい・ふつう 半分ずつ）を新設。やさしいは コミットラインに数えない。
+   keisan の perf ランク：やさしい1・やさふつ1.5・ふつう2・むずかしい3。保護者メニューの難易度 0=やさふつ以上 1=ふつう以上 2=むずかしい */
+function calcNeedRank(cd){cd=+cd||0;return [1.5,2,3][(cd>=0&&cd<=2)?cd:0];}
+var CALC_DLBL=['やさふつ以上','ふつう以上','むずかしい'];
 function renderPass(){var el=document.getElementById('passCard');if(!el)return;
   var pct=+S.cfg.passPct||50,min=+S.cfg.passMin||10,nmin=+S.cfg.newMin||10,nminJ=+S.cfg.newMinJ||14,cd=+S.cfg.calcDiff||0,isPapa=(calcOwner()==='papa');
   var ptxt=(pct>=100?'満点':pct+'点');
@@ -3394,8 +3439,8 @@ function renderPass(){var el=document.getElementById('passCard');if(!el)return;
     var ok=r.filter(function(a){return a[1]>=min&&sc(a)>=pct;}),qOk=ok.length>0,best=r.length?Math.max.apply(null,r.map(sc)):null;
     Q[x[1]]={done:nOk&&qOk,chips:chip(nOk,'新しく '+nw+'/'+x[2]+'語')+chip(qOk,'検問 '+(qOk?Math.max.apply(null,ok.map(sc)):(best!=null?best:'–'))+'/'+ptxt)};});
   var pm=qbCalcPerfToday(),cm=[['add','➕'],['sub','➖'],['mul','✖️'],['div','➗'],['mix','🎲']];
-  var cOk=cm.filter(function(m){return _num(pm[m[0]])>=cd+1;}).length;
-  Q.c={done:cOk===cm.length,chips:cm.map(function(m){return chip(_num(pm[m[0]])>=cd+1,m[1]);}).join('')};
+  var cNeed=calcNeedRank(cd),cOk=cm.filter(function(m){return _num(pm[m[0]])>=cNeed;}).length;
+  Q.c={done:cOk===cm.length,chips:cm.map(function(m){return chip(_num(pm[m[0]])>=cNeed,m[1]);}).join('')};
   var kon=kjOn();if(kon){var _kj=qbKanjiToday(),kDone=_kj.d>0;Q.k={done:kDone,chips:chip(kDone,'10字 '+(kDone?10:kjTestScore(_kj.last))+'/10')};}
   var rp=qbReadToday(),rmin=+S.cfg.readMin||10;Q.r={done:rp>=rmin,chips:chip(rp>=rmin,'今日 '+rp+'/'+rmin+'ページ')};
   cdayRecord({c:Q.c.done,v:Q.v.done,j:Q.j.done,k:kon?Q.k.done:0,r:Q.r.done});
@@ -3485,7 +3530,7 @@ function renderCalRule(){var el=document.getElementById('calRuleCard');if(!el)re
     +'※ プラス＝その日の宿題OKの数（👨‍🏫先生の宿題・<img class="pface" src="./papa-face.png" alt="">パパの宿題の計算・国語、1つOKごとに1つ）＋✍️漢字の2つ目からのパート（1つ終えるごとに1つ・1日2つまで）＋②の のこり＋③の のこり。💜アメジストまでは 宿題や漢字の積み上げだけで行けるよ<br>※ 毎日タスク（がんばりタスク）＝📘語彙トレ・👨‍🏫先生の宿題・<img class="pface" src="./papa-face.png" alt="">パパの宿題（語彙トレは語彙クエストのノルマクリアで、宿題はその日に1つOKで、自動で ✓。出ている宿題がない日は数えない）。1つ ✓ でアバターの経験値 +10、3つ全部で その日クリア（🔥連続・🎁ガチャにつながる）だよ</div></div>';}
 function renderRules(){renderCalRule();var el=document.getElementById('rulesCard');if(!el)return;var c=S.cfg,kon=kjOn(),pct=+c.passPct||50,min=+c.passMin||10,bon=!!c.bonusOn;
   function m(v){return bon&&+v?'+'+(+v)+'分':'–';}
-  var cdt=['','（ふつう以上）','（むずかしい）'][+c.calcDiff||0];
+  var cdt='（'+CALC_DLBL[+c.calcDiff||0]+'）<br><span style="font-size:.85em;color:#6b7a99">🌱 やさしいは れんしゅう用で 数えない／やさふつ＝やさしいと ふつうが 半分ずつ</span>';
   var t1='<table class="rl-t rl-t1"><tr><th>わく</th><th>クエスト</th><th>クリアの条件</th></tr>'
     +'<tr><td class="wk">①</td><td>⚡ 計算</td><td>➕➖✖️➗🎲 を全問正解'+cdt+'</td></tr>'
     +'<tr><td class="wk" rowspan="2">②</td><td>🔤 英単語</td><td>新しく'+(+c.newMin||10)+'語＋検問'+pct+'点以上（'+min+'問以上）</td></tr>'
@@ -4191,7 +4236,7 @@ function setCalcOwner(o){o=(o==='papa')?'papa':'child';var old=calcOwner();
 /* ---- 11/14 娘の計算記録の復元（娘の端末で実行） ---- */
 function ksFixPaint(){var s=document.getElementById('ksFixSec');if(!s)return;
   s.style.display=(SYNC.on&&SYNC.astatReady&&calcOwner()==='child'&&kHold('child',SYNC.astatRaw||{}))?'':'none';}
-function ksFixKN(k){var MN={add:'たし算',sub:'ひき算',mul:'かけ算',div:'わり算',mix:'ミックス'},DN={'0':'やさしい','1':'ふつう','2':'むずかしい'};var m=String(k).match(/^([a-z]+)(\d)$/);return m?(MN[m[1]]||m[1])+'・'+(DN[m[2]]||m[2]):k;}
+function ksFixKN(k){var MN={add:'たし算',sub:'ひき算',mul:'かけ算',div:'わり算',mix:'ミックス'},DN={'0':'やさしい','1':'ふつう','2':'むずかしい','3':'やさふつ'};var m=String(k).match(/^([a-z]+)(\d)$/);return m?(MN[m[1]]||m[1])+'・'+(DN[m[2]]||m[2]):k;}
 function ksFixTable(title,cur,neu){
   function ft(s){return s==null?'–':Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
   var cb=(cur&&cur.best)||{},nb=(neu&&neu.best)||{},ks={},k,rows='',nd=0;for(k in cb)ks[k]=1;for(k in nb)ks[k]=1;
@@ -4219,7 +4264,7 @@ function ksFixDo(){
     appStatsSync();}).catch(function(e){alert('復元できませんでした：'+((e&&e.message)||''));});}
 function deleteBestUI(){
   var role=document.getElementById('del_role').value,mode=document.getElementById('del_mode').value,diff=document.getElementById('del_diff').value,key=mode+diff;
-  var RN={child:'娘',papa:'パパ'},MN={add:'たし算',sub:'ひき算',mul:'かけ算',div:'わり算',mix:'ミックス'},DN={'0':'やさしい','1':'ふつう','2':'むずかしい'};
+  var RN={child:'娘',papa:'パパ'},MN={add:'たし算',sub:'ひき算',mul:'かけ算',div:'わり算',mix:'ミックス'},DN={'0':'やさしい','1':'ふつう','2':'むずかしい','3':'やさふつ'};
   var rem=SYNC.astatRemote||{};
   var bucket=(role==='papa')?(rem.papa&&rem.papa.keisan):((rem.child&&rem.child.keisan)||rem.keisan);
   var lk=_lsGet('keisan_stats');
