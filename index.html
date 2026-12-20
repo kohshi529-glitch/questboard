@@ -605,6 +605,8 @@
 .kjc{position:fixed;inset:0;z-index:9000;display:none;flex-direction:column;height:100vh;height:100dvh;background:#fdf3e3}
 .kjc-h{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));background:#d6504e;color:#fff;font-size:.95rem}
 .kjc-h button{border:none;border-radius:999px;padding:6px 14px;font-weight:900;font-family:inherit;background:#fff;color:#b23a37}
+.kjc-tg{flex:0 0 auto;display:block;width:100%;border:0;border-bottom:2px solid #e9c9c5;background:#fdf3e3;color:#8a4b3c;font-weight:900;font-size:.92rem;padding:8px 12px;text-align:left;cursor:pointer;font-family:inherit}
+.kjc.fold .kjc-top{display:none}.kjc.fold .kjc-bot{flex:1 1 100%}
 .kjc-top{flex:1 1 50%;min-height:0;width:100%;border:0;border-bottom:4px solid #e9c9c5;background:#fdf3e3}
 .kjc-bot{flex:1 1 50%;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:10px 14px calc(24px + env(safe-area-inset-bottom))}
 .kjc-pass{font-size:1.12rem;line-height:2.1}
@@ -2373,12 +2375,17 @@ var KJ_REP_OK=3,KJ_REP_NG=10,KJ_PLUS_MAX=2,_kjCopyId=null;
 function kjCopyOpen(id){var t=kjFind(id);if(!t||t.st!=='take'||!t.cp)return;var P=kjPass(t.u),U=window.KANJI_UNITS||[];_kjCopyId=id;var el=document.getElementById('kjCopy');
   if(!el){el=document.createElement('div');el.id='kjCopy';el.className='kjc';document.body.appendChild(el);}
   el.innerHTML='<div class="kjc-h"><b>✍️ '+esc((U[t.u]||{}).u||'')+' 書き写し</b><button onclick="kjCopyClose()">✕ とじる</button></div>'
-    +'<iframe class="kjc-top" src="./kanji.html?u='+t.u+'&split=1" title="漢字カード"></iframe>'
+    +'<button class="kjc-tg" id="kjcTg" onclick="kjCopyFold()">▸ 📖 漢字カードを ひらく（見たい字を えらべるよ）</button>'
+    +'<iframe class="kjc-top" data-src="./kanji.html?u='+t.u+'&split=1" title="漢字カード"></iframe>'
     +'<div class="kjc-bot"><div class="kj-rule">📓 上の カードを見ながら、この文章を <b>ぜんぶ ノートに 書き写そう</b>。<b>［　］の中は漢字</b>で（送りがなも）。小さい番号は書かなくていいよ</div>'
     +'<div class="kj-pass kjc-pass">'+kjPassHTML(t.u,0)+'</div>'
     +(P&&P.cj.length?'<div class="kj-cn">〰 青い波線のことばは <b>接続詞</b>（文と文をつなぐことば）だよ<br>'+P.cj.map(function(w){var k=(window.KANJI_CONJ||{})[w];return w+(k?'（'+k+'：'+(KJ_CK[k]||'')+'）':'');}).join('<br>')+'</div>':'')
     +'<button class="kj-btn" onclick="kjCopyClose();kjSnap(\''+id+'\',\'test\')">📷 書けたら写真をとってパパに送る</button></div>';
-  el.style.display='flex';document.documentElement.classList.add('kjc-on');}
+  el.classList.add('fold');el.style.display='flex';document.documentElement.classList.add('kjc-on');}
+/* 2026-12-20 パパの指示：上の 漢字カードは たためる（はじめは たたんだ まま。ひらいた ときに はじめて 読みこむ） */
+function kjCopyFold(){var el=document.getElementById('kjCopy');if(!el)return;var f=el.classList.toggle('fold'),fr=el.querySelector('.kjc-top'),b=document.getElementById('kjcTg');
+  if(!f&&fr&&!fr.getAttribute('src'))fr.setAttribute('src',fr.getAttribute('data-src'));
+  if(b)b.textContent=f?'▸ 📖 漢字カードを ひらく（見たい字を えらべるよ）':'▾ 📖 漢字カードを たたむ';}
 function kjCopyClose(){var el=document.getElementById('kjCopy');if(el){el.style.display='none';el.innerHTML='';}_kjCopyId=null;document.documentElement.classList.remove('kjc-on');}
 /* カード */
 /* 選択メニュー・入力欄を使っている最中は描きかえない（iPhoneで選択の窓がすぐ閉じる不具合の対策）。使い終わったら描く */
@@ -2412,7 +2419,7 @@ function renderKanji(){if(_kjCopyId){var _ct=kjFind(_kjCopyId);if(!_ct||_ct.st!=
       h+='<div class="kj-test"><div class="kj-th">✍️ '+((U[t.u]||{}).u||'')+' 書き写し'+(t.d!==today()?' <span class="kj-mini">'+t.d.slice(5).replace('-','/')+' から</span>':'')+'</div>'
         +(t.note?'<div class="hw-st ng">↩ '+esc(t.note)+'</div>':'')
         +(isPapa?'<div class="kj-mini">娘が 漢字カードを見ながら 文章を書き写しています。写真が届くと丸つけできます。</div><button class="kj-btn live" onclick="kjLive(\''+t.id+'\')">👀 その場で丸つけする（写真なし）</button>'
-          :'<div class="kj-rule">📓 <b>上に漢字カード・下に文章</b>が出るよ。カードを見ながら、文章を <b>ぜんぶノートに書き写そう</b>。<b>［　］の中は漢字</b>で（送りがなも）。<b>ていねいに 正しく</b> 書くのが目標だよ</div><button class="kj-btn" onclick="kjCopyOpen(\''+t.id+'\')">📖 書き写しモードをひらく</button><button class="kj-btn" onclick="kjSnap(\''+t.id+'\',\'test\')">📷 書けたら写真をとってパパに送る</button><button class="kj-link" onclick="kjCancel(\''+t.id+'\')">やめる</button>')
+          :'<div class="kj-rule">📓 <b>上に漢字カード・下に文章</b>が出るよ（カードは「📖 漢字カードを ひらく」で 出る）。カードを見ながら、文章を <b>ぜんぶノートに書き写そう</b>。<b>［　］の中は漢字</b>で（送りがなも）。<b>ていねいに 正しく</b> 書くのが目標だよ</div><button class="kj-btn" onclick="kjCopyOpen(\''+t.id+'\')">📖 書き写しモードをひらく</button><button class="kj-btn" onclick="kjSnap(\''+t.id+'\',\'test\')">📷 書けたら写真をとってパパに送る</button><button class="kj-link" onclick="kjCancel(\''+t.id+'\')">やめる</button>')
         +'</div>';}
     else if(t.st==='take'&&PM){var PP=kjPass(t.u);
       h+='<div class="kj-test"><div class="kj-th">✍️ '+PN+(t.d!==today()?' <span class="kj-mini">'+t.d.slice(5).replace('-','/')+' から</span>':'')+'</div>'
