@@ -1251,8 +1251,12 @@ const CFGVER='cfg-2026-08-16b';
 const CHEERS=['やったね！🎉','すごい！✨','てんさい！🌟','Great job! 👏','Amazing! 🚀','Молодец! 💪','Отлично! 🎊'];
 const pad=n=>String(n).padStart(2,'0');
 const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-const today=()=>dstr(new Date());
-function yesterday(){const d=new Date();d.setDate(d.getDate()-1);return dstr(d);}
+/* 2026-12-25 パパの指示：1日の 切りかわりは 朝5:00（夜おそく 日付を またいで やっても その日の 分）。日付の キーは ぜんぶ qbDayNow（5時間 前の 時刻）で 作る */
+const QB_DH=5;
+function qbDayNow(){return new Date(Date.now()-QB_DH*3600000);}
+function qbDayOf(ms){return new Date(+ms-QB_DH*3600000);}
+const today=()=>dstr(qbDayNow());
+function yesterday(){const d=qbDayNow();d.setDate(d.getDate()-1);return dstr(d);}
 const daysBetween=(a,b)=>Math.round((new Date(b)-new Date(a))/86400000);
 
 function def(){return{
@@ -1827,19 +1831,26 @@ function dnHTML(isPapa){var l=dnToday(),wk=dnWeek();
    1日でも ぬけたら 連続記録は 0 から。30日 連続で 🏁テストモード：パパが 決めた ターゲット（各種目 連続○回）に とどいたら パパが 決める ごほうび。
    記録 S.ms = {on, d:{日付:{s:{pu:セット数…}, st:''|'sub'|'ok'|'ng', at, okAt, note, nt}}, best, cs:ごほうびを もらった日（つぎの 30日は その 次の日から）, t:テスト, rw:[ごほうびの 記録]} */
 var MS_EX=[['pu','プッシュアップ','💪'],['sq','スクワット','🦵'],['be','バックエクステンション','🧘'],['ab','腹筋','🔥']],MS_REP=15,MS_SET=3,MS_GOAL=30;
-function msS(){if(!S.ms)S.ms={on:1,d:{}};var m=S.ms;m.d=m.d||{};m.t=m.t||{};m.rw=m.rw||[];return m;}
+function msS(){if(!S.ms)S.ms={on:1,d:{}};var m=S.ms;m.d=m.d||{};m.t=m.t||{};m.rw=m.rw||[];msFix5(m);return m;}
+/* 2026-12-25 パパの指示：夜おそく 日付を またいで やる ことが あるので、マッスルの 1日の 切りかわりは 朝5:00（msToday）。
+   前の しくみで 0:00〜4:59 に コミットした 分（その 日付で 記録された もの）は、前の日に もどす（前の日が OK でない とき）。何度 よんでも 同じ 結果 */
+function msToday(){return today();} /* ボード全体が 朝5:00 切りかわりに なった（同じ 日付） */
+function msFix5(m){var ch=0;Object.keys(m.d).sort().forEach(function(k){var x=m.d[k];if(!x||!x.at||(x.st!=='sub'&&x.st!=='ok'))return;var a=new Date(x.at);if(a.getHours()>=5||msYmd(a)!==k)return;
+  var t=new Date(k+'T00:00:00');t.setDate(t.getDate()-1);var pk=msYmd(t),p=m.d[pk]||{};if(p.st==='ok')return;
+  var s={};MS_EX.forEach(function(e){s[e[0]]=Math.max(_num((p.s||{})[e[0]]),_num((x.s||{})[e[0]]));});var y={};for(var f in x)y[f]=x[f];y.s=s;y.mv=k;m.d[pk]=y;delete m.d[k];ch=1;});
+  if(ch){try{save();maybeSync();}catch(e){}}}
 function msYmd(t){return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2);}
-function msDay(k){var m=msS();k=k||today();return m.d[k]||{};}
+function msDay(k){var m=msS();k=k||msToday();return m.d[k]||{};}
 function msSetN(k){var x=msDay(k),s=x.s||{},n=0;MS_EX.forEach(function(e){n+=Math.min(MS_SET,_num(s[e[0]]));});return n;}
 function msAll(k){return msSetN(k)>=MS_EX.length*MS_SET;}
 /* 連続：今日が OK なら 今日から、まだなら きのうから さかのぼる。パパの 確認待ちの 日は 切らない（数えるのは OK の 日だけ） */
-function msStreak(lim){var d=msS().d,t=new Date(today()+'T00:00:00'),n=0,p=0,k0=msYmd(t),x=(lim&&k0<=lim)?null:d[k0];if(x&&x.st==='ok')n++;else if(x&&x.st==='sub')p++;
+function msStreak(lim){var d=msS().d,t=new Date(msToday()+'T00:00:00'),n=0,p=0,k0=msYmd(t),x=(lim&&k0<=lim)?null:d[k0];if(x&&x.st==='ok')n++;else if(x&&x.st==='sub')p++;
   for(var i=1;i<800;i++){t.setDate(t.getDate()-1);var k=msYmd(t);if(lim&&k<=lim)break;x=d[k];if(x&&x.st==='ok')n++;else if(x&&x.st==='sub')p++;else break;}return {n:n,p:p};}
 function msProg(){return msStreak(msS().cs).n;}
 function msSave(){var m=msS();msGameSync();var ks=Object.keys(m.d).sort();while(ks.length>400)delete m.d[ks.shift()];var s=msStreak().n;if(s>_num(m.best))m.best=s;save();maybeSync();render();}
-function msTapSet(e,i){if(calcOwner()==='papa')return;var m=msS(),td=today();if(!m.since)m.since=Object.keys(m.d).sort()[0]||td;var x=m.d[td]=m.d[td]||{};if(x.st==='sub'||x.st==='ok')return;x.s=x.s||{};var c=_num(x.s[e]);x.s[e]=(c>i)?i:i+1;
+function msTapSet(e,i){if(calcOwner()==='papa')return;var m=msS(),td=msToday();if(!m.since)m.since=Object.keys(m.d).sort()[0]||td;var x=m.d[td]=m.d[td]||{};if(x.st==='sub'||x.st==='ok')return;x.s=x.s||{};var c=_num(x.s[e]);x.s[e]=(c>i)?i:i+1;
   if(x.s[e]>c){_msHit=Date.now();try{sTick();}catch(er){}if(msAll())showCheer('💪 4種目 ぜんぶ できた！ パパに コミットしよう');}msSave();}
-function msCommit(){if(calcOwner()==='papa')return;var m=msS(),td=today(),x=m.d[td]=m.d[td]||{};if(!msAll()){alert('4種目 × '+MS_SET+'セット ぜんぶ できたら 送れるよ');return;}
+function msCommit(){if(calcOwner()==='papa')return;var m=msS(),td=msToday(),x=m.d[td]=m.d[td]||{};if(!msAll()){alert('4種目 × '+MS_SET+'セット ぜんぶ できたら 送れるよ');return;}
   x.st='sub';x.at=Date.now();delete x.note;x.nt=0;msSave();showCheer('💪 パパに コミットしたよ！');try{sTick();}catch(e){}
   qbNotify('💪 マッスルコミット','ビカが 今日の マッスル（4種目×'+MS_SET+'セット・各'+MS_REP+'回）を やりました。ボードで OK／やり直し を押してください。',{tab:'hw'}).then(function(ok){var y=msS().d[td];if(y&&y.st==='sub'){y.nt=ok?1:(_ntfyErr||'不明');save();maybeSync();renderPhw();}});}
 function msOk(k){if(calcOwner()!=='papa')return;var m=msS(),x=m.d[k];if(!x||x.st!=='sub')return;x.st='ok';x.okAt=Date.now();delete x.note;msSave();
@@ -1867,10 +1878,10 @@ function msGot(i){if(calcOwner()!=='papa')return;var r=msS().rw[i];if(!r)return;
 var MS_BOSS=[['ぐうたらスライム','🟢'],['ねぼすけゴーレム','🗿'],['ダラダラドラゴン','🐲'],['サボりおばけ','👻']];
 var MS_PAL=[[0,'','💪'],[3,'みつばち','🐝'],[7,'もふもふトリオ（ひよこ・レッサーパンダ・カワウソ）','🐥🦊🦦'],[14,'きりん','🦒'],[21,'アルパカ','🦙']];
 var _msHit=0;
-function msMon(k){var t=new Date((k||today())+'T00:00:00');t.setDate(t.getDate()-((t.getDay()+6)%7));return msYmd(t);}
+function msMon(k){var t=new Date((k||msToday())+'T00:00:00');t.setDate(t.getDate()-((t.getDay()+6)%7));return msYmd(t);}
 function msWeekDays(mon){var t=new Date(mon+'T00:00:00'),o=[];for(var i=0;i<7;i++){o.push(msYmd(t));t.setDate(t.getDate()+1);}return o;}
 function msBossOf(mon){var n=Math.round(new Date(mon+'T00:00:00').getTime()/604800000);return ((n%MS_BOSS.length)+MS_BOSS.length)%MS_BOSS.length;}
-function msBoss(mon){var m=msS(),per=MS_EX.length*MS_SET,sc=m.since||Object.keys(m.d).sort()[0]||today(),ds=msWeekDays(mon).filter(function(k){return k>=sc;}),hp=per*ds.length,ok=0,tmp=0,td=today();
+function msBoss(mon){var m=msS(),per=MS_EX.length*MS_SET,sc=m.since||Object.keys(m.d).sort()[0]||msToday(),ds=msWeekDays(mon).filter(function(k){return k>=sc;}),hp=per*ds.length,ok=0,tmp=0,td=msToday();
   ds.forEach(function(k){var x=m.d[k];if(x&&x.st==='ok')ok+=per;else if(k===td||(x&&x.st==='sub'))tmp+=msSetN(k);});
   return {mon:mon,i:msBossOf(mon),hp:hp,ok:Math.min(hp,ok),tmp:Math.max(0,Math.min(hp-ok,tmp)),win:hp>0&&ok>=hp,days:ds.length};}
 function msPalLv(){var p=msS().pal||{},lv=0;MS_PAL.forEach(function(x,i){if(i&&p[x[0]])lv=i;});return lv;}
@@ -1897,7 +1908,7 @@ function msGameHTML(){var m=msS(),b=msBoss(msMon()),B=MS_BOSS[b.i],lv=msPalLv(),
 function msRowHTML(){if(!msS().on)return '';var x=msDay(),n=msSetN(),all=MS_EX.length*MS_SET,s=msStreak().n,pg=msProg(),t=msS().t;
   var sub=x.st==='ok'?'今日 OK ✅ 🔥'+s+'日 連続':x.st==='sub'?'パパの 確認待ち（🔥'+s+'日 連続中）':x.st==='ng'?'やり直し：'+esc(x.note||''):'今日 '+n+'/'+all+'セット・🔥'+s+'日 連続'+(t.on?'・🏁テスト中':'（テストまで あと '+Math.max(0,MS_GOAL-pg)+'日）');
   return '<div class="quest dt dn-row'+(x.st==='ok'?' done':'')+'" onclick="tabGo(\'hw\')"><div class="chk">'+(x.st==='ok'?'✓':x.st==='sub'?'⏳':'')+'</div><div>💪 マッスルコミット（4種目×'+MS_SET+'セット）<span class="dt-sub">'+sub+'</span></div></div>';}
-function msHTML(isPapa){var m=msS(),td=today(),x=msDay(),s=msStreak(),pg=msProg(),t=m.t,lock=(x.st==='sub'||x.st==='ok'),h='';
+function msHTML(isPapa){var m=msS(),td=msToday(),x=msDay(),s=msStreak(),pg=msProg(),t=m.t,lock=(x.st==='sub'||x.st==='ok'),h='';
   h+='<div class="phw-sub">💪 マッスル <span class="eb-cnt">毎日 4種目 × '+MS_SET+'セット（各'+MS_REP+'回）・パパの OK で 数える</span></div>';
   h+='<div class="ms-st">🔥 <b>'+s.n+'</b>日 連続'+(s.p?'（確認待ち '+s.p+'日）':'')+'　ベスト '+_num(m.best)+'日</div>';
   if(!t.on){var pct=Math.min(100,Math.round(pg/MS_GOAL*100));h+='<div class="v-bar"><div class="v-fill" style="width:'+pct+'%;background:linear-gradient(90deg,#ffb38a,#e0583a)"></div></div><div class="hw-tip">🏁 '+MS_GOAL+'日 連続で テストモード（あと '+Math.max(0,MS_GOAL-pg)+'日）。1日でも ぬけると 0 から</div>';}
@@ -2098,13 +2109,13 @@ function qbDeck(key){var l=null,r=null;try{l=JSON.parse(localStorage.getItem(key
 function qbKStat(key){var k=null;try{k=JSON.parse(localStorage.getItem(key+'_kts')||'null');}catch(e){}
   if(!k){var old={};try{old=JSON.parse(localStorage.getItem(key+'_known')||'{}')||{};}catch(e){}k={};for(var _w in old){if(old[_w])k[_w]=1;}try{localStorage.setItem(key+'_kts',JSON.stringify(k));}catch(e){}}
   var dk=qbDeck(key),ds=dk&&dk.set; /* 今の収録語だけを数える（前に収録していた語は除く） */
-  var n=new Date(),L=0,T=0,M=0,w,t,d;for(w in k){t=k[w];if(Math.abs(t)>M&&Math.abs(t)>1)M=Math.abs(t);if(t>0){if(ds&&!ds[w])continue;L++;if(t>1){d=new Date(t);if(d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate())T++;}}}
+  var n=qbDayNow(),L=0,T=0,M=0,w,t,d;for(w in k){t=k[w];if(Math.abs(t)>M&&Math.abs(t)>1)M=Math.abs(t);if(t>0){if(ds&&!ds[w])continue;L++;if(t>1){d=qbDayOf(t);if(d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate())T++;}}}
   return {learned:L,today:T,last:M};}
 function qbKMergeRemote(key,str){if(typeof str!=='string')return;var r;try{r=JSON.parse(str)||{};}catch(e){return;}
   var now={};try{now=JSON.parse(localStorage.getItem(key+'_kts')||'{}')||{};}catch(e){}var o={},w;for(w in now)o[w]=now[w];
   for(w in r){if(o[w]==null||Math.abs(r[w])>Math.abs(o[w]))o[w]=r[w];}
   if(JSON.stringify(o)!==JSON.stringify(now)){try{localStorage.setItem(key+'_kts',JSON.stringify(o));}catch(e){}}}
-function qbTodayStr(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function qbTodayStr(){var d=qbDayNow();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 function renderCalc(){
   var el=document.getElementById('calcCard');if(!el)return;
   var local=null;try{local=JSON.parse(localStorage.getItem('keisan_stats')||'null');}catch(e){}
@@ -2332,7 +2343,7 @@ function kjS(){S.kj=S.kj||{};S.kj.tests=S.kj.tests||[];kjFxClean();S.kj.prog=S.k
 /* パパ：総合テストの完了を手で切りかえ（チップをタップ） */
 function kjSdToggle(n){if(calcOwner()!=='papa')return;var sd=kjSD();if(sd[n]){if(!confirm(kjSName(n)+' を「まだ」に戻しますか？'))return;delete sd[n];}
   else{if(!confirm(kjSName(n)+' を「完了」にしますか？（ボーナスはつきません）'))return;sd[n]=today();}save();maybeSync();renderKanji();}
-function kjAddDays(n){var d=new Date();d.setDate(d.getDate()+n);return dstr(d);}
+function kjAddDays(n){var d=qbDayNow();d.setDate(d.getDate()+n);return dstr(d);}
 function kjQHTML(q){return esc(q).replace(/［([^］]*)］/g,'<span class="kj-blank">［$1］</span>');}
 function kjAnsHTML(a,c){return esc(a).split(c).join('<b>'+c+'</b>');}
 function kjFull(x){return esc(x.q).replace(/［[^］]*］/,'<b class="kj-ans">'+esc(x.a)+'</b>');}
@@ -2593,7 +2604,7 @@ function renderKanji(){if(_kjCopyId){var _ct=kjFind(_kjCopyId);if(!_ct||_ct.st!=
 /* 1日のコミットライン：英単語・語彙＝新しく覚えた語数＋検問の点数（その日の最高記録）／計算＝全演算＋ミックスを全問正解 */
 function qbQuizToday(key){var st=_lsGet(key+'_stats')||{},q=st.quiz||null,td=qbTodayStr(),r=[];if(!q)return r;
   if(q.hist&&q.hist.d===td&&q.hist.r)r=q.hist.r.slice();
-  else if(q.last&&q.updated){var d=new Date(+q.updated);if((d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate())===td)r=[[q.last.s,q.last.t,q.updated]];}
+  else if(q.last&&q.updated){var d=qbDayOf(+q.updated);if((d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate())===td)r=[[q.last.s,q.last.t,q.updated]];}
   return r;}
 function qbNewToday(key){var ks=qbKStat(key);if(ks)return ks.today||0;var st=_lsGet(key+'_stats')||{};return (st.tday===qbTodayStr())?(st.today||0):0;}
 function qbCalcPerfToday(){var rem=SYNC.astatRemote||{},cache=_lsGet('qb_appstats')||{},p=null;
@@ -3210,7 +3221,7 @@ function ksGaugeHTML(){try{var fg=frGauge()%FR_G,tp=tkParties(),tg=tp%TK_PARTY,m
   var pace=(calcOwner()==='papa')?ksPace():null;
   return '<div class="ks-gg">'+R.map(function(r,i){var pc=Math.round(100*r[2]/r[3]);return '<div class="ks-ggr"><span class="ks-ggl">'+r[0]+' '+r[1]+'</span><span class="ks-ggb"><i style="width:'+pc+'%"></i></span><span class="ks-ggn">'+r[2]+'/'+r[3]+'</span></div><div class="ks-ggs">'+r[5]+(r[4]?'':'（ぜんいん そろってる！）')+(pace?'　📈 '+pace[i]:'')+'</div>';}).join('')+'</div>';}catch(e){return '';}}
 /* パパ用：直近14日の たまり方から「つぎまで あと約○日」 */
-function ksPace(){var d=new Date(),from=dstr(new Date(d.getFullYear(),d.getMonth(),d.getDate()-13)),fromT=new Date(d.getFullYear(),d.getMonth(),d.getDate()-13).getTime();
+function ksPace(){var d=qbDayNow(),from=dstr(new Date(d.getFullYear(),d.getMonth(),d.getDate()-13)),fromT=new Date(d.getFullYear(),d.getMonth(),d.getDate()-13).getTime();
   var k=kseS(),a=0,b=0,c=0;for(var x in k.lv)if(x>=from)a+=FR_GP[+k.lv[x]||0]||0;var P=S.clp||{};for(var y in P)if(y>=from)b+=_num(P[y].n);
   var g=k.gl||{};for(var z in g){var t=parseInt(String(z).slice(0,-2),36);if(t>=fromT)c++;}var sp=memS().sp||{};for(var w in sp){var t2=parseInt(String(w).slice(1,-2),36);if(t2>=fromT)c++;}
   function f(rate,rem){if(!rate)return '14日の記録では まだ たまっていない';return 'つぎまで あと約'+Math.max(1,Math.round(rem/(rate/14)))+'日';}
@@ -3427,7 +3438,7 @@ function godTrack(lvl){if(lvl<5)return;if(SYNC.on&&!SYNC.astatReady)return;var t
 var UNI_HW=3;
 /* 🪽 ペガサスの「早さ」判定：①②③の全部コンプが そろった時刻と、OKになった宿題のうち 写真を出した時刻（写真なしのOKはOKの時刻）が PEG_H 時までのものが2つ以上 */
 var PEG_H=20;
-function pegCut(){var d=new Date();d.setHours(+((S.cfg||{}).pegH)||PEG_H,0,0,0);return d.getTime();}
+function pegCut(){var d=qbDayNow();d.setHours(+((S.cfg||{}).pegH)||PEG_H,0,0,0);return d.getTime();}
 function pegMarkComp(){var td=today();S.clt=S.clt||{};if(!S.clt[td]){S.clt[td]=Date.now();var ks=Object.keys(S.clt).sort();while(ks.length>60)delete S.clt[ks.shift()];}}
 function pegHwTimes(){var td=today(),out=[];function add(it){if(it&&it.st==='ok'&&it.okDate===td)out.push(+it.at||+it.okAt||Infinity);}
   (S.homework||[]).forEach(add);((S.phw&&S.phw.items)||[]).forEach(add);((S.tkg&&S.tkg.items)||[]).forEach(add);return out;}
@@ -3579,7 +3590,7 @@ function cdayRecord(f){if(SYNC.on&&!SYNC.astatReady)return;S.cday=S.cday||{};var
 function qbDayDone(dk){var o={},y=(S.cday||{})[dk]||{},k;for(k in y)o[k]=!!_num(y[k]);
   var p=dk.split('-'),uk=(+p[0])+'-'+(+p[1])+'-'+(+p[2]),pct=+S.cfg.passPct||50;
   [['vocab','v',+S.cfg.newMin||10],['jvocab','j',+S.cfg.newMinJ||14]].forEach(function(x){if(o[x[1]])return;var kt=_lsGet(x[0]+'_kts')||{},dkk=qbDeck(x[0]),ds=dkk&&dkk.set,n=0,w;
-    for(w in kt){var t=+kt[w];if(t>1e12&&(!ds||ds[w])&&dstr(new Date(t))===dk)n++;}var st=_lsGet(x[0]+'_stats')||{},qd=(st.quiz&&st.quiz.days&&st.quiz.days[uk])||null;
+    for(w in kt){var t=+kt[w];if(t>1e12&&(!ds||ds[w])&&dstr(qbDayOf(t))===dk)n++;}var st=_lsGet(x[0]+'_stats')||{},qd=(st.quiz&&st.quiz.days&&st.quiz.days[uk])||null;
     if(n>=x[2]&&qd&&(qd.ok!=null?!!_num(qd.ok):_num(qd.b)>=pct))o[x[1]]=true;});
   if(!o.k&&S.kj&&S.kj.tests)o.k=S.kj.tests.some(function(t){return t.st==='done'&&t.dd===dk;});
   if(!o.r){var l=S.rd&&S.rd.log&&S.rd.log[dk];if(l&&_num(l.t)-_num(l.f)>=(+S.cfg.readMin||10))o.r=true;}
@@ -3643,7 +3654,7 @@ function renderPass(){var el=document.getElementById('passCard');if(!el)return;
   var godNeed=(plus<4?'あと'+(4-plus)+'つ（'+PL+'）':'')+(!(compV||compK)?(plus<4?'＋':'')+'②か③をコンプ（'+remV+' か '+remK+'）':'');
   var msg=lvl>=7?(isPapa?'<div class="ps-msg peg">🪽 今日は ペガサス・セレブレーション・パーティ '+partyCount(today())+'回（'+(pegB?'20時までに🦄':'')+(pegA&&pegB?'・':'')+(pegA?'検問で満点':'')+'）</div>':'<div class="ps-msg peg">🪽 ペガサス降臨 ☁️<br><span>ユニコーンをこえて 空へ！'+(pegB?'（20時までに🦄）':'（検問で満点）')+'</span></div>')
     :lvl>=6?(isPapa?'<div class="ps-msg uni">🦄 今日は ユニコーン・セレブレーション・パーティ '+partyCount(today())+'回・②の検問で満点なら🪽</div>':'<div class="ps-msg uni">🦄 ユニコーン降臨 🌈<br><span>②も③もコンプ！GODをこえた一日 ✨</span><br><span style="font-size:.78rem">英単語か語彙の検問で 満点をとると 🪽ペガサス</span></div>')
-    :lvl>=5?(isPapa?'<div class="ps-msg god">👑 今日は GOD・パーティ '+partyCount(today())+'回・'+uniNeed+'で🦄</div>':'<div class="ps-msg god">👑 GOD 神セレブレーション ✨<br><span>神降臨の一日！</span><br><span style="font-size:.78rem">'+uniNeed+' もクリアで 🦄ユニコーン'+(new Date().getHours()<PEG_H?'（'+PEG_H+'時までなら 🪽ペガサス！）':'')+'</span></div>')
+    :lvl>=5?(isPapa?'<div class="ps-msg god">👑 今日は GOD・パーティ '+partyCount(today())+'回・'+uniNeed+'で🦄</div>':'<div class="ps-msg god">👑 GOD 神セレブレーション ✨<br><span>神降臨の一日！</span><br><span style="font-size:.78rem">'+uniNeed+' もクリアで 🦄ユニコーン'+(Date.now()<pegCut()?'（'+PEG_H+'時までなら 🪽ペガサス！）':'')+'</span></div>')
     :lvl===4?(isPapa?'<div class="ps-msg am">💜 今日はアメジスト・パーティ '+partyCount(today())+'回・'+godNeed+'で👑GOD</div>':'<div class="ps-msg am">💜 アメジスト！最高の一日 🏆<br><span style="font-size:.8rem">'+godNeed+'で 👑GOD 神セレブレーション</span></div>')
     :lvl===3?(isPapa?'<div class="ps-msg">🌈 今日はレインボー・パーティ '+partyCount(today())+'回・あと1つ（'+PL+'）で💜</div>':'<div class="ps-msg">🌈 レインボー！パーティ '+partyCount(today())+'回目 🥳<br><span style="font-size:.8rem">あと1つ（'+PL+'）で 💜アメジスト</span></div>')
     :lvl===2?(isPapa?'<div class="ps-msg">🌟 今日はパーフェクト・あと'+(2-plus)+'つ（'+PL+'）でレインボー</div>':'<div class="ps-msg">🌟 パーフェクト！<br><span style="font-size:.8rem">あと'+(2-plus)+'つ（'+PL+'）で 🌈レインボー</span></div>')
@@ -3958,14 +3969,14 @@ const lv=xp=>{xp=+xp||0;if(xp<100)return 1;if(xp<220)return 2+Math.floor((xp-100
 function frameClass(level){return 'flvl-'+Math.min(10,Math.max(1,level));}
 function frameOrn(level){var t=Math.min(10,level),o='';var topE=t>=9?'🌟':'⭐',botE=t>=9?'💎':'✨';if(t>=3)o+='<span class="orn tl">'+topE+'</span><span class="orn tr">'+topE+'</span>';if(t>=6)o+='<span class="orn bl">'+botE+'</span><span class="orn br">'+botE+'</span>';if(t>=7)o+='<span class="orn crown">👑</span>';return o;}
 function calHTML(){
-  const N=16,base=new Date(),tk=today();let cells='';
+  const N=16,base=qbDayNow(),tk=today();let cells='';
   for(let c=1;c<=N;c++){const daysAgo=N-c;const d=new Date(base);d.setDate(base.getDate()-daysAgo);const k=dstr(d);const lvl=clLevel(k);const pic=!!(S.photoDays&&S.photoDays[k]);const rc=!!(S.reactions&&S.reactions[k]);const pn=(lvl>=3)?partyCount(k):0;let gk='',gpu='';try{gk=gdDayKind(k);gpu=gk&&gdPu()[k];}catch(e){} /* ロックの🔓🔒はカレンダーに出さない（2026-12-05：解除はナイス以上で必ず起きるので、GODなどの達成の表示をじゃましない） */cells+='<div class="hcell'+(lvl>=7?' peg':lvl>=6?' uni':lvl>=5?' god':lvl===4?' amethyst':lvl===3?' rainbow':lvl===2?' star':lvl===1?' on':'')+(k===tk?' today':'')+(pic?' pic':'')+(rc?' react':'')+(gk&&!gpu?(gk==='z'?' gdz':' gdk'):'')+(gk&&gpu&&lvl<1?' gdpu':'')+'" title="'+k+'" onclick="viewPhoto(\''+k+'\')">'+(pn?pn:'')+(gk?'<span class="gdb">'+(gpu?'✨':(gk==='z'?'🧟':'🦠'))+'</span>':'')+(dnOkN(k)?'<span class="dnm">💃</span>':'')+'</div>';}
   const lab=(col,txt,al)=>'<span style="grid-column:'+col+(al?';justify-self:'+al:'')+'">'+txt+'</span>';
   const labels=lab(1,'15日前','start')+lab(6,'10日前')+lab(11,'5日前')+lab(16,'今日','end');
   return '<div class="callabels">'+labels+'</div><div class="calgrid">'+cells+'</div><a class="kiroku-link" href="./kiroku.html">📈 がんばり記録を見る</a>';
 }
-function partySum(){let c=0;const base=new Date();for(let i=0;i<16;i++){const d=new Date(base);d.setDate(base.getDate()-i);const k=dstr(d);if(clLevel(k)>=3)c+=partyCount(k);}return c;}
-function histCount(min){let c=0;const base=new Date();for(let i=0;i<16;i++){const d=new Date(base);d.setDate(base.getDate()-i);if(clLevel(dstr(d))>=(min||1))c++;}return c;}
+function partySum(){let c=0;const base=qbDayNow();for(let i=0;i<16;i++){const d=new Date(base);d.setDate(base.getDate()-i);const k=dstr(d);if(clLevel(k)>=3)c+=partyCount(k);}return c;}
+function histCount(min){let c=0;const base=qbDayNow();for(let i=0;i<16;i++){const d=new Date(base);d.setDate(base.getDate()-i);if(clLevel(dstr(d))>=(min||1))c++;}return c;}
 var CAR='<svg viewBox="0 0 24 24" width="11" height="11" fill="#fff" style="display:inline-block;vertical-align:middle"><path d="M18.9 6.5A1.5 1.5 0 0 0 17.5 5.5h-11A1.5 1.5 0 0 0 5.1 6.5L3 12v6a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1h12v1a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-6l-2.1-5.5zM6.5 16a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm11 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM5 11l1.4-3.8h11.2L19 11H5z"/></svg>';
 var CAPY_BASE='<ellipse cx="18" cy="31" rx="6.5" ry="7" fill="#b5875a" stroke="#6b4a2e" stroke-width="2.5"/><ellipse cx="46" cy="31" rx="6.5" ry="7" fill="#b5875a" stroke="#6b4a2e" stroke-width="2.5"/><path d="M14 42 C14 31 22 27 32 27 C42 27 50 31 50 42 C52 48 53 53 50 59 C46 68 39 71 32 71 C25 71 18 68 14 59 C11 53 12 48 14 42 Z" fill="#c99a68" stroke="#6b4a2e" stroke-width="2.5"/><ellipse cx="32" cy="60" rx="12" ry="9" fill="#bd9260"/><ellipse cx="15" cy="55" rx="4" ry="2.6" fill="#eaa0a0" opacity="0.75"/><ellipse cx="49" cy="55" rx="4" ry="2.6" fill="#eaa0a0" opacity="0.75"/><circle cx="23" cy="46" r="3.2" fill="#2f2318"/><circle cx="41" cy="46" r="3.2" fill="#2f2318"/><circle cx="24" cy="44.9" r="0.9" fill="#fff"/><circle cx="42" cy="44.9" r="0.9" fill="#fff"/><ellipse cx="28.5" cy="57.5" rx="1.6" ry="1.1" fill="#5a3d25"/><ellipse cx="35.5" cy="57.5" rx="1.6" ry="1.1" fill="#5a3d25"/><path d="M32 59 L32 63 M32 63 Q29.5 65.5 27.5 67.5 M32 63 Q34.5 65.5 36.5 67.5" stroke="#5a3d25" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
 var CAPY_ACC=['','<path d="M32 8 C20 10 16 22 25 26 C31 28 44 25 46 15 C47 9 40 6 32 8 Z" fill="#7bbf5a" stroke="#4e8f3a" stroke-width="2"/><path d="M27 24 L42 12" stroke="#4e8f3a" stroke-width="1.4" fill="none"/>','<path d="M32 6 l2.7 6.2 6.8 .5 -5.2 4.4 1.7 6.7 -6-3.5 -6 3.5 1.7-6.7 -5.2-4.4 6.8-.5 z" fill="#ffcf4d" stroke="#e0a800" stroke-width="1.4" stroke-linejoin="round"/>','<path d="M24 13 L32 20 L24 27 Z" fill="#ff9bb3" stroke="#d76b88" stroke-width="1.6"/><path d="M40 13 L32 20 L40 27 Z" fill="#ff9bb3" stroke="#d76b88" stroke-width="1.6"/><circle cx="32" cy="20" r="3" fill="#ff7fa3" stroke="#d76b88" stroke-width="1.6"/>','<path d="M19 25 L21 11 L28 19 L32 9 L36 19 L43 11 L45 25 Z" fill="#ffd24d" stroke="#e0a800" stroke-width="1.8" stroke-linejoin="round"/>','<path d="M19 25 L21 11 L28 19 L32 9 L36 19 L43 11 L45 25 Z" fill="#ffd24d" stroke="#e0a800" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 15 l1.3 2.7 2.7 1.3 -2.7 1.3 -1.3 2.7 -1.3-2.7 -2.7-1.3 2.7-1.3 z" fill="#ffe98a"/><path d="M55 15 l1.3 2.7 2.7 1.3 -2.7 1.3 -1.3 2.7 -1.3-2.7 -2.7-1.3 2.7-1.3 z" fill="#ffe98a"/>'];
@@ -3974,9 +3985,9 @@ function avatarHTML(p){if(p&&p.avatar)return '<img src="'+p.avatar+'" class="ava
 function setAvatar(who,ev){var f=ev.target.files&&ev.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(e){var img=new Image();img.onload=function(){var sz=96,cv=document.createElement('canvas');cv.width=sz;cv.height=sz;var ctx=cv.getContext('2d'),m=Math.min(img.width,img.height),sx=(img.width-m)/2,sy=(img.height-m)/2;ctx.drawImage(img,sx,sy,m,m,0,0,sz,sz);var data;try{data=cv.toDataURL('image/jpeg',0.7);}catch(err){alert('画像を読み込めませんでした');return;}S[who].avatar=data;save();maybeSync();renderAvaPrev();render();};img.src=e.target.result;};rd.readAsDataURL(f);}
 function clearAvatar(who){delete S[who].avatar;save();maybeSync();renderAvaPrev();render();}
 function renderAvaPrev(){var me=document.getElementById('avaPrevMe'),pa=document.getElementById('avaPrevPa');if(me)me.innerHTML=S.me.avatar?('<img src="'+S.me.avatar+'" class="ava">'):'（なし）';if(pa)pa.innerHTML=S.pa.avatar?('<img src="'+S.pa.avatar+'" class="ava">'):'（なし）';}
-function papaCalHTML(){const N=16,base=new Date(),tk=today();let cells='';for(let c=1;c<=N;c++){const daysAgo=N-c;const d=new Date(base);d.setDate(base.getDate()-daysAgo);const k=dstr(d);const v=S.papaHistory&&S.papaHistory[k];const on=!!v;var g='';if(v){var vv=String(v);g=(vv.indexOf('b')>=0?'b':'')+(vv.indexOf('c')>=0?CAR:'')+(vv.indexOf('r')>=0?'<i class="ru-g">Р</i>':'');if(!g)g='●';}cells+='<div class="hcell pcell'+(on?' pa':'')+(k===tk?' today':'')+'" title="'+k+'">'+g+'</div>';}return '<div class="calgrid">'+cells+'</div>';}
-function papaCount(){let c=0;const base=new Date();for(let i=0;i<16;i++){const d=new Date(base);d.setDate(base.getDate()-i);if(S.papaHistory&&S.papaHistory[dstr(d)])c++;}return c;}
-function papaStreak(){let c=0;const base=new Date();let start=(S.papaHistory&&S.papaHistory[dstr(base)])?0:1;for(let j=start;;j++){const d=new Date(base);d.setDate(base.getDate()-j);if(S.papaHistory&&S.papaHistory[dstr(d)])c++;else break;}return c;}
+function papaCalHTML(){const N=16,base=qbDayNow(),tk=today();let cells='';for(let c=1;c<=N;c++){const daysAgo=N-c;const d=new Date(base);d.setDate(base.getDate()-daysAgo);const k=dstr(d);const v=S.papaHistory&&S.papaHistory[k];const on=!!v;var g='';if(v){var vv=String(v);g=(vv.indexOf('b')>=0?'b':'')+(vv.indexOf('c')>=0?CAR:'')+(vv.indexOf('r')>=0?'<i class="ru-g">Р</i>':'');if(!g)g='●';}cells+='<div class="hcell pcell'+(on?' pa':'')+(k===tk?' today':'')+'" title="'+k+'">'+g+'</div>';}return '<div class="calgrid">'+cells+'</div>';}
+function papaCount(){let c=0;const base=qbDayNow();for(let i=0;i<16;i++){const d=new Date(base);d.setDate(base.getDate()-i);if(S.papaHistory&&S.papaHistory[dstr(d)])c++;}return c;}
+function papaStreak(){let c=0;const base=qbDayNow();let start=(S.papaHistory&&S.papaHistory[dstr(base)])?0:1;for(let j=start;;j++){const d=new Date(base);d.setDate(base.getDate()-j);if(S.papaHistory&&S.papaHistory[dstr(d)])c++;else break;}return c;}
 const PKEY='qb_photos';
 function loadPhotos(){try{return JSON.parse(localStorage.getItem(PKEY)||'{}');}catch(e){return {};}}
 function savePhotos(p){localStorage.setItem(PKEY,JSON.stringify(p));}
@@ -4031,7 +4042,7 @@ function renderErrBox(){var st=document.getElementById('stageTop');if(!st||!st.p
 function render(){
   QB_ERR=[];rollover();
   document.getElementById('title').textContent='🗺️ '+S.me.name+'のクエスト';
-  const wd=['日','月','火','水','木','金','土'][new Date().getDay()];
+  const wd=['日','月','火','水','木','金','土'][qbDayNow().getDay()];
   document.getElementById('dateline').textContent=today().replace(/-/g,'/')+'（'+wd+'）';
   document.getElementById('spk').textContent=S.mute?'🔇':'🔊';
   document.getElementById('seasonName').textContent=S.cfg.season;
@@ -4508,7 +4519,7 @@ function gdNotify(st){if(SYNC.on&&!SYNC.astatReady)return;var td=today(),g=gdS()
   else if(st.st==='freed'&&L.ln&&!L.un&&!L.man){L.un=Date.now();g.log[td]=L;save();maybeSync();
     qbNotify('🟢 ケータイお休み 解除','娘が今日'+gdGoal(st.need)+'に届きました。ファミリーリンクでロックを外してください。',{fl:1});}}
 /* ---- 見た目：黒カビ（リーチの日）とゾンビ（お休みの日） ---- */
-function gdNowH(){var d=new Date();return d.getHours()+d.getMinutes()/60;}
+function gdNowH(){var d=new Date(),h=d.getHours()+d.getMinutes()/60;return h<QB_DH?h+24:h;} /* 0:00〜4:59 は 前の日の 24〜28時 */
 /* 全身ゾンビ（オリジナルの絵）：グレー〜ダーク系。手を前に出して、ふらふら歩く */
 var GD_ZSVG='<svg viewBox="-2 -2 76 108" width="100%" height="100%"><g class="zb" transform="rotate(7 32 98)">'
  +'<g class="zl zl2"><path d="M34 63 L37 82 L35 96" stroke="#23252a" stroke-width="8.5" stroke-linecap="round" fill="none"/><path d="M31 84 L40 85 L38 88 L41 90" stroke="#1b1c20" stroke-width="1.4" fill="none"/><path d="M29 98 L42 98" stroke="#18191c" stroke-width="6.5" stroke-linecap="round"/></g>'

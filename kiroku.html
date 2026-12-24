@@ -89,6 +89,7 @@
   <div id="out"></div>
 </div>
 <script>
+/* 2026-12-25 パパの指示：1日の 切りかわりは 朝5:00（ボードと そろえる）。日付の キーは 5時間 前の 時刻で 作る（new Date(Date.now()-18000000)） */
 var START_DEFAULT='2026-11-01';
 var RANGE='nov';
 var D=null; /* 読み込んだデータ */
@@ -150,7 +151,7 @@ function build(rem,state,src){
     var dl=lsGet(key+'_deck'),dr=null;if(typeof rem[key+'_deck']==='string'){try{dr=JSON.parse(rem[key+'_deck']);}catch(e){}}
     var dk=(dr&&dr.w&&(!dl||num(dr.v)>num(dl.v)))?dr:dl,ds=null;if(dk&&dk.w&&dk.w.length){ds={};dk.w.forEach(function(x){ds[x]=1;});}
     var byDay={},legacy=0,w,learned=0;
-    for(w in kts){var t=num(kts[w]);if(t<=0)continue;if(ds&&!ds[w])continue;learned++;if(t<1e12){legacy++;continue;}var k=dkey(new Date(t));byDay[k]=(byDay[k]||0)+1;}
+    for(w in kts){var t=num(kts[w]);if(t<=0)continue;if(ds&&!ds[w])continue;learned++;if(t<1e12){legacy++;continue;}var k=dkey(new Date(+t-18000000));byDay[k]=(byDay[k]||0)+1;}
     o[key]={byDay:byDay,legacy:legacy,learned:learned,goal:num(stt&&stt.goal)||(key==='vocab'?1900:1400),deck:ds?dk.w.length:num(stt&&stt.deckSize),quiz:qd,tests:num(stt&&stt.quiz&&stt.quiz.tests)};
   });
   var ck=(rem.child&&rem.child.keisan)||rem.keisan||null;
@@ -171,7 +172,7 @@ function build(rem,state,src){
 }
 
 /* ---------- 期間 ---------- */
-function rangeDays(){var end=new Date();end.setHours(0,0,0,0);var start;
+function rangeDays(){var end=new Date(Date.now()-18000000);end.setHours(0,0,0,0);var start;
   if(RANGE==='nov')start=kdate(START_DEFAULT);else{start=new Date(end);start.setDate(end.getDate()-(+RANGE-1));}
   if(start>end)start=new Date(end);
   var out=[],d=new Date(start);while(d<=end){out.push(dkey(d));d.setDate(d.getDate()+1);}return out;}
@@ -186,7 +187,7 @@ function render(){
   function sumBy(map,f){return days.reduce(function(s,k){return s+num(f?f(map[k]):map[k]);},0);}
   function cumAt(X,k){var c=X.legacy,d;for(d in X.byDay){if(d<=k)c+=X.byDay[d];}return c;}
   var vAdd=sumBy(V.byDay),jAdd=sumBy(J.byDay);
-  var cq=sumBy(C.hist,function(h){return h&&h.q;}),cs=sumBy(C.hist,function(h){return h&&h.s;}),cb=C.plog.filter(function(p){var k=dkey(new Date(p.t));return k>=first&&k<=last;}).length;
+  var cq=sumBy(C.hist,function(h){return h&&h.q;}),cs=sumBy(C.hist,function(h){return h&&h.s;}),cb=C.plog.filter(function(p){var k=dkey(new Date(+p.t-18000000));return k>=first&&k<=last;}).length;
   var qt=sumBy(V.quiz,function(h){return h&&h.t;})+sumBy(J.quiz,function(h){return h&&h.t;});
   var lv1=0,lv2=0,lv3=0,lv4=0,lv5=0,party=0;days.forEach(function(k){var l=num(D.clog[k]);if(l>=1)lv1++;if(l===2)lv2++;if(l===3)lv3++;if(l===4)lv4++;if(l>=5)lv5++;if(l>=3)party+=Math.max(1,num(D.clp[k]));});
   var bonus=sumBy(D.bonus);
@@ -216,12 +217,12 @@ function render(){
   var latestByKey={};C.plog.forEach(function(p){if(!latestByKey[p.k])latestByKey[p.k]=p;});
   var g='<div class="bgrid"><div></div>'+DORD.map(function(i){return '<div class="gh">'+DIFF_S[i]+'</div>';}).join('');
   MODES.forEach(function(m){g+='<div class="rl">'+m[1]+' '+m[2]+'</div>';DORD.forEach(function(di){var key=m[0]+di,b=C.best[key],lp=latestByKey[key];
-    var inR=lp&&dkey(new Date(lp.t))>=first;
-    g+=(b==null)?'<div class="bc none"><b>–</b><span>&nbsp;</span></div>':'<div class="bc'+(inR?' new':'')+'"><b>'+ft(b)+'</b><span>'+(lp&&lp.s===b?md(dkey(new Date(lp.t)))+' 更新':'それ以前')+'</span></div>';});});
+    var inR=lp&&dkey(new Date(+lp.t-18000000))>=first;
+    g+=(b==null)?'<div class="bc none"><b>–</b><span>&nbsp;</span></div>':'<div class="bc'+(inR?' new':'')+'"><b>'+ft(b)+'</b><span>'+(lp&&lp.s===b?md(dkey(new Date(+lp.t-18000000)))+' 更新':'それ以前')+'</span></div>';});});
   g+='</div>';
   h+='<div class="card"><h2>⏱️ 計算のベストタイム</h2><p class="note">全問正解したときのタイム。黄色はこの期間に更新したもの</p>'+g+'</div>';
   /* 更新履歴 */
-  var pl=C.plog.filter(function(p){var k=dkey(new Date(p.t));return k>=first&&k<=last;});
+  var pl=C.plog.filter(function(p){var k=dkey(new Date(+p.t-18000000));return k>=first&&k<=last;});
   h+='<div class="card"><h2>⭐ ベスト更新の記録</h2>';
   if(!pl.length)h+='<div class="empty">'+(C.plog.length?'この期間はまだ更新なし':'ベストを更新すると、ここに日時とタイムが残るよ')+'</div>';
   else{h+='<ul class="plog">'+pl.slice(0,40).map(function(p){var m=MODES.filter(function(x){return p.k.indexOf(x[0])===0;})[0]||['','',''],di=num(p.k.slice(-1)),d=new Date(p.t);
@@ -231,7 +232,7 @@ function render(){
   /* 日ごと */
   var LVN=['','👍 ナイス','🌟 パーフェクト','🌈 レインボー','💜 アメジスト','👑 GOD 神セレブレーション'];
   var rows='';days.slice().reverse().forEach(function(k){var l=num(D.clog[k]),vh=num(V.byDay[k]),jh=num(J.byDay[k]),ch=C.hist[k]||{},vq=V.quiz[k]||{},jq=J.quiz[k]||{},bn=num(D.bonus[k]);
-    var bc=C.plog.filter(function(p){return dkey(new Date(p.t))===k;}).length||num(ch.b);
+    var bc=C.plog.filter(function(p){return dkey(new Date(+p.t-18000000))===k;}).length||num(ch.b);
     var its='';
     if(vh)its+='<span class="it v">🔤 英単語 +'+vh+'語</span>';
     if(jh)its+='<span class="it j">📖 語彙 +'+jh+'語</span>';
@@ -299,7 +300,7 @@ function drawCum(days,cumAt){var el=document.getElementById('chCum');if(!el)retu
   hitLayer(el,f,days,function(i){return {y:f.t+ph*(1-Math.max(cv[i],cj[i])/max),html:mdw(days[i])+'<br><span class="sw" style="background:var(--vocab)"></span>英単語 '+cv[i]+'語<br><span class="sw" style="background:var(--jvocab)"></span>語彙 '+cj[i]+'語'};});}
 
 function drawCalc(days){var el=document.getElementById('chCalc');if(!el)return;var f=frame(el,160),C=D.calc;f.t=18;
-  var pbd={};C.plog.forEach(function(p){var k=dkey(new Date(p.t));pbd[k]=(pbd[k]||0)+1;});
+  var pbd={};C.plog.forEach(function(p){var k=dkey(new Date(+p.t-18000000));pbd[k]=(pbd[k]||0)+1;});
   var qv=days.map(function(k){return num(C.hist[k]&&C.hist[k].q);});
   var max=niceMax(Math.max.apply(null,qv.concat([1])));
   var n=days.length,bw=(f.W-f.l-f.r)/n,w=Math.max(2,Math.min(22,bw*.7)),ph=f.H-f.t-f.b,s=axes(f,max,days)+hlRect(f,days);

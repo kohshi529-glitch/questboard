@@ -8,6 +8,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
+/* 2026-12-25 パパの指示：1日の 切りかわりは 朝5:00（ボードと そろえる）。日付の キーは 5時間 前の 時刻で 作る（new Date(Date.now()-18000000)） */
 /* direct cloud sync (case A): push this drill's own progress to rooms/<room>/appstats */
 window.QB_APP='keisan';
 (function(){
@@ -365,7 +366,7 @@ function bkey(m){return m+diff+(inMode==='hw'?'h':inMode==='note'?'n':inMode==='
 function setInput(i){if(i==='voice'&&!vSR()){alert('この端末・ブラウザでは 声の入力が使えないみたい。\nGalaxy の Chrome などで ためしてね（タップ・手書きは そのまま使えるよ）');return;}
   inMode=(i==='hw'||i==='note'||i==='voice')?i:'tap';try{localStorage.setItem('keisan_input',inMode);}catch(e){}renderHome();}
 
-function todayStr(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function todayStr(){var d=new Date(Date.now()-18000000);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 function loadStats(){var s;try{s=JSON.parse(localStorage.getItem('keisan_stats')||'null');}catch(e){}if(!s||typeof s!=='object')s={};if(s.date!==todayStr()){s.date=todayStr();s.today=0;}s.best=s.best||{};s.hist=s.hist||{};
   var _d=todayStr(),_h=s.hist[_d];if(s.today>0||(s.pbs&&s.pbs.d===_d)||(s.perf&&s.perf.d===_d)){_h=_h||{q:0,s:0,f:0,b:0};_h.q=Math.max(_h.q||0,s.today||0);if(s.pbs&&s.pbs.d===_d)_h.b=Math.max(_h.b||0,s.pbs.n||0);if(s.perf&&s.perf.d===_d){var _nf=Object.keys(s.perf.m||{}).length;_h.f=Math.max(_h.f||0,_nf);_h.s=Math.max(_h.s||0,_h.f);}s.hist[_d]=_h;}
   return s;}

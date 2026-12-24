@@ -89,11 +89,12 @@
   <div class="credit">書き順データ：<a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener">KanjiVG</a>（CC BY-SA 3.0）</div>
 </div>
 <script>
+/* 2026-12-25 パパの指示：1日の 切りかわりは 朝5:00（ボードと そろえる）。日付の キーは 5時間 前の 時刻で 作る（new Date(Date.now()-18000000)） */
 var U=window.KANJI_UNITS||[],ui=0,ki=0,SPLIT=/[?&]split=1/.test(location.search);if(SPLIT)document.body.classList.add('split');
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
 function prog(){var s=lsGet('questboard_v3')||{};return (s.kj&&s.kj.prog)||{};}
 function udone(){var s=lsGet('questboard_v3')||{};return (s.kj&&s.kj.ud)||{};}
-function today(){var d=new Date();function p(n){return (n<10?'0':'')+n;}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+function today(){var d=new Date(Date.now()-18000000);function p(n){return (n<10?'0':'')+n;}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
 function k2h(s){return s.replace(/[ァ-ヶ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0x60);});}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function badge(r){if(!r)return ['','new','まだテストしていない字'];if(r.m)return ['⭐','m','マスター！（3回つづけて正解）'];if(+r.w>0&&+r.s<1)return ['⚠️','n','にがて（もう一度テストに出るよ）'];return ['✔️','t','テスト済み（あと '+Math.max(0,3-(+r.s||0))+'回正解でマスター）'];}

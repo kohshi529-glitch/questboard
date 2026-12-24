@@ -7,6 +7,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
+/* 2026-12-25 パパの指示：1日の 切りかわりは 朝5:00（ボードと そろえる）。日付の キーは 5時間 前の 時刻で 作る（new Date(Date.now()-18000000)） */
 /* direct cloud sync (case A): push this drill's own progress to rooms/<room>/appstats */
 window.QB_APP='ruvocab';
 (function(){
@@ -1426,7 +1427,7 @@ var si=0, order=[], idx=0, flipped=false, filterOn=false;
 function loadKnown(){var k=window.qbKEnsure?qbKEnsure('ruvocab'):{},o={},w;for(w in k){if(k[w]>0)o[w]=true;}return o;}
 function kSet(w,on){var k=window.qbKEnsure?qbKEnsure('ruvocab'):{};k[w]=on?Date.now():-Date.now();try{localStorage.setItem('ruvocab_kts',JSON.stringify(k));}catch(e){}}
 function learnedCount(){return STAGES.reduce(function(n,s){return n+stageKnown(s);},0);}
-function writeStats(){try{var o={};try{o=JSON.parse(localStorage.getItem('ruvocab_stats')||'{}')||{};}catch(_){}o.learned=learnedCount();o.deckSize=TOTAL;o.goal=GOAL;o.updated=Date.now();var _ts=(function(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();})();o.today=(typeof ALLW!=='undefined')?qTodayCount():0;o.tday=_ts;localStorage.setItem('ruvocab_stats',JSON.stringify(o));}catch(e){}}
+function writeStats(){try{var o={};try{o=JSON.parse(localStorage.getItem('ruvocab_stats')||'{}')||{};}catch(_){}o.learned=learnedCount();o.deckSize=TOTAL;o.goal=GOAL;o.updated=Date.now();var _ts=(function(){var d=new Date(Date.now()-18000000);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();})();o.today=(typeof ALLW!=='undefined')?qTodayCount():0;o.tday=_ts;localStorage.setItem('ruvocab_stats',JSON.stringify(o));}catch(e){}}
 function saveKnown(){try{localStorage.setItem('ruvocab_known',JSON.stringify(known));}catch(e){}writeStats();try{var o=JSON.parse(localStorage.getItem('ruvocab_stats')||'{}');o.studiedAt=Date.now();localStorage.setItem('ruvocab_stats',JSON.stringify(o));}catch(e){}if(window.qbSyncKick)qbSyncKick();}
 function stageKnown(s){return s.words.filter(function(c){return known[c.w];}).length;}
 
@@ -1542,12 +1543,12 @@ function showDone(name){var st=document.getElementById('study');if(document.getE
 
 
 /* ===== 今日カウンタ（今日覚えた語） ===== */
-function qTodayStr(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function qTodayStr(){var d=new Date(Date.now()-18000000);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 function _qs(){try{return JSON.parse(localStorage.getItem('ruvocab_stats')||'{}')||{};}catch(e){return {};}}
 function _qsSave(o){try{localStorage.setItem('ruvocab_stats',JSON.stringify(o));}catch(e){}}
 function bumpToday(delta){if(!delta)return;var o=_qs();var ts=qTodayStr();if(o.tday!==ts){o.today=0;}o.today=Math.max(0,(o.today||0)+delta);o.tday=ts;_qsSave(o);}
-function qTodayCount(){var k=window.qbKEnsure?qbKEnsure('ruvocab'):{},n=new Date(),c=0;
-  ALLW.forEach(function(x){var t=k[x.w];if(t>1){var d=new Date(t);if(d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate())c++;}});return c;}
+function qTodayCount(){var k=window.qbKEnsure?qbKEnsure('ruvocab'):{},n=new Date(Date.now()-18000000),c=0;
+  ALLW.forEach(function(x){var t=k[x.w];if(t>1){var d=new Date(t-18000000);if(d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate())c++;}});return c;}
 /* ===== 検問（テスト） ===== */
 var ALLW=[];STAGES.forEach(function(s){s.words.forEach(function(w){ALLW.push(w);});});
 /* 収録語リスト：ボードの「いま収録○語」「覚えた語」はこのリストで数える。語を足したり減らしたりしたら DECK_VER を上げる */
@@ -1558,7 +1559,7 @@ function QANS(c){return c.jp;} /* 日本語の意味で答える */
 function qPassCfg(){var c={};try{c=(JSON.parse(localStorage.getItem('questboard_v3')||'{}')||{}).cfg||{};}catch(e){}return {pct:+c.ruPct||50,min:+c.ruMin||10};} /* パパのロシア語：合格ライン（ボードの S.cfg.ruPct / ruMin、なければ 50%・10問） */
 /* ボードの日替わり：今日このクエストがパーフェクトのカウント外か（ボードが今日記録した rot を見る） */
 function qRotOff(){return false;}
-function _qRotOffOld(){try{var s=JSON.parse(localStorage.getItem('questboard_v3')||'{}')||{},r=s.rot,d=new Date(),p=function(n){return (n<10?'0':'')+n;},td=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());return !!(r&&r.d===td&&r.off&&r.off.indexOf('v')>=0);}catch(e){return false;}}
+function _qRotOffOld(){try{var s=JSON.parse(localStorage.getItem('questboard_v3')||'{}')||{},r=s.rot,d=new Date(Date.now()-18000000),p=function(n){return (n<10?'0':'')+n;},td=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());return !!(r&&r.d===td&&r.off&&r.off.indexOf('v')>=0);}catch(e){return false;}}
 /* 🏅 検問マスター（2026-11-28）：検問で同じ語を3回つづけて正解したら「マスター」＝検問に出さない。
    記録は quiz.m{語:れんぞく正解数}。マスターになった語は 値が −(その時刻)。カードの「覚えた」を外して付け直すとマスターは解除（覚えた時刻のほうが新しくなるため） */
 var QM_N=3;
