@@ -1085,7 +1085,7 @@ html.kjc-on,html.kjc-on body{overflow:hidden}
     <p class="hint">Sweet Cherry Publishing のシャーロック・ホームズ（子ども向け）のまだ読んでいない8冊から、娘が一覧で読みたい本を選びます。1日1回分ずつ出します。180ページ以上の本（A Study in Scarlet・The Sign of the Four）は4日で1冊、それより少ない本は2日で1冊。その日のページを読んだら、ショートエッセイを写真でパパに出し、パパOKで宿題1つに数えます。OKした次の日に、次の回が出ます。ページ数は本と違っていたら直してください（1日のページ数が計算し直されます）。</p>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="d_ebOn" style="width:auto"> 英語の本を表示する</label>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="d_dnOn" style="width:auto"> ダンス（自分で決めるノルマ・宿題の数には入れない）を表示する</label>
-    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="d_msOn" style="width:auto"> 💪 マッスルコミット（毎日4種目×3セット・パパのOKで数える・30日連続でテスト）を表示する</label>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="d_msOn" style="width:auto"> 💪 マッスルコミット（毎日4種目×3セット・パパのOKで数える・30日でテスト）を表示する</label>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="d_lbOn" style="width:auto"> 英語の長い本（しおり方式・ハリー・ポッター3と4・シャーロック全集Ⅰ）を表示する</label>
     <label>いま読んでいる本（ふだんは娘が一覧から選ぶ。直すときだけ変える）</label><select id="d_ebBook" onchange="ebPick()"></select>
     <label>次に出す日</label><select id="d_ebDay"></select>
@@ -1839,7 +1839,7 @@ function dnHTML(isPapa){var l=dnToday(),wk=dnWeek();
     +'<div class="hw-list">'+rows+'</div>'+form+sum;}
 /* ===== 💪 マッスルコミット（2026-12-20 パパの指示）=====
    毎日 プッシュアップ・スクワット・バックエクステンション・腹筋 を 各15回×3セット。できたら パパに コミット → パパが OK で その日を 数える。
-   1日でも ぬけたら 連続記録は 0 から。30日 連続で 🏁テストモード：パパが 決めた ターゲット（各種目 連続○回）に とどいたら パパが 決める ごほうび。
+   （12月25日〜）休んだ 日が あっても 0 には もどらない（パパが OK した 日の 合計で すすむ）。30日で 🏁テストモード：パパが 決めた ターゲット（各種目 連続○回）に とどいたら パパが 決める ごほうび。
    記録 S.ms = {on, d:{日付:{s:{pu:セット数…}, st:''|'sub'|'ok'|'ng', at, okAt, note, nt}}, best, cs:ごほうびを もらった日（つぎの 30日は その 次の日から）, t:テスト, rw:[ごほうびの 記録]} */
 var MS_EX=[['pu','プッシュアップ','💪'],['sq','スクワット','🦵'],['be','バックエクステンション','🧘'],['ab','腹筋','🔥']],MS_REP=15,MS_SET=3,MS_GOAL=30;
 function msS(){if(!S.ms)S.ms={on:1,d:{}};var m=S.ms;m.d=m.d||{};m.t=m.t||{};m.rw=m.rw||[];msFix5(m);msFixPal(m);return m;}
@@ -1859,7 +1859,8 @@ function msAll(k){return msSetN(k)>=MS_EX.length*MS_SET;}
 /* 連続：今日が OK なら 今日から、まだなら きのうから さかのぼる。パパの 確認待ちの 日は 切らない（数えるのは OK の 日だけ） */
 function msStreak(lim){var d=msS().d,t=new Date(msToday()+'T00:00:00'),n=0,p=0,k0=msYmd(t),x=(lim&&k0<=lim)?null:d[k0];if(x&&x.st==='ok')n++;else if(x&&x.st==='sub')p++;
   for(var i=1;i<800;i++){t.setDate(t.getDate()-1);var k=msYmd(t);if(lim&&k<=lim)break;x=d[k];if(x&&x.st==='ok')n++;else if(x&&x.st==='sub')p++;else break;}return {n:n,p:p};}
-function msProg(){return msStreak(msS().cs).n;}
+/* 2026-12-25 パパの指示：連続が 切れても 0 から やり直しに しない。シーズンの すすみ＝S.ms.cs（前の ごほうびの 日）より あとで パパが OK した 日の 合計。休んだ 日は 数えない だけ */
+function msProg(){var m=msS(),c=m.cs||'';return Object.keys(m.d).filter(function(k){return k>c&&m.d[k]&&m.d[k].st==='ok';}).length;}
 function msSave(){var m=msS();msGameSync();var ks=Object.keys(m.d).sort();while(ks.length>400)delete m.d[ks.shift()];var s=msStreak().n;if(s>_num(m.best))m.best=s;save();maybeSync();render();}
 function msTapSet(e,i){if(calcOwner()==='papa')return;var m=msS(),td=msToday();if(!m.since)m.since=Object.keys(m.d).sort()[0]||td;var x=m.d[td]=m.d[td]||{};if(x.st==='sub'||x.st==='ok')return;x.s=x.s||{};var c=_num(x.s[e]);x.s[e]=(c>i)?i:i+1;
   if(x.s[e]>c){_msHit=Date.now();try{sTick();}catch(er){}if(msAll())showCheer('💪 4種目 ぜんぶ できた！ パパに コミットしよう');}msSave();}
@@ -1869,7 +1870,7 @@ function msCommit(){if(calcOwner()==='papa')return;var m=msS(),td=msToday(),x=m.
 function msOk(k){if(calcOwner()!=='papa')return;var m=msS(),x=m.d[k];if(!x||x.st!=='sub')return;x.st='ok';x.okAt=Date.now();delete x.note;msSave();
   var pg=msProg();
   if(pg>=MS_GOAL&&!m.t.on){m.t={on:1,ud:today()};save();maybeSync();render();try{burst(30,true,['💪','🏁','✨']);}catch(e){}
-    alert('🏁 マッスル '+MS_GOAL+'日 連続 達成！ テストモードに なりました。ボードの マッスルの ところで テストの ターゲットを 決めてください');}}
+    alert('🏁 マッスル '+MS_GOAL+'日 達成！ テストモードに なりました。ボードの マッスルの ところで テストの ターゲットを 決めてください');}}
 function msNg(k){if(calcOwner()!=='papa')return;var x=msS().d[k];if(!x||x.st!=='sub')return;var note=prompt('やり直しの理由（娘に表示されます）','もう一度 4種目 やってから 送ってね');if(note===null)return;x.st='ng';x.note=note||'もう一度 やってみよう';msSave();}
 function msUnok(k){if(calcOwner()!=='papa')return;var x=msS().d[k];if(!x||x.st!=='ok')return;if(!confirm(k.slice(5).replace('-','/')+' の マッスルを 承認前（確認待ち）に もどしますか？'))return;x.st='sub';delete x.okAt;msSave();}
 /* 🏁 テストモード：パパが ターゲットを 決める → 娘が 結果を 送る → パパが 合格なら ごほうび */
@@ -1891,8 +1892,8 @@ function msGot(i){if(calcOwner()!=='papa')return;var r=msS().rw[i];if(!r)return;
 var MS_BOSS=[['ぐうたらスライム','🟢'],['ねぼすけゴーレム','🗿'],['ダラダラドラゴン','🐲'],['サボりおばけ','👻']];
 /* 2026-12-25（パパ 決定・12月21日 きせかえセッションの 案）：🐾 相棒は シーズン制。
    シーズン（テスト合格まで）の はじめに ガチャで 4組から 1組。3日ごと（3・6・…・30日）に グッズが ふえ、15日は 🌟グレードアップ、30日は 完走の 記念。
-   もらった ものは なくならない。連続が 切れたら シーズンの 連続が 0 から（もらった 節目は そのまま）。
-   記録 S.ms.sp={シーズン番号:{pal:1〜4, at, got:{3:日付,…}}}。シーズン番号＝合格の 回数（S.ms.rw）＋1。シーズンの 連続＝msProg（S.ms.cs の 次の日から）
+   もらった ものは なくならない。（12月25日〜）休んでも 0 には もどらない。シーズンの すすみ＝OK の 日の 合計。
+   記録 S.ms.sp={シーズン番号:{pal:1〜4, at, got:{3:日付,…}}}。シーズン番号＝合格の 回数（S.ms.rw）＋1。シーズンの すすみ＝msProg（S.ms.cs の 次の日から OK の 日の 合計）
    絵：ms-pal-N.png（ガチャ直後）・ms-pal-N-dM.png（M日の 姿）。ない ときは 前の 節目の 絵 → ms-pal-N.png → 絵文字 */
 var MS_PAL=[null,['みつばち','🐝'],['もふもふトリオ','🐥🦊🦦'],['きりん','🦒'],['アルパカ','🦙']];
 var MS_MILE=[3,6,9,12,15,18,21,24,27,30];
@@ -1923,7 +1924,7 @@ function msGachaOpen(){if(calcOwner()==='papa'||!msS().on||msSp())return;_msGach
   v.innerHTML='<div class="ms-gb"><div class="ms-gh">🎰 マッスル相棒ガチャ</div><div class="ms-cap" id="msCap">🎁</div><div class="ms-gx">シーズン '+msSeason()+' の 相棒が カプセルに 入っているよ</div><button class="hw-ab" onclick="msGachaGo()">あける！</button></div>';v.style.display='flex';}
 function msGachaGo(){var sp=msSpin(),v=document.getElementById('msGacha');if(!sp||!v)return;var c=document.getElementById('msCap');if(c)c.classList.add('open');
   setTimeout(function(){var P=MS_PAL[sp.pal],g=msGot(sp).map(function(d){return MS_GOODS[sp.pal][d];});
-    v.innerHTML='<div class="ms-gb"><div class="ms-gh">🎉 相棒が きた！</div>'+msPalImg(sp,'ms-pal big')+'<div class="ms-gn">'+esc(P[0])+'</div><div class="ms-gx">'+MS_GOAL+'日の テストまで いっしょに がんばろう！'+(g.length?'<br>これまでの 連続ぶん：'+g.map(esc).join('・'):'')+'</div><button class="hw-ab" onclick="msGachaClose()">いっしょに いく！</button></div>';
+    v.innerHTML='<div class="ms-gb"><div class="ms-gh">🎉 相棒が きた！</div>'+msPalImg(sp,'ms-pal big')+'<div class="ms-gn">'+esc(P[0])+'</div><div class="ms-gx">'+MS_GOAL+'日の テストまで いっしょに がんばろう！'+(g.length?'<br>これまでの ぶん：'+g.map(esc).join('・'):'')+'</div><button class="hw-ab" onclick="msGachaClose()">いっしょに いく！</button></div>';
     try{burst(30,true,['🎉','✨',P[1]]);sTick();}catch(e){}},900);}
 function msGachaClose(){var v=document.getElementById('msGacha');if(v){v.style.display='none';v.innerHTML='';}try{render();}catch(e){}}
 /* 娘の 端末で まだ 見ていない 撃破・グッズ・グレードアップを お祝い */
@@ -1931,7 +1932,7 @@ function msCelebrate(){if(calcOwner()==='papa'||!S.ms||!msS().on)return;var m=ms
   if(!msSp()&&!_msGacha){setTimeout(msGachaOpen,400);return;}
   Object.keys(m.bw||{}).forEach(function(w){if(!sn['b'+w]){sn['b'+w]=1;msg+=(msg?'／':'')+'🐉 '+MS_BOSS[msBossOf(w)][0]+'を たおした！ 🎁テーマ券 +1';}});
   var se=msSeason(),sp=msSp();if(sp){var P=MS_PAL[sp.pal];msGot(sp).forEach(function(d){var k='s'+se+'d'+d;if(sn[k])return;sn[k]=1;
-    msg+=(msg?'／':'')+(d===15?'🌟 '+P[0]+'が グレードアップ！':d===30?'🏅 '+P[0]+'と '+MS_GOAL+'日 完走！「'+MS_GOODS[sp.pal][d]+'」':'🐾 '+P[0]+'が「'+MS_GOODS[sp.pal][d]+'」を もらった！（連続'+d+'日）');});}
+    msg+=(msg?'／':'')+(d===15?'🌟 '+P[0]+'が グレードアップ！':d===30?'🏅 '+P[0]+'と '+MS_GOAL+'日 完走！「'+MS_GOODS[sp.pal][d]+'」':'🐾 '+P[0]+'が「'+MS_GOODS[sp.pal][d]+'」を もらった！（'+d+'日目）');});}
   if(msg){save();maybeSync();setTimeout(function(){try{showCheer(msg);burst(30,true,['💪','🎉','✨']);}catch(e){}},300);}}
 /* 絵：いちばん 新しい 節目の 絵 → 前の 節目 → ガチャ直後の 絵 → 絵文字 */
 function msImg(f,e,cls){return msImgs([f],e,cls);}
@@ -1955,12 +1956,12 @@ function msGameHTML(){var m=msS(),b=msBoss(msMon()),B=MS_BOSS[b.i],sp=msSp(),lef
   if(dex.length)h+='<div class="ms-gt" style="margin-top:8px">📖 相棒ずかん</div><div class="ms-dex">'+dex.map(function(k){var x=m.sp[k];return '<span>'+msPalImg(x,'ms-pal sm')+'<small>シーズン'+k+'<br>'+esc(MS_PAL[x.pal][0])+'</small></span>';}).join('')+'</div>';
   return h+'</div>';}
 function msRowHTML(){if(!msS().on)return '';var x=msDay(),n=msSetN(),all=MS_EX.length*MS_SET,s=msStreak().n,pg=msProg(),t=msS().t;
-  var sub=x.st==='ok'?'今日 OK ✅ 🔥'+s+'日 連続':x.st==='sub'?'パパの 確認待ち（🔥'+s+'日 連続中）':x.st==='ng'?'やり直し：'+esc(x.note||''):'今日 '+n+'/'+all+'セット・🔥'+s+'日 連続'+(t.on?'・🏁テスト中':'（テストまで あと '+Math.max(0,MS_GOAL-pg)+'日）');
+  var sub=x.st==='ok'?'今日 OK ✅ 🔥合計 '+pg+'日':x.st==='sub'?'パパの 確認待ち（🔥合計 '+pg+'日）':x.st==='ng'?'やり直し：'+esc(x.note||''):'今日 '+n+'/'+all+'セット・🔥合計 '+pg+'日'+(t.on?'・🏁テスト中':'（テストまで あと '+Math.max(0,MS_GOAL-pg)+'日）');
   return '<div class="quest dt dn-row'+(x.st==='ok'?' done':'')+'" onclick="tabGo(\'hw\')"><div class="chk">'+(x.st==='ok'?'✓':x.st==='sub'?'⏳':'')+'</div><div>💪 マッスルコミット（4種目×'+MS_SET+'セット）<span class="dt-sub">'+sub+'</span></div></div>';}
 function msHTML(isPapa){var m=msS(),td=msToday(),x=msDay(),s=msStreak(),pg=msProg(),t=m.t,lock=(x.st==='sub'||x.st==='ok'),h='';
   h+='<div class="phw-sub">💪 マッスル <span class="eb-cnt">毎日 4種目 × '+MS_SET+'セット（各'+MS_REP+'回）・パパの OK で 数える</span></div>';
-  h+='<div class="ms-st">🔥 <b>'+s.n+'</b>日 連続'+(s.p?'（確認待ち '+s.p+'日）':'')+'　ベスト '+_num(m.best)+'日</div>';
-  if(!t.on){var pct=Math.min(100,Math.round(pg/MS_GOAL*100));h+='<div class="v-bar"><div class="v-fill" style="width:'+pct+'%;background:linear-gradient(90deg,#ffb38a,#e0583a)"></div></div><div class="hw-tip">🏁 '+MS_GOAL+'日 連続で テストモード（あと '+Math.max(0,MS_GOAL-pg)+'日）。1日でも ぬけると 0 から</div>';}
+  h+='<div class="ms-st">🔥 このシーズン <b>'+pg+'</b>日'+(s.p?'（確認待ち '+s.p+'日）':'')+'　いまの 連続 '+s.n+'日・連続ベスト '+_num(m.best)+'日</div>';
+  if(!t.on){var pct=Math.min(100,Math.round(pg/MS_GOAL*100));h+='<div class="v-bar"><div class="v-fill" style="width:'+pct+'%;background:linear-gradient(90deg,#ffb38a,#e0583a)"></div></div><div class="hw-tip">🏁 '+MS_GOAL+'日で テストモード（あと '+Math.max(0,MS_GOAL-pg)+'日）。休んだ 日は 数えない だけで、0 には もどらないよ</div>';}
   h+=msGameHTML();
   h+='<div class="ms-list">'+MS_EX.map(function(e){var c=_num((x.s||{})[e[0]]);var b='';for(var i=0;i<MS_SET;i++)b+='<button class="ms-set'+(i<c?' on':'')+'"'+(isPapa||lock?' disabled':'')+' onclick="msTapSet(\''+e[0]+'\','+i+')">'+(i<c?'✓':(i+1))+'</button>';
     return '<div class="ms-ex'+(c>=MS_SET?' ok':'')+'"><span class="ms-n">'+e[2]+' '+e[1]+' <small>'+MS_REP+'回</small></span><span class="ms-sets">'+b+'</span></div>';}).join('')+'</div>';
@@ -1971,7 +1972,7 @@ function msHTML(isPapa){var m=msS(),td=msToday(),x=msDay(),s=msStreak(),pg=msPro
     if(pend.length)h+='<div class="hw-tip">🔔 マッスルの 確認待ち</div>'+pend.map(function(k){return '<div class="ms-ap"><span>'+k.slice(5).replace('-','/')+' 4種目×'+MS_SET+'セット</span><button class="hw-ab" onclick="msOk(\''+k+'\')">OK</button><button class="hw-ab ng" onclick="msNg(\''+k+'\')">やり直し</button></div>';}).join('');
     else if(x.st==='ok')h+='<div class="hw-tip">✅ 今日の 分は 承認ずみ <button class="hw-ab ng" style="margin-left:6px" onclick="msUnok(\''+td+'\')">取り消す</button></div>';
     else h+='<div class="hw-tip">娘が 4種目 やって コミットすると、ここに OK／やり直し が 出ます</div>';}
-  if(t.on){h+='<div class="ms-test"><div class="ms-tt">🏁 テストモード <small>（'+MS_GOAL+'日 連続 達成！ '+(t.ud?String(t.ud).slice(5).replace('-','/'):'')+'）</small></div>';
+  if(t.on){h+='<div class="ms-test"><div class="ms-tt">🏁 テストモード <small>（'+MS_GOAL+'日 達成！ '+(t.ud?String(t.ud).slice(5).replace('-','/'):'')+'）</small></div>';
     var tg=t.tg||null;
     if(isPapa){h+='<div class="hw-tip">'+(tg?'ターゲット（変えるときは 入れなおして 保存）':'🎯 テストの ターゲットを 決めてください（各種目 連続で 何回）')+'</div><div class="ms-tg">'+MS_EX.map(function(e){return '<label>'+e[2]+' '+e[1]+'<input id="msTg_'+e[0]+'" type="number" inputmode="numeric" min="1" value="'+(tg&&tg[e[0]]?tg[e[0]]:'')+'" placeholder="回"></label>';}).join('')+'</div><button class="hw-ab" onclick="msTgSave()">🎯 ターゲットを 決める</button>';
       if(t.st==='sub'){var all=MS_EX.every(function(e){return !tg[e[0]]||_num(t.res[e[0]])>=tg[e[0]];});h+='<div class="hw-tip" style="font-weight:900">📝 結果：'+MS_EX.filter(function(e){return tg[e[0]];}).map(function(e){var r=_num(t.res[e[0]]);return e[1]+' '+r+'/'+tg[e[0]]+(r>=tg[e[0]]?'✅':'❌');}).join('・')+(all?'　ぜんぶ とどいた！':'')+'</div><div class="ms-ap"><button class="hw-ab" onclick="msTestPass()">🎁 合格（ごほうび）</button><button class="hw-ab ng" onclick="msTestRetry()">もう一度</button></div>';}}
