@@ -1838,7 +1838,9 @@ function dnHTML(isPapa){var l=dnToday(),wk=dnWeek();
    1日でも ぬけたら 連続記録は 0 から。30日 連続で 🏁テストモード：パパが 決めた ターゲット（各種目 連続○回）に とどいたら パパが 決める ごほうび。
    記録 S.ms = {on, d:{日付:{s:{pu:セット数…}, st:''|'sub'|'ok'|'ng', at, okAt, note, nt}}, best, cs:ごほうびを もらった日（つぎの 30日は その 次の日から）, t:テスト, rw:[ごほうびの 記録]} */
 var MS_EX=[['pu','プッシュアップ','💪'],['sq','スクワット','🦵'],['be','バックエクステンション','🧘'],['ab','腹筋','🔥']],MS_REP=15,MS_SET=3,MS_GOAL=30;
-function msS(){if(!S.ms)S.ms={on:1,d:{}};var m=S.ms;m.d=m.d||{};m.t=m.t||{};m.rw=m.rw||[];msFix5(m);return m;}
+function msS(){if(!S.ms)S.ms={on:1,d:{}};var m=S.ms;m.d=m.d||{};m.t=m.t||{};m.rw=m.rw||[];msFix5(m);msFixPal(m);return m;}
+/* 2026-12-25 パパの指示：シーズン制に 切りかえた とき、ガチャで アルパカに 入れかわって しまった。1シーズン目は 連続記録を 続けて きた みつばち（前の しくみで 3日目に 来た 相棒）に もどす。1回だけ（fx） */
+function msFixPal(m){var s1=m.sp&&m.sp[1];if(!s1||s1.fx)return;s1.fx=1;if(s1.pal!==1){s1.pal0=s1.pal;s1.pal=1;}try{save();maybeSync();}catch(e){}}
 /* 2026-12-25 パパの指示：夜おそく 日付を またいで やる ことが あるので、マッスルの 1日の 切りかわりは 朝5:00（msToday）。
    前の しくみで 0:00〜4:59 に コミットした 分（その 日付で 記録された もの）は、前の日に もどす（前の日が OK でない とき）。何度 よんでも 同じ 結果 */
 function msToday(){return today();} /* ボード全体が 朝5:00 切りかわりに なった（同じ 日付） */
@@ -1911,7 +1913,7 @@ function msGameSync(){var m=msS(),ch=0,b=msBoss(msMon());m.bw=m.bw||{};if(b.win&
 function msBossWins(){return Object.keys((S.ms&&S.ms.bw)||{}).length;}
 /* 🎰 相棒ガチャ：まだ 相棒に した ことの ない 組から（4組 そろったら どれでも）。1シーズン目は 今の 連続で 届いて いる 節目まで いっきに */
 function msSpin(){if(calcOwner()==='papa')return null;var m=msS(),sn=msSeason();m.sp=m.sp||{};if(m.sp[sn])return m.sp[sn];var used={};Object.keys(m.sp).forEach(function(k){used[m.sp[k].pal]=1;});
-  var pool=[1,2,3,4].filter(function(i){return !used[i];});if(!pool.length)pool=[1,2,3,4];var p=pool[Math.floor(Math.random()*pool.length)],sp={pal:p,at:today(),got:{}},pg=msProg(),sn2=m.seen=m.seen||{};
+  var pool=[1,2,3,4].filter(function(i){return !used[i];});if(!pool.length)pool=[1,2,3,4];var p=(sn===1)?1:pool[Math.floor(Math.random()*pool.length)], /* 1シーズン目は みつばち（連続記録を 続けて きた 相棒） */sp={pal:p,at:today(),got:{},fx:1},pg=msProg(),sn2=m.seen=m.seen||{};
   MS_MILE.forEach(function(d){if(pg>=d){sp.got[d]=today();sn2['s'+sn+'d'+d]=1;}});m.sp[sn]=sp;save();maybeSync();return sp;}
 function msGachaOpen(){if(calcOwner()==='papa'||!msS().on||msSp())return;_msGacha=1;var v=document.getElementById('msGacha');if(!v){v=document.createElement('div');v.id='msGacha';v.className='ms-gv';document.body.appendChild(v);}
   v.innerHTML='<div class="ms-gb"><div class="ms-gh">🎰 マッスル相棒ガチャ</div><div class="ms-cap" id="msCap">🎁</div><div class="ms-gx">シーズン '+msSeason()+' の 相棒が カプセルに 入っているよ</div><button class="hw-ab" onclick="msGachaGo()">あける！</button></div>';v.style.display='flex';}
