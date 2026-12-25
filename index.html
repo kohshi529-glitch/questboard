@@ -1060,7 +1060,7 @@ html.kjc-on,html.kjc-on body{overflow:hidden}
 
   <div class="sec">
     <h3><img class="pface" src="./papa-face.png" alt=""> パパの宿題（計算）</h3>
-    <p class="hint">先生の宿題とは別に、パパが出す宿題です。写真→パパOKで先生の宿題と同じく＋時間・宿題の数に1つ数えます。OKした分は次の日に消えて、次の項目が足されます（各回の①〜⑦を3ページずつ区切って、回をまたいで続けます：第4回①〜③ → 第4回④〜⑥ → 第4回⑦＋第5回①② → 第5回③〜⑤ …。つねに3つ表示）。</p>
+    <p class="hint">先生の宿題とは別に、パパが出す宿題です。写真→パパOKで先生の宿題と同じく＋時間・宿題の数に1つ数えます。OKした分は次の日に消えて、次の項目が足されます（各回の①〜⑦を2単元ずつ区切って、回をまたいで続けます：第4回①② → 第4回③④ → 第4回⑤⑥ → 第4回⑦＋第5回① …。つねに3つ表示）。</p>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="d_phwOn" style="width:auto"> 表示する</label>
     <label>教材名</label><input id="d_phwBook" placeholder="四谷大塚 計算 4年上">
     <label>次に足す項目（変えると、まだ終わっていない項目をここから並べ直します）</label>
@@ -1539,7 +1539,8 @@ function tkgSave(reset){var t=tkgS(),g=function(id){return document.getElementBy
    並び（11-16〜）：各回は①〜⑦。3ページずつ区切り、回をまたいで続ける。
    第4回①〜③ → 第4回④〜⑥ → 第4回⑦＋第5回①② → 第5回③〜⑤ → 第5回⑥⑦＋第6回① → 第6回②〜④ …（つねに3項目を表示。OKした分は次の日に消えて次が足される）
    ページの通し番号 g＝(回−1)×7＋(番号−1)。項目は {g:最初のページ, n:ページ数, t:4}。第3回までの ①〜⑦、旧方式の ①〜④／⑤〜⑦ の表示も残す */
-var PHW_PP=7,PHW_N=3,PHW_C='①②③④⑤⑥⑦⑧⑨⑩';
+/* 2026-12-25 パパの指示：2単元ずつに 変更（PHW_N 3→2）。まだ 手を つけて いない 項目は 2つずつに 並べ直す（phwS の n2） */
+var PHW_PP=7,PHW_N=2,PHW_C='①②③④⑤⑥⑦⑧⑨⑩';
 function phwS(){var p=S.phw;if(!p||(p.v!==2&&p.v!==3&&p.v!==4)){p=S.phw={v:4,on:1,book:'四谷大塚 計算 4年上',items:[],ng:21,max:20,log:{}};}p.items=p.items||[];
   /* 2026-11-16：3ページずつの区切りに切りかえ。まだ終わっていない第4回以降の古い項目を消して、その位置から並べ直す */
   if(p.v!==4){var st0=function(x){return x.t===3?(x.k-1)*PHW_PP:(x.h===1?(x.k-1)*PHW_PP+4:(x.k-1)*PHW_PP);};
@@ -1547,6 +1548,9 @@ function phwS(){var p=S.phw;if(!p||(p.v!==2&&p.v!==3&&p.v!==4)){p=S.phw={v:4,on:
     rm.forEach(function(x){if(x.ph)hwPhDel(x.ph);var g=st0(x);if(ng===null||g<ng)ng=g;});
     p.items=p.items.filter(function(x){return rm.indexOf(x)<0;});
     if(ng===null)ng=(Math.max(4,+p.nk||4)-1)*PHW_PP;if(ng<21)ng=21;p.ng=ng;delete p.nk;delete p.nh;p.v=4;}
+  if(!p.n2){p.n2=1;var t4=p.items.filter(function(x){return x.t===4;}),op=t4.filter(function(x){return (x.st||'')===''&&!x.ph;}),mo=0;
+    t4.forEach(function(x){if(op.indexOf(x)<0){var e=(+x.g)+(+x.n||3);if(e>mo)mo=e;}});
+    var rm2=op.filter(function(x){return +x.g>=mo;});if(rm2.length){var ng2=Math.min.apply(null,rm2.map(function(x){return +x.g;}));p.items=p.items.filter(function(x){return rm2.indexOf(x)<0;});p.ng=ng2;}}
   /* 同期で2台の結果を合わせた時の後かたづけ：同じ項目の重複を消し、次に足す位置を並んでいる項目より後ろにする */
   var _sd={};p.items=p.items.filter(function(x){if(!x||_sd[x.id])return false;_sd[x.id]=1;return true;});
   p.items.forEach(function(x){if(x.t===4){var e=(+x.g)+(+x.n||PHW_N);if(e>(+p.ng||0))p.ng=e;}});
