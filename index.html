@@ -3938,16 +3938,19 @@ function ntfyTopic(){var t=(S.cfg.ntfyTopic||'').trim();if(!t){try{t=(localStora
 function ntfyRef(){try{return (SYNC.on&&SYNC.creds&&window.firebase)?firebase.database().ref('rooms/'+SYNC.creds.room+'/notify/topic'):null;}catch(e){return null;}}
 function ntfyPush(t){var r=ntfyRef();if(r){try{r.set(t||'');}catch(e){}}}
 function qbNotify(title,msg,opt){var t=(opt&&opt.topic)||ntfyTopic();_ntfyErr='';if(!t){_ntfyErr='通知先が未設定';return Promise.resolve(false);}if(!window.fetch){_ntfyErr='この端末は非対応';return Promise.resolve(false);}
-  opt=opt||{};var board=boardLink()+(opt.tab?'&tab='+opt.tab:''),click=opt.fl?flUrl():board;
+  /* 2026-12-26 パパの指示（3回目）：通知の 記録を 見ると、娘（Android）も パパ（iPhone）も 毎回 fetch が 失敗し、ntfy.sh の トピックにも 1件も 届いて いなかった。
+     短い 通知（題名・優先度・タグ・ふつうの リンク）は ntfy.sh に そのまま 届く ことを たしかめた（12月26日）。ちがいは、URL の 中に ボードの リンク（同期の 合言葉 j= つき）を 2回 入れた 長い 形。
+     → ①送り方を「JSON で ntfy.sh/ に 送る」形に 変更（URL は みじかく、中身は 本文に）②通知の リンクから 同期の 合言葉（Firebase の 設定）を 外した（公開の 通知に 入れない。Safari は「Safari用の設定リンク」で 1回 設定） */
+  opt=opt||{};var board=location.origin+location.pathname+'?src=ntfy'+(opt.tab?'&tab='+opt.tab:''),click=opt.fl?flUrl():board;
   /* ボタン：通知タップ先とは別の行き先をボタンで出す（ファミリーリンク申請のときは「ボードをひらく」） */
-  var acts=opt.fl?('view, 📋 ボードをひらく, '+board+'; view, 📱 ファミリーリンク, '+flUrl()):('view, 📋 ボードをひらく, '+board);
-  var url='https://ntfy.sh/'+encodeURIComponent(t)+'?title='+encodeURIComponent(title)+'&priority=high&tags=iphone&click='+encodeURIComponent(click)+'&actions='+encodeURIComponent(acts);
+  var acts=[{action:'view',label:'📋 ボードをひらく',url:board}];if(opt.fl)acts.push({action:'view',label:'📱 ファミリーリンク',url:flUrl()});
+  var url='https://ntfy.sh/',pl=JSON.stringify({topic:t,title:title,message:msg,priority:4,tags:['iphone'],click:click,actions:acts});
   /* 2026-12-22 通信エラーが また 出た → ①1回目は keepalive なし・2回目は keepalive あり ②エラーの 中身（Load failed など・オフライン）を 記録 ③2回 だめなら sendBeacon（ブラウザが あとで 送る）④それも だめなら 端末に ためて、つながったら 自動で 再送 */
-  function go(ka){var o={method:'POST',body:msg};if(ka){try{o.keepalive=true;}catch(e){}}return fetch(url,o).then(function(r){if(r&&r.ok){_ntfyErr='';return true;}_ntfyErr='HTTP '+(r?r.status:'?');return false;}).catch(function(e){_ntfyErr='通信エラー'+ntfyWhy(e);return false;});}
+  function go(ka){var o={method:'POST',body:pl};if(ka){try{o.keepalive=true;}catch(e){}}return fetch(url,o).then(function(r){if(r&&r.ok){_ntfyErr='';return true;}_ntfyErr='HTTP '+(r?r.status:'?');return false;}).catch(function(e){_ntfyErr='通信エラー'+ntfyWhy(e);return false;});}
   var lid=ntLogStart(title);
   return go(false).then(function(ok){if(ok)return true;return new Promise(function(res){setTimeout(res,3000);}).then(function(){return go(true);});}).then(function(ok){
-    if(!ok&&/^通信エラー/.test(_ntfyErr)){var e1=_ntfyErr,bq=false;try{bq=!!(navigator.sendBeacon&&navigator.sendBeacon(url,msg));}catch(e){}
-      if(bq){_ntfyErr='';ntLogEnd(lid,true,e1+' → ビーコンで送信');return true;}ntfyQueue(url,msg,lid);_ntfyErr=e1+'・つながったら自動で再送';}
+    if(!ok&&/^通信エラー/.test(_ntfyErr)){var e1=_ntfyErr,bq=false;try{bq=!!(navigator.sendBeacon&&navigator.sendBeacon(url,pl));}catch(e){}
+      if(bq){_ntfyErr='';ntLogEnd(lid,true,e1+' → ビーコンで送信');return true;}ntfyQueue(url,pl,lid);_ntfyErr=e1+'・つながったら自動で再送';}
     ntLogEnd(lid,ok);return ok;});}
 function ntfyWhy(e){var s=String((e&&(e.message||e.name))||'').slice(0,40),off=(navigator.onLine===false);return (s||off)?'（'+(off?'オフライン':'')+(s&&off?'・':'')+s+'）':'';}
 /* 送れなかった 通知を 端末に ためて、オンラインに もどった とき・画面を ひらいた とき・1分ごとに 再送（2時間 まで） */
