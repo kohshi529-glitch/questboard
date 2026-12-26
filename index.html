@@ -3938,26 +3938,31 @@ function ntfyTopic(){var t=(S.cfg.ntfyTopic||'').trim();if(!t){try{t=(localStora
 function ntfyRef(){try{return (SYNC.on&&SYNC.creds&&window.firebase)?firebase.database().ref('rooms/'+SYNC.creds.room+'/notify/topic'):null;}catch(e){return null;}}
 function ntfyPush(t){var r=ntfyRef();if(r){try{r.set(t||'');}catch(e){}}}
 function qbNotify(title,msg,opt){var t=(opt&&opt.topic)||ntfyTopic();_ntfyErr='';if(!t){_ntfyErr='通知先が未設定';return Promise.resolve(false);}if(!window.fetch){_ntfyErr='この端末は非対応';return Promise.resolve(false);}
-  /* 2026-12-26 パパの指示（3回目）：通知の 記録を 見ると、娘（Android）も パパ（iPhone）も 毎回 fetch が 失敗し、ntfy.sh の トピックにも 1件も 届いて いなかった。
-     短い 通知（題名・優先度・タグ・ふつうの リンク）は ntfy.sh に そのまま 届く ことを たしかめた（12月26日）。ちがいは、URL の 中に ボードの リンク（同期の 合言葉 j= つき）を 2回 入れた 長い 形。
-     → ①送り方を「JSON で ntfy.sh/ に 送る」形に 変更（URL は みじかく、中身は 本文に）②通知の リンクから 同期の 合言葉（Firebase の 設定）を 外した（公開の 通知に 入れない。Safari は「Safari用の設定リンク」で 1回 設定） */
+  /* 2026-12-26 パパの指示（3回目）：通知の 記録では 娘（Android）も パパ（iPhone）も 毎回 fetch（POST）が 失敗し、ntfy.sh の トピックにも 1件も 届いて いなかった。
+     パパの iPhone の Safari で「ntfy.sh/トピック/publish?message=…」を ひらくと ちゃんと 届いた（12月26日 20:39）。
+     → Safari の テストと 同じ「GET で publish」に 切りかえ（CORS の 事前確認も Origin も いらない no-cors の GET。ためして 届かなければ 画像の 読みこみで 同じ URL を ひらく）。
+       送った あと ntfy.sh の トピックを 読みに いって、届いたかを 確かめて 記録に 書く（✅ 届いた ことを 確認／❔ 送ったが 確認できず）。
+     通知の リンクには 同期の 合言葉（Firebase の 設定）を 入れない（公開の 通知に 入れない。Safari は「Safari用の設定リンク」で 1回 設定） */
   opt=opt||{};var board=location.origin+location.pathname+'?src=ntfy'+(opt.tab?'&tab='+opt.tab:''),click=opt.fl?flUrl():board;
   /* ボタン：通知タップ先とは別の行き先をボタンで出す（ファミリーリンク申請のときは「ボードをひらく」） */
-  var acts=[{action:'view',label:'📋 ボードをひらく',url:board}];if(opt.fl)acts.push({action:'view',label:'📱 ファミリーリンク',url:flUrl()});
-  var url='https://ntfy.sh/',pl=JSON.stringify({topic:t,title:title,message:msg,priority:4,tags:['iphone'],click:click,actions:acts});
-  /* 2026-12-22 通信エラーが また 出た → ①1回目は keepalive なし・2回目は keepalive あり ②エラーの 中身（Load failed など・オフライン）を 記録 ③2回 だめなら sendBeacon（ブラウザが あとで 送る）④それも だめなら 端末に ためて、つながったら 自動で 再送 */
-  function go(ka){var o={method:'POST',body:pl};if(ka){try{o.keepalive=true;}catch(e){}}return fetch(url,o).then(function(r){if(r&&r.ok){_ntfyErr='';return true;}_ntfyErr='HTTP '+(r?r.status:'?');return false;}).catch(function(e){_ntfyErr='通信エラー'+ntfyWhy(e);return false;});}
+  var acts='view, 📋 ボードをひらく, '+board+(opt.fl?'; view, 📱 ファミリーリンク, '+flUrl():'');
+  var E=encodeURIComponent;
+  var url='https://ntfy.sh/'+E(t)+'/publish?message='+E(msg)+'&title='+E(title)+'&priority=high&tags=iphone&click='+E(click)+'&actions='+E(acts);
   var lid=ntLogStart(title);
-  return go(false).then(function(ok){if(ok)return true;return new Promise(function(res){setTimeout(res,3000);}).then(function(){return go(true);});}).then(function(ok){
-    if(!ok&&/^通信エラー/.test(_ntfyErr)){var e1=_ntfyErr,bq=false;try{bq=!!(navigator.sendBeacon&&navigator.sendBeacon(url,pl));}catch(e){}
-      if(bq){_ntfyErr='';ntLogEnd(lid,true,e1+' → ビーコンで送信');return true;}ntfyQueue(url,pl,lid);_ntfyErr=e1+'・つながったら自動で再送';}
-    ntLogEnd(lid,ok);return ok;});}
+  function sendGet(){return fetch(url,{mode:'no-cors',cache:'no-store',referrerPolicy:'no-referrer'}).then(function(){return 'g';}).catch(function(e){_ntfyErr='通信エラー'+ntfyWhy(e);
+    return new Promise(function(res){try{var im=new Image();im.referrerPolicy='no-referrer';var d=false,f=function(){if(!d){d=true;res('i');}};im.onload=f;im.onerror=f;setTimeout(f,4000);im.src=url;}catch(er){res('');}});});}
+  /* 届いたかを トピックで 確かめる（読めない 端末では 確認できず） */
+  function verify(){return new Promise(function(r){setTimeout(r,2500);}).then(function(){return fetch('https://ntfy.sh/'+E(t)+'/json?poll=1&since=3m',{cache:'no-store'});})
+    .then(function(r){return r.text();}).then(function(tx){return tx.split('\n').some(function(l){try{var o=JSON.parse(l);return o&&o.message===msg&&o.title===title;}catch(e){return false;}})?1:0;}).catch(function(){return -1;});}
+  return sendGet().then(function(how){if(!how){ntfyQueue(url,'',lid);_ntfyErr=(_ntfyErr||'通信エラー')+'・つながったら自動で再送';ntLogEnd(lid,false);return false;}
+    var hn=how==='g'?'GETで送信':'画像の読みこみで送信';
+    return verify().then(function(v){_ntfyErr=(v===0)?hn+'したが トピックに 見あたらない':'';ntLogEnd(lid,v!==0,v===1?hn+'・届いたことを確認':hn+'・届いたかは確認できず');return v!==0;});});}
 function ntfyWhy(e){var s=String((e&&(e.message||e.name))||'').slice(0,40),off=(navigator.onLine===false);return (s||off)?'（'+(off?'オフライン':'')+(s&&off?'・':'')+s+'）':'';}
 /* 送れなかった 通知を 端末に ためて、オンラインに もどった とき・画面を ひらいた とき・1分ごとに 再送（2時間 まで） */
 function ntfyQueue(url,msg,lid){try{var q=JSON.parse(localStorage.getItem('qb_ntq')||'[]');q.push({u:url,b:msg,l:lid,at:Date.now()});localStorage.setItem('qb_ntq',JSON.stringify(q.slice(-10)));}catch(e){}}
 var _ntqBusy=false;
 function ntfyFlush(){if(_ntqBusy||!window.fetch)return;var q;try{q=JSON.parse(localStorage.getItem('qb_ntq')||'[]');}catch(e){q=[];}q=q.filter(function(x){return Date.now()-x.at<7200000;});if(!q.length){try{localStorage.removeItem('qb_ntq');}catch(e){}return;}
-  _ntqBusy=true;var x=q[0];fetch(x.u,{method:'POST',body:x.b}).then(function(r){return !!(r&&r.ok);}).catch(function(){return false;}).then(function(ok){_ntqBusy=false;if(!ok)return;
+  _ntqBusy=true;var x=q[0];(x.b?fetch(x.u,{method:'POST',body:x.b}).then(function(r){return !!(r&&r.ok);}):fetch(x.u,{mode:'no-cors',cache:'no-store',referrerPolicy:'no-referrer'}).then(function(){return true;})).catch(function(){return false;}).then(function(ok){_ntqBusy=false;if(!ok)return;
     try{var q2=JSON.parse(localStorage.getItem('qb_ntq')||'[]').filter(function(y){return !(y.at===x.at&&y.u===x.u);});localStorage.setItem('qb_ntq',JSON.stringify(q2));}catch(e){}
     ntLogEnd(x.l,true,'あとから 再送できた');if(S.day&&S.day.bonus&&typeof S.day.bonus.nt==='string'){S.day.bonus.nt=1;save();try{maybeSync();renderPass();}catch(e){}}setTimeout(ntfyFlush,1500);});}
 window.addEventListener('online',function(){setTimeout(ntfyFlush,1500);});document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(ntfyFlush,1500);});setInterval(ntfyFlush,60000);setTimeout(ntfyFlush,4000);
