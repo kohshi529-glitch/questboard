@@ -1157,6 +1157,7 @@ html.kjc-on,html.kjc-on body{overflow:hidden}
     <div class="two"><div><input id="d_ntfy" placeholder="例: qb-xxxxxxxx"></div><div style="flex:0 0 auto"><button class="btn gray" style="width:auto;padding:8px 12px" onclick="genNtfy()">生成</button></div></div>
     <button class="btn gray" style="margin-top:6px" onclick="testNtfy()">🔔 テスト通知を送る</button>
     <button class="btn gray" style="margin-top:6px" onclick="ntLogShow()">📨 通知の記録を見る（送れたか・失敗したか）</button>
+    <button class="btn gray" style="margin-top:6px" onclick="ntDiag()">🩺 通知の診断（どこで止まるかを 6つ ためす）</button>
     <p class="hint" style="margin-top:10px">通知をタップすると Safari などでボードが開きますが、通知のリンク自体に同期設定が入っているので、開いた画面は自動で同期・パパ表示になります（下のボタンは Safari を手動で設定したいとき用）。</p>
     <button class="btn gray" style="margin-top:4px" onclick="copyJoinLink()">🔗 Safari用の設定リンクをコピー（1回だけ）</button>
     <label style="margin-top:12px">📲 ボード下の「ファミリーリンクを開く」ボタン（パパ表示のときだけ出ます）</label>
@@ -3966,11 +3967,30 @@ var _ntqBusy=false;
 function ntfyFlush(){if(_ntqBusy||!window.fetch)return;var q;try{q=JSON.parse(localStorage.getItem('qb_ntq')||'[]');}catch(e){q=[];}q=q.filter(function(x){return Date.now()-x.at<7200000;});if(!q.length){try{localStorage.removeItem('qb_ntq');}catch(e){}return;}
   _ntqBusy=true;var x=q[0];(x.b?fetch(x.u,{method:'POST',body:x.b}).then(function(r){return !!(r&&r.ok);}):fetch(x.u,{mode:'no-cors',cache:'no-store',referrerPolicy:'no-referrer'}).then(function(){return true;})).catch(function(){return false;}).then(function(ok){_ntqBusy=false;if(!ok)return;
     try{var q2=JSON.parse(localStorage.getItem('qb_ntq')||'[]').filter(function(y){return !(y.at===x.at&&y.u===x.u);});localStorage.setItem('qb_ntq',JSON.stringify(q2));}catch(e){}
-    ntLogEnd(x.l,true,'あとから 再送できた');if(S.day&&S.day.bonus&&typeof S.day.bonus.nt==='string'){S.day.bonus.nt=1;save();try{maybeSync();renderPass();}catch(e){}}setTimeout(ntfyFlush,1500);});}
+    ntLogEnd(x.l,true,x.b?'あとから 再送できた':'あとから 送った（届いたかは 不明）');if(S.day&&S.day.bonus&&typeof S.day.bonus.nt==='string'){S.day.bonus.nt=1;save();try{maybeSync();renderPass();}catch(e){}}setTimeout(ntfyFlush,1500);});}
 window.addEventListener('online',function(){setTimeout(ntfyFlush,1500);});document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(ntfyFlush,1500);});setInterval(ntfyFlush,60000);setTimeout(ntfyFlush,4000);
 /* 📨 通知の記録（2026-12-18 パパの指示：申請の通知が届いていない気がする → 送ったか・失敗したかを 両方の端末で あとから 見られるように）。
    送る前に「送信中」で記録し、結果で上書き。ページが とじて 結果が わからない ときは「送信中」のまま のこる。新しい 30件 */
 function ntLogS(){S.ntlog=S.ntlog||{};return S.ntlog;}
+/* 2026-12-27 🩺 通知の診断：アプリの 中から 6つの 通信を ためして、どこで 止まるかを 1回で 見る（結果は 画面と 通知の 記録に のこす） */
+function ntDiag(){var t=ntfyTopic(),E=encodeURIComponent,R=[],bad=0;
+  if(!t){alert('通知先（トピック名）が 未設定です');return;}
+  function to(p){return Promise.race([p,new Promise(function(_,rj){setTimeout(function(){rj(new Error('8秒 返事なし'));},8000);})]);}
+  function st(u,o){return fetch(u,Object.assign({cache:'no-store'},o||{})).then(function(r){return r.text().then(function(tx){if(!r.ok)bad++;return 'HTTP '+r.status+' '+String(tx).replace(/\s+/g,' ').slice(0,40);});});}
+  function run(name,fn){return to(fn()).then(function(r){R.push('✅ '+name+'：'+r);},function(e){bad++;R.push('❌ '+name+'：'+(e&&(e.message||e.name)||'エラー'));});}
+  var stamp=new Date().toTimeString().slice(0,5),lid=ntLogStart('🩺 通知の診断');try{showCheer('🩺 診断中…（30秒くらい）');}catch(e){}
+  run('① 同じサイト',function(){return st('./manifest.webmanifest');})
+  .then(function(){return run('② ほかのサイト（GitHub）',function(){return st('https://api.github.com/zen');});})
+  .then(function(){return run('③ ntfy.sh 健康チェック',function(){return st('https://ntfy.sh/v1/health');});})
+  .then(function(){return run('④ ntfy.sh トピックを読む',function(){return st('https://ntfy.sh/'+E(t)+'/json?poll=1&since=1m');});})
+  .then(function(){return run('⑤ ntfy.sh に送る GET',function(){return st('https://ntfy.sh/'+E(t)+'/publish?message='+E('diag-get '+stamp));});})
+  .then(function(){return run('⑥ ntfy.sh に送る POST',function(){return st('https://ntfy.sh/'+E(t),{method:'POST',body:'diag-post '+stamp});});})
+  .then(function(){var ua=navigator.userAgent,sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+    var head=(/Android/i.test(ua)?'Android':/iPhone|iPad/i.test(ua)?'iPhone':'PC')+(sa?'・ホーム画面':'・ブラウザ')+(navigator.serviceWorker&&navigator.serviceWorker.controller?'・SWあり':'・SWなし');
+    var sw='';try{sw=(navigator.serviceWorker&&navigator.serviceWorker.controller&&navigator.serviceWorker.controller.scriptURL)||'';}catch(e){}
+    _ntfyErr=R.map(function(x){return x.split('：')[0]+'：'+x.split('：').slice(1).join('：').slice(0,30);}).join('／');
+    ntLogEnd(lid,!bad,'診断ぜんぶOK');try{document.getElementById('cheer').style.display='none';}catch(e){}
+    alert('🩺 通知の診断（'+stamp+'・'+head+'）\n\n'+R.join('\n')+'\n\nこの 画面を スクショして 送ってください');});}
 function ntLogStart(title){try{var L=ntLogS(),id='n'+Date.now().toString(36)+Math.random().toString(36).slice(2,4);L[id]={at:Date.now(),t:String(title||''),ok:-1,w:(typeof calcOwner==='function'?calcOwner():''),ua:(/Android/i.test(navigator.userAgent)?'Android':/iPhone|iPad/i.test(navigator.userAgent)?'iPhone':'PC')+(window.matchMedia&&matchMedia('(display-mode: standalone)').matches?'・ホーム画面':'・ブラウザ')};
   var ks=Object.keys(L).sort(function(a,b){return (L[b].at||0)-(L[a].at||0);});ks.slice(30).forEach(function(k){delete L[k];});save();try{maybeSync();}catch(e){}return id;}catch(e){return '';}}
 function ntLogEnd(id,ok,note){try{var x=id&&ntLogS()[id];if(!x)return;x.ok=ok?1:0;x.e=ok?(note||''):(_ntfyErr||'不明');x.done=Date.now();save();try{maybeSync();}catch(e){}}catch(e){}}
