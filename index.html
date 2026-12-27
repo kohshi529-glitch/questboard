@@ -230,6 +230,8 @@
   .card{background:var(--card);border:2.5px dashed var(--line);border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:3px 4px 0 rgba(0,0,0,.05)}
   .row{display:flex;gap:10px}
   .avs{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+/* 2026-12-27 パパの指示：ホームの がんばりタスク（娘・パパ）を 横ならびから、1まいずつ 横いっぱいの 縦ならびに */
+.row.qb-tasks{flex-direction:column}.row.qb-tasks>.player{flex:none;width:100%;box-sizing:border-box}
   .avs .hero-st{width:144px;margin-left:auto;margin-right:auto}
   /* 2026-12-19 パパの指示：ホームの アバターと なかまたちの ならびを、きせかえの 見本（.ks-prev）と 同じ わりあいに。
      絵の 欄（144×118）は 見本（はば:高さ ほぼ 同じ）と 同じ 形なので、見本の % を そのまま あてはめる */
@@ -4214,7 +4216,7 @@ function render(){
     stageTop.innerHTML=rc+`<div class="avs">
       <div class="player"><h3>${S.me.name}</h3>${rsafe('アバター（娘）',function(){return heroHTML('me');})}<button class="ks-herobtn" onclick="ksOpen()">👗 きせかえ<span>${rsafe('きせかえ券（娘）',function(){return kseLeft()?'券'+kseLeft():'';})}</span></button></div>
       <div class="player"><h3>${S.pa.name}</h3>${rsafe('アバター（パパ）',function(){return heroHTML('pa');})}<button class="ks-herobtn pa" onclick="ksOpen('pa')">👗 きせかえ<span>${rsafe('きせかえ券（パパ）',function(){return kspLeft()?'券'+kspLeft():'';})}</span></button></div>
-      </div><div class="row">
+      </div><div class="row qb-tasks">
       <div class="player"><h3>${S.me.name}</h3>
         ${rsafe('がんばりタスク',dtRowsHTML)}
       </div>
