@@ -1157,7 +1157,9 @@ html.kjc-on,html.kjc-on body{overflow:hidden}
     <div class="two"><div><input id="d_ntfy" placeholder="例: qb-xxxxxxxx"></div><div style="flex:0 0 auto"><button class="btn gray" style="width:auto;padding:8px 12px" onclick="genNtfy()">生成</button></div></div>
     <button class="btn gray" style="margin-top:6px" onclick="testNtfy()">🔔 テスト通知を送る</button>
     <button class="btn gray" style="margin-top:6px" onclick="ntLogShow()">📨 通知の記録を見る（送れたか・失敗したか）</button>
-    <button class="btn gray" style="margin-top:6px" onclick="ntDiag()">🩺 通知の診断（どこで止まるかを 6つ ためす）</button>
+    <button class="btn gray" style="margin-top:6px" onclick="ntDiag()">🩺 通知の診断（どこで止まるかを ためす）</button>
+    <button class="btn" style="margin-top:6px" onclick="tgSetup()">📨 Telegram で 通知を 受けとる（設定・テスト）</button>
+    <button class="btn gray" style="margin-top:6px" onclick="ntRelaySet()">🛰 通知の中継URLを設定（Google の 中継を 通して 送る）</button>
     <p class="hint" style="margin-top:10px">通知をタップすると Safari などでボードが開きますが、通知のリンク自体に同期設定が入っているので、開いた画面は自動で同期・パパ表示になります（下のボタンは Safari を手動で設定したいとき用）。</p>
     <button class="btn gray" style="margin-top:4px" onclick="copyJoinLink()">🔗 Safari用の設定リンクをコピー（1回だけ）</button>
     <label style="margin-top:12px">📲 ボード下の「ファミリーリンクを開く」ボタン（パパ表示のときだけ出ます）</label>
@@ -3938,7 +3940,53 @@ function ntfyCache(t){try{if(t)localStorage.setItem('qb_ntfy',t);else localStora
 function ntfyTopic(){var t=(S.cfg.ntfyTopic||'').trim();if(!t){try{t=(localStorage.getItem('qb_ntfy')||'').trim();}catch(e){}}return t;}
 function ntfyRef(){try{return (SYNC.on&&SYNC.creds&&window.firebase)?firebase.database().ref('rooms/'+SYNC.creds.room+'/notify/topic'):null;}catch(e){return null;}}
 function ntfyPush(t){var r=ntfyRef();if(r){try{r.set(t||'');}catch(e){}}}
-function qbNotify(title,msg,opt){var t=(opt&&opt.topic)||ntfyTopic();_ntfyErr='';if(!t){_ntfyErr='通知先が未設定';return Promise.resolve(false);}if(!window.fetch){_ntfyErr='この端末は非対応';return Promise.resolve(false);}
+/* 2026-12-27 本当の 原因：ntfy.sh が 2026年12月17日から「ウェブページからの 直接の 送信」を 断る ように なった（ブラウザが 付ける Origin が ある 送信は 403 blocked・ページからは Load failed に 見える）。
+   ntfy の 公式 issue #2324。12月18日から 届かなく なった 時期とも 合う。→ Google Apps Script の 中継（パパの Google アカウントで 公開）を 通して 送る。
+   中継URL は 公開リポジトリに 書かず、設定（S.cfg.ntRelay・同期）と 端末キャッシュ qb_ntrelay に 持つ */
+function ntRelay(){var u=((S.cfg&&S.cfg.ntRelay)||'').trim();if(!u){try{u=(localStorage.getItem('qb_ntrelay')||'').trim();}catch(e){}}return u;}
+function ntRelayPost(u,body){return fetch(u,{method:'POST',body:body,cache:'no-store',referrerPolicy:'no-referrer'}).then(function(r){return r.text().then(function(tx){var d;try{d=JSON.parse(tx);}catch(e){d={ok:false,error:'HTTP '+r.status+' '+String(tx).replace(/\s+/g,' ').slice(0,60)};}return d;});});}
+function ntRelaySet(){var cur=ntRelay(),v=prompt('通知の 中継URL（Google Apps Script の「ウェブアプリ」の URL・…/exec で おわる もの）'+(cur?'\nいま：設定ずみ':'\nいま：未設定'),cur||'');if(v===null)return;v=v.trim();
+  if(v&&!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(v)){alert('URL の 形が ちがいます（https://script.google.com/macros/s/…/exec）');return;}
+  S.cfg.ntRelay=v;try{if(v)localStorage.setItem('qb_ntrelay',v);else localStorage.removeItem('qb_ntrelay');}catch(e){}save();try{maybeSync();}catch(e){}
+  if(!v){alert('中継URLを 消しました');return;}var t=ntfyTopic();if(!t){alert('保存しました（通知先トピックが 未設定）');return;}
+  ntRelayPost(v,JSON.stringify({topic:t,ping:1})).then(function(d){if(!d.ok){alert('保存したが 中継の 確認で エラー：'+(d.error||'')+(d.detail?' '+d.detail:''));return;}
+    qbNotify('🔔 テスト通知','中継を 通した テスト通知です。届いていれば 設定完了！').then(function(ok){alert(ok?'✅ 中継OK・テスト通知を 送りました（ntfy に 届いたか 見てください）':'⚠️ 中継には つながったが 送信は 失敗：'+_ntfyErr);});},function(e){alert('保存したが 中継に つながらない：'+((e&&e.message)||e));});}
+/* 2026-12-27 📨 Telegram で 送る（パパの 指示）：ntfy.sh は ウェブページからの 送信を 断る（アクセストークンでも 不可・公式ブログ）。
+   Telegram の ボット（パパが BotFather で 作る）に ボードから 直接 送る。合言葉（トークン）と 送り先（チャットID）は
+   リポジトリに 書かず S.cfg.tgTok／S.cfg.tgChat（同期で 娘の 端末へ）と 端末キャッシュ qb_tg に 持つ。
+   送信は フォーム形式の POST（CORS の 事前確認が いらない 送り方）。返事の ok で 届いたかを 判定して 記録 */
+function tgCfg(){var c=S.cfg||{},o={t:(c.tgTok||'').trim(),c:String(c.tgChat||'').trim()};if(!o.t||!o.c){try{var l=JSON.parse(localStorage.getItem('qb_tg')||'{}');o.t=o.t||l.t||'';o.c=o.c||l.c||'';}catch(e){}}return (o.t&&o.c)?o:null;}
+function tgApi(tok,m,params){var b=new URLSearchParams();Object.keys(params||{}).forEach(function(k){b.append(k,typeof params[k]==='object'?JSON.stringify(params[k]):String(params[k]));});
+  return fetch('https://api.telegram.org/bot'+tok+'/'+m,{method:'POST',body:b,cache:'no-store',referrerPolicy:'no-referrer'}).then(function(r){return r.text().then(function(tx){var d;try{d=JSON.parse(tx);}catch(e){d={ok:false,description:'HTTP '+r.status+' '+String(tx).replace(/\s+/g,' ').slice(0,60)};}return d;});});}
+function tgBody(g,title,msg,opt){opt=opt||{};var bd=location.origin+location.pathname+'?src=tg'+(opt.tab?'&tab='+opt.tab:''),p={chat_id:g.c,text:title+'\n'+msg,disable_web_page_preview:'true'};
+  if(/^https:/.test(bd))p.reply_markup={inline_keyboard:[[{text:'📋 ボードをひらく',url:bd}]]};return p;}
+function tgSend(g,p){return tgApi(g.t,'sendMessage',p).then(function(d){if(d.ok||!p.reply_markup)return d;var q=Object.assign({},p);delete q.reply_markup;return tgApi(g.t,'sendMessage',q).then(function(d2){if(d2.ok)d2.plain=d.description||'ボタンなし';return d2;});});}
+function tgSetup(){var cur=tgCfg(),v=prompt('Telegram の ボットの 合言葉（BotFather が くれた トークン・123456789:ABC… の 形）'+(cur?'\nいま：設定ずみ（空に すると 解除）':'\nいま：未設定'),cur?cur.t:'');if(v===null)return;v=v.trim();
+  function store(t,c){S.cfg.tgTok=t;S.cfg.tgChat=c;try{if(t)localStorage.setItem('qb_tg',JSON.stringify({t:t,c:c}));else localStorage.removeItem('qb_tg');}catch(e){}save();try{maybeSync();}catch(e){}}
+  if(!v){store('','');alert('Telegram の 設定を 解除しました');return;}
+  if(!/^\d{5,}:[\w-]{30,}$/.test(v)){alert('合言葉の 形が ちがいます（数字:英数字 の 形）');return;}
+  try{showCheer('📨 Telegram に つないで います…');}catch(e){}
+  function done(m){try{document.getElementById('cheer').style.display='none';}catch(e){}alert(m);}
+  tgApi(v,'getMe',{}).then(function(me){if(!me.ok){done('合言葉が 使えません：'+(me.description||'?'));return;}
+    return tgApi(v,'getUpdates',{limit:100}).then(function(up){var ch='';((up&&up.result)||[]).forEach(function(u){var m=u.message||u.my_chat_member||u.edited_message;if(m&&m.chat&&m.chat.type==='private')ch=String(m.chat.id);});
+      if(!ch&&cur&&cur.t===v)ch=cur.c;
+      if(!ch){done('ボット「@'+me.result.username+'」は 見つかりました。\nでも まだ 話しかけられて いません。\nTelegram で その ボットを ひらいて「開始」（START）を おしてから、もう一度 この ボタンを おしてください');return;}
+      store(v,ch);var g={t:v,c:ch},lid=ntLogStart('🔔 テスト通知（Telegram）');
+      return tgSend(g,tgBody(g,'🔔 テスト通知','クエストボードからの テスト通知です。届いていれば 設定完了！')).then(function(d){if(d.ok){ntLogEnd(lid,true,'Telegram で 送信'+(d.plain?'（ボタンなし）':''));done('✅ Telegram に テスト通知を 送りました（@'+me.result.username+'）。届いたか 見てください');}
+        else{_ntfyErr='Telegram：'+(d.description||'?');ntLogEnd(lid,false);done('⚠️ 送信できません：'+(d.description||'?'));}});});})
+  .catch(function(e){done('⚠️ Telegram に つながりません：'+((e&&e.message)||e)+'\n（この 端末からは Telegram に 直接 送れない 可能性。この 画面を スクショして 送ってください）');});}
+function qbNotify(title,msg,opt){var g=tgCfg();if(g&&window.fetch){var tp=tgBody(g,title,msg,opt),tl=ntLogStart(title);_ntfyErr='';
+    return tgSend(g,tp).then(function(d){if(d.ok){ntLogEnd(tl,true,'Telegram で 送信'+(d.plain?'（ボタンなし・'+String(d.plain).slice(0,40)+'）':''));return true;}
+      _ntfyErr='Telegram：'+String(d.description||'?').slice(0,80);ntLogEnd(tl,false);return false;},
+      function(e){_ntfyErr='Telegram：通信エラー'+ntfyWhy(e)+'・つながったら自動で再送';ntfyQueue('tg',JSON.stringify(tp),tl,2);ntLogEnd(tl,false);return false;});}
+  return qbNotifyNtfy(title,msg,opt);}
+function qbNotifyNtfy(title,msg,opt){var t=(opt&&opt.topic)||ntfyTopic();_ntfyErr='';if(!t){_ntfyErr='通知先が未設定';return Promise.resolve(false);}if(!window.fetch){_ntfyErr='この端末は非対応';return Promise.resolve(false);}
+  var ru=ntRelay();if(ru){opt=opt||{};var bd=location.origin+location.pathname+'?src=ntfy'+(opt.tab?'&tab='+opt.tab:'');
+    var pl=JSON.stringify({topic:t,title:title,message:msg,priority:4,tags:['iphone'],click:opt.fl?flUrl():bd,actions:[{label:'📋 ボードをひらく',url:bd}].concat(opt.fl?[{label:'📱 ファミリーリンク',url:flUrl()}]:[])});
+    var rl=ntLogStart(title);
+    return ntRelayPost(ru,pl).then(function(d){if(d.ok){ntLogEnd(rl,true,'中継で 送信'+(d.plain?'（題名と本文だけ・'+d.first+'）':''));return true;}
+      _ntfyErr='中継：'+(d.error||'?')+(d.detail?' '+String(d.detail).slice(0,60):'');ntLogEnd(rl,false);return false;},
+      function(e){_ntfyErr='中継：通信エラー'+ntfyWhy(e)+'・つながったら自動で再送';ntfyQueue(ru,pl,rl,1);ntLogEnd(rl,false);return false;});}
   /* 2026-12-26 パパの指示（3回目）：通知の 記録では 娘（Android）も パパ（iPhone）も 毎回 fetch（POST）が 失敗し、ntfy.sh の トピックにも 1件も 届いて いなかった。
      パパの iPhone の Safari で「ntfy.sh/トピック/publish?message=…」を ひらくと ちゃんと 届いた（12月26日 20:39）。
      → Safari の テストと 同じ「GET で publish」に 切りかえ（CORS の 事前確認も Origin も いらない no-cors の GET。ためして 届かなければ 画像の 読みこみで 同じ URL を ひらく）。
@@ -3957,17 +4005,17 @@ function qbNotify(title,msg,opt){var t=(opt&&opt.topic)||ntfyTopic();_ntfyErr=''
       .catch(function(e){errs.push(tiers[k][0]+'：通信エラー'+ntfyWhy(e));return tryTier(k+1);});}
   return tryTier(0).then(function(ok){
     if(ok){_ntfyErr='';ntLogEnd(lid,true,ok==='ぜんぶ'?(errs.length?errs.join('／'):''):('「'+ok+'」で 送信 ／ '+errs.join('／')));return true;}
-    _ntfyErr=errs.join('／')||'通信エラー';
+    _ntfyErr='中継URL 未設定（ntfy.sh は ウェブからの 直接送信を 断るので 届きません）／'+(errs.join('／')||'通信エラー');
     if(errs.every(function(x){return /通信エラー/.test(x);})){ntfyQueue(tiers[2][1],'',lid);_ntfyErr+='・つながったら自動で再送';}
     ntLogEnd(lid,false);return false;});}
 function ntfyWhy(e){var s=String((e&&(e.message||e.name))||'').slice(0,40),off=(navigator.onLine===false);return (s||off)?'（'+(off?'オフライン':'')+(s&&off?'・':'')+s+'）':'';}
 /* 送れなかった 通知を 端末に ためて、オンラインに もどった とき・画面を ひらいた とき・1分ごとに 再送（2時間 まで） */
-function ntfyQueue(url,msg,lid){try{var q=JSON.parse(localStorage.getItem('qb_ntq')||'[]');q.push({u:url,b:msg,l:lid,at:Date.now()});localStorage.setItem('qb_ntq',JSON.stringify(q.slice(-10)));}catch(e){}}
+function ntfyQueue(url,msg,lid,rel){try{var q=JSON.parse(localStorage.getItem('qb_ntq')||'[]');q.push({u:url,b:msg,l:lid,at:Date.now(),r:rel||0});localStorage.setItem('qb_ntq',JSON.stringify(q.slice(-10)));}catch(e){}}
 var _ntqBusy=false;
-function ntfyFlush(){if(_ntqBusy||!window.fetch)return;var q;try{q=JSON.parse(localStorage.getItem('qb_ntq')||'[]');}catch(e){q=[];}q=q.filter(function(x){return Date.now()-x.at<7200000;});if(!q.length){try{localStorage.removeItem('qb_ntq');}catch(e){}return;}
-  _ntqBusy=true;var x=q[0];(x.b?fetch(x.u,{method:'POST',body:x.b}).then(function(r){return !!(r&&r.ok);}):fetch(x.u,{mode:'no-cors',cache:'no-store',referrerPolicy:'no-referrer'}).then(function(){return true;})).catch(function(){return false;}).then(function(ok){_ntqBusy=false;if(!ok)return;
+function ntfyFlush(){if(_ntqBusy||!window.fetch)return;var q;try{q=JSON.parse(localStorage.getItem('qb_ntq')||'[]');}catch(e){q=[];}q=q.filter(function(x){return Date.now()-x.at<7200000;});if(ntRelay()||tgCfg()){var n0=q.length;q=q.filter(function(x){return x.r;});if(q.length!==n0){try{localStorage.setItem('qb_ntq',JSON.stringify(q));}catch(e){}}}/* 中継が あるときは ntfy.sh 直送の 残り（もう 届かない）を すてる */if(!q.length){try{localStorage.removeItem('qb_ntq');}catch(e){}return;}
+  _ntqBusy=true;var x=q[0];(x.r===2?(tgCfg()?tgSend(tgCfg(),JSON.parse(x.b)).then(function(d){return !!(d&&d.ok);}):Promise.resolve(false)):x.r?ntRelayPost(x.u,x.b).then(function(d){return !!(d&&d.ok);}):x.b?fetch(x.u,{method:'POST',body:x.b}).then(function(r){return !!(r&&r.ok);}):fetch(x.u,{mode:'no-cors',cache:'no-store',referrerPolicy:'no-referrer'}).then(function(){return true;})).catch(function(){return false;}).then(function(ok){_ntqBusy=false;if(!ok)return;
     try{var q2=JSON.parse(localStorage.getItem('qb_ntq')||'[]').filter(function(y){return !(y.at===x.at&&y.u===x.u);});localStorage.setItem('qb_ntq',JSON.stringify(q2));}catch(e){}
-    ntLogEnd(x.l,true,x.b?'あとから 再送できた':'あとから 送った（届いたかは 不明）');if(S.day&&S.day.bonus&&typeof S.day.bonus.nt==='string'){S.day.bonus.nt=1;save();try{maybeSync();renderPass();}catch(e){}}setTimeout(ntfyFlush,1500);});}
+    ntLogEnd(x.l,true,x.r===2?'あとから Telegram で 再送できた':x.r?'あとから 中継で 再送できた':x.b?'あとから 再送できた':'あとから 送った（届いたかは 不明）');if(S.day&&S.day.bonus&&typeof S.day.bonus.nt==='string'){S.day.bonus.nt=1;save();try{maybeSync();renderPass();}catch(e){}}setTimeout(ntfyFlush,1500);});}
 window.addEventListener('online',function(){setTimeout(ntfyFlush,1500);});document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(ntfyFlush,1500);});setInterval(ntfyFlush,60000);setTimeout(ntfyFlush,4000);
 /* 📨 通知の記録（2026-12-18 パパの指示：申請の通知が届いていない気がする → 送ったか・失敗したかを 両方の端末で あとから 見られるように）。
    送る前に「送信中」で記録し、結果で上書き。ページが とじて 結果が わからない ときは「送信中」のまま のこる。新しい 30件 */
@@ -3985,6 +4033,10 @@ function ntDiag(){var t=ntfyTopic(),E=encodeURIComponent,R=[],bad=0;
   .then(function(){return run('④ ntfy.sh トピックを読む',function(){return st('https://ntfy.sh/'+E(t)+'/json?poll=1&since=1m');});})
   .then(function(){return run('⑤ ntfy.sh に送る GET',function(){return st('https://ntfy.sh/'+E(t)+'/publish?message='+E('diag-get '+stamp));});})
   .then(function(){return run('⑥ ntfy.sh に送る POST',function(){return st('https://ntfy.sh/'+E(t),{method:'POST',body:'diag-post '+stamp});});})
+  .then(function(){var g=tgCfg();if(!g){R.push('－ ⑦ Telegram：未設定（ためす ときは「📨 Telegram で 通知を 受けとる」）');return;}
+    return run('⑦ Telegram で送る',function(){return tgSend(g,{chat_id:g.c,text:'🩺 診断 '+stamp}).then(function(d){if(!d.ok){bad++;return 'NG '+String(d.description||'').slice(0,50);}return 'OK';});});})
+  .then(function(){if(tgCfg())return;var ru=ntRelay();if(!ru){bad++;R.push('❌ ⑦ 中継で送る：中継URL 未設定');return;}
+    return run('⑦ 中継で送る',function(){return ntRelayPost(ru,JSON.stringify({topic:t,title:'🩺 診断',message:'diag-relay '+stamp})).then(function(d){if(!d.ok){bad++;return 'NG '+(d.error||'')+(d.detail?' '+String(d.detail).slice(0,40):'');}return 'OK'+(d.plain?'（題名と本文だけ）':'');});});})
   .then(function(){var ua=navigator.userAgent,sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
     var head=(/Android/i.test(ua)?'Android':/iPhone|iPad/i.test(ua)?'iPhone':'PC')+(sa?'・ホーム画面':'・ブラウザ')+(navigator.serviceWorker&&navigator.serviceWorker.controller?'・SWあり':'・SWなし');
     var sw='';try{sw=(navigator.serviceWorker&&navigator.serviceWorker.controller&&navigator.serviceWorker.controller.scriptURL)||'';}catch(e){}
@@ -3996,7 +4048,7 @@ function ntLogStart(title){try{var L=ntLogS(),id='n'+Date.now().toString(36)+Mat
 function ntLogEnd(id,ok,note){try{var x=id&&ntLogS()[id];if(!x)return;x.ok=ok?1:0;x.e=ok?(note||''):(_ntfyErr||'不明');x.done=Date.now();save();try{maybeSync();}catch(e){}}catch(e){}}
 function ntLogShow(){var L=ntLogS(),ks=Object.keys(L).sort(function(a,b){return (L[b].at||0)-(L[a].at||0);}).slice(0,15);
   if(!ks.length){alert('📨 通知の記録はまだありません（この版から記録します）');return;}
-  alert('📨 通知の記録（新しい順・15件まで）\n通知先：'+(ntfyTopic()||'未設定')+'\n\n'+ks.map(function(k){var x=L[k],d=new Date(x.at||0);return (d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')+'　'+(x.w==='papa'?'パパ':'娘')+'（'+(x.ua||'')+'）\n　'+(x.ok===1?'✅ 送信OK'+(x.e?'（'+x.e+'）':''):x.ok===0?'⚠️ 失敗（'+(x.e||'不明')+'）':'❔ 結果不明（送信中に画面がとじた？）')+'　'+x.t;}).join('\n'));}
+  alert('📨 通知の記録（新しい順・15件まで）\n通知先：'+(ntfyTopic()||'未設定')+'\n送り先：'+(tgCfg()?'Telegram':ntRelay()?'Google の 中継 → ntfy':'ntfy 直送（届きません）')+'\n\n'+ks.map(function(k){var x=L[k],d=new Date(x.at||0);return (d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')+'　'+(x.w==='papa'?'パパ':'娘')+'（'+(x.ua||'')+'）\n　'+(x.ok===1?'✅ 送信OK'+(x.e?'（'+x.e+'）':''):x.ok===0?'⚠️ 失敗（'+(x.e||'不明')+'）':'❔ 結果不明（送信中に画面がとじた？）')+'　'+x.t;}).join('\n'));}
 function bonusNotify(min){_ntfyLast=Date.now();_ntfyMsg='📨 パパのスマホに知らせています…';renderPass();
   qbNotify('📱 スマホ時間の申請','娘から +'+min+'分 の申請が届きました。通知をタップするとファミリーリンクが開きます。追加したら、ボードで「付与した」を押してください。',{fl:1,tab:'commit'}).then(function(ok){
     _ntfyMsg=ok?'📨 パパのスマホに通知したよ':'⚠️ 通知が送れなかったかも（'+_ntfyErr+'）。パパに直接伝えてね';
