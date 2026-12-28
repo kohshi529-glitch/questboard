@@ -1938,7 +1938,7 @@ function msBoss(){var n=msbSeason(),st=msbState(n),key='s'+n;return {key:key,sn:
    たたかう：ボスの かまえを 見て わざを えらぶ → ゲージを ピタッと 止める。ダメージ 3（かまえに 合うと +2・ピタッで +1）。
    パーツ：3日で 1パーツ（HP36）× 10。パーツ n で 使えるのは n番目の 3日分の 玉（各種目 3こ＝12こ）だけ → 弱い こうげきだけでも 12×3＝36 で かならず こわせて、30日より 早くは おわらない。
    早く こわした 分（12−回数）は 必殺ゲージ。10パーツの あと、30日目から 相棒との 合体わざで とどめ。
-   星：7回まで 3・9回まで 2・12回まで 1（1シーズン 30こ）。ごほうびは 🏷️称号「マッスル」（TT_PATHS の ms・TT_MS。券は ふやさない）。
+   星：7回まで 3・9回まで 2・12回まで 1（1シーズン 30こ）。ごほうびは 🏷️称号「ゴーレム討伐」（TT_PATHS の ms・TT_MS。シーズン1の ゴーレムだけで 数える。ドラゴンからは ボスごとに 別の みちを 足す。券は ふやさない）。
    記録 S.ms.bt={'s'+シーズン:{b0:はじめから こわれている パーツ数, log:'わざ(0〜3)とピタッ(0/1)の ならび', fin:とどめの日}}。書くのは 娘の 端末だけ。HP・星・玉の 数は 毎回 log から 出す（二重に 足されない）。
    シーズン1の 12月28日までの OK の日は 3日ごとに こわした ことに する（b0。星3・ゲージ5 あつかい）。あまりの日は わざ玉で わたす。
    とどめの前に テストに 合格しても、その ボスと さいごまで たたかえる（msbSeason＝まだ たおして いない いちばん 前の シーズン） */
@@ -1957,7 +1957,6 @@ function msbState(n){var b=(msS().bt||{})['s'+n]||{},b0=msbB0(n),L=String(b.log|
   var av=o.part>MSB_PARTS?0:Math.max(0,Math.min(3,msbPg(n)-3*(o.part-1)));o.stock=o.used.map(function(u){return Math.max(0,av-u);});o.orbs=o.stock.reduce(function(a,c){return a+c;},0);
   o.down=o.part>MSB_PARTS;o.ready=o.down&&!o.fin&&msbPg(n)>=MS_GOAL;return o;}
 function msbLeft(o){if(o.fin)return 0;if(o.down)return 1;return MSB_HP*(MSB_PARTS-o.part)+o.hp;}
-function msbStarsAll(){var c=msSeason(),n=0;for(var i=1;i<=c;i++)n+=msbState(i).stars;return n;}
 function msbPart(n,k){var a=MSB_PN[msBossIx('s'+n)];return a?a[k-1]:k+'ばんめの まもり';}
 function msbStars(z){return '<span class="msb-st">'+[1,2,3].map(function(i){return i<=z?'★':'☆';}).join('')+'</span>';}
 function msbWait(n,o){/* いま たたかえない ときの ひとこと */var pg=msbPg(n);if(o.down)return '🌀 フラフラに なった！ あと '+(MS_GOAL-pg)+'日の マッスルで 合体わざの とどめが させるよ';
@@ -3062,13 +3061,13 @@ var TT_PATHS=[
  {k:'ca',e:'🧮',n:'計算クエスト',t:['かぞえ ひよこ','すいすい 暗算','ピカピカ 計算っこ','計算 ロケット','数の まほう 見習い']},
  {k:'dn',e:'💃',n:'ダンス',t:['ちょこっと ステップ','リズム るんるん','くるくる ターン','キラキラ ダンサー','ダンスホールの ちいさな 星']},
  {k:'kj',e:'🈶',n:'漢字',t:['かんじ ひよこ','とめ・はね・はらい 見習い','かんじ たんけん隊','かんじ ハンター','かんじ ものしりっこ']},
- {k:'ms',e:'💪',n:'マッスル',t:['ぷるぷる きんにく ひよこ','コツコツ マッスル','ボス ハンター','いわくだきの 勇者','でんせつの マッスル王']}];
+ {k:'ms',e:'🗿',n:'ゴーレム討伐',t:['こけだま ころころ','ゴロゴロ いわっこ','ゴーレム ゆりおこし隊','ゴーレム バスター','だいちの ゴーレム王']}];
 var TT_ENR=['リトル ブックワーム','ページ ターナー','ストーリー エクスプローラー','チャプター チャンプ','ブック アドベンチャラー'];
 var TT_ES=[{n:1,w:0,q:0},{n:5,w:1000,q:0},{n:15,w:3000,q:.8},{n:30,w:7000,q:.6},{n:50,w:12000,q:.4}];
 var TT_RD=[[3,50],[10,200],[20,500],[40,1000],[70,2000]];
 var TT_CA=[[30,0,0,0],[150,3,0,0],[500,5,0,0],[1200,0,3,10],[2500,0,5,30]];
 var TT_DN=[10,30,80,150,300];
-var TT_MS=[3,9,16,24,45]; /* ⚔️マッスルボス討伐モードの 星の 合計（全シーズン。1シーズン 30こ まで）2026-12-28 本体セッション */
+var TT_MS=[[3,0],[6,0],[10,0],[10,1],[24,1]]; /* ⚔️ゴーレムとの たたかいの [星の数, 討伐したか]。討伐すれば 星は かならず 10こ 以上なので、4段階目「ゴーレム バスター」は だれでも 届く。2026-12-28 本体セッション（パパの指示：ゴーレム由来の 称号に） */
 var TT_KJ=[[3,0,0,0],[10,1,0,0],[20,0,.8,1],[35,8,.85,0],[50,15,.9,3]];
 var TT_MODES=['add','sub','mul','div','mix'],TT_BASEDAY='2026-12-12';
 function ttS(){var k=kseS();k.tt=k.tt||{};var t=k.tt;t.d=t.d||{};['en','ja','dn','ca','kj'].forEach(function(x){t.d[x]=t.d[x]||{};});t.ck=t.ck||{};t.lv=t.lv||{};t.seen=t.seen||{};return t;}
@@ -3107,7 +3106,7 @@ function ttNeed(k,i){/* i=0〜4 の段階に たりないもの（[]なら 達�
   else if(k==='dn'){var n=ttSum(ttS().d.dn);if(n<TT_DN[i])r.push('あと '+(TT_DN[i]-n)+'こ');}
   else if(k==='kj'){var j=ttKanji(),s4=TT_KJ[i];if(j.n<s4[0])r.push('あと '+(s4[0]-j.n)+'回');if(j.f<s4[1])r.push('満点 あと '+(s4[1]-j.f)+'回');
     if(s4[2]&&(j.rn<10||j.r<s4[2]))r.push('直近10回の 正答率 '+Math.round(s4[2]*100)+'%以上'+(j.rn?'（いま '+Math.round(j.r*100)+'%）':''));if(j.sd<s4[3])r.push('総合テスト 合格 あと '+(s4[3]-j.sd)+'回');}
-  else if(k==='ms'){var ms=0;try{if(S.ms)ms=msbStarsAll();}catch(e){}if(ms<TT_MS[i])r.push('ボス戦の ⭐ あと '+(TT_MS[i]-ms)+'こ');}
+  else if(k==='ms'){var gs=0,gf=0;try{if(S.ms){var go=msbState(1);gs=go.stars;gf=go.fin?1:0;}}catch(e){}var s5=TT_MS[i];if(gs<s5[0])r.push('ゴーレム戦の ⭐ あと '+(s5[0]-gs)+'こ');if(gf<s5[1])r.push('ゴーレムを 討伐する');}
   return r;}
 function ttCalcLv(k){var t=ttS(),lv=_num(t.lv[k]);while(lv<5&&!ttNeed(k,lv).length)lv++;return lv;}
 /* 段階を 決めなおす（上がるだけ）。上がった みちを かえす */
