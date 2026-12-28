@@ -1049,7 +1049,7 @@ html.kjc-on,html.kjc-on body{overflow:hidden}
 
   <div class="sec">
     <h3>🏫 TKGの宿題</h3>
-    <p class="hint">2部構成：📐 マイパスワーク算数・📖 マイパスワーク国語。目次の 小単元 2つ（4ページ）を 1つとして、それぞれ 次の 3つを ゆうや先生の宿題の下に出します。写真→パパOKで、先生の宿題と同じく＋時間・宿題の数に1つ数えます（国語は 目次を入れたら出ます）。</p>
+    <p class="hint">2部構成：📐 マイパスワーク算数・📖 マイパスワーク国語。目次の 小単元 2つ（4ページ）を 1つとして、それぞれ 次の 3つを ゆうや先生の宿題の下に出します。写真→パパOKで、先生の宿題と同じく＋時間・宿題の数に1つ数えます（国語は 目次を もらった分から 順に 足します）。</p>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="d_tkgOn" style="width:auto"> 表示する</label>
     <label>📐 算数の 次にやるところ（それより前は 終わった あつかい）</label><select id="d_mpMS"></select>
     <label style="margin-top:8px">🗒️ そのほかのプリント（ふだんは空でOK・1行1つ）</label><textarea id="d_tkgList"></textarea>
@@ -1458,14 +1458,17 @@ var MP_M1=[[1,'計算のきまり',['計算の順序','計算のきまりと工�
  [19,'約分と通分',['大きさの等しい分数／約分','分子が等しい分数／分数と分数の間の分数','約分の利用／通分']],
  [20,'小数のわり算',['整数÷小数、小数÷小数の計算／小数÷小数の筆算','式の立て方／倍の出てくる文章題','植木算／あまりのあるわり算']],
  [21,'分数のたし算とひき算',['分母のちがう分数のたし算とひき算','帯分数のたし算とひき算／□にあてはまる数の計算','倍数と約数の応用']]];
-var MP_PARTS=[{k:'m',n:'マイパスワーク算数',s:'算数',e:'📐',books:[{v:'Vol.1',u:MP_M1}]},{k:'k',n:'マイパスワーク国語',s:'国語',e:'📖',books:[]}],MP_SHOW=3,MP_PER=2,_mpT={};
+/* 2026-12-28 パパの指示：マイパスワーク国語に「物語文⑴⑵」を追加（目次は もらった分から 順に 足す。ページ番号は まだ わからないので 出さない＝np:1）。
+   あとから 小単元を 足すときは、この 配列の うしろに 足す（タスクの id は 前から 順に つくので、足しても 前の 記録は そのまま） */
+var MP_K1=[[1,'物語文',['物語文⑴','物語文⑵']]];
+var MP_PARTS=[{k:'m',n:'マイパスワーク算数',s:'算数',e:'📐',books:[{v:'Vol.1',u:MP_M1}]},{k:'k',n:'マイパスワーク国語',s:'国語',e:'📖',books:[{v:'',u:MP_K1,np:1}]}],MP_SHOW=3,MP_PER=2,_mpT={};
 /* タスクの一覧（前から 小単元 2つずつ）：{id, p, vol, a:始めのページ, b:終わりのページ, ss:[{u:回,un:単元名,i:番号,n:小単元名}]} */
 function mpTasks(k){if(_mpT[k])return _mpT[k];var P=MP_PARTS.filter(function(x){return x.k===k;})[0],out=[];
   (P?P.books:[]).forEach(function(B,bi){var pg=1,flat=[];B.u.forEach(function(U){U[2].forEach(function(n,i){flat.push({u:U[0],un:U[1],i:i+1,n:n,pg:pg});pg+=2;});});
-    for(var j=0;j<flat.length;j+=MP_PER){var ss=flat.slice(j,j+MP_PER),z=ss[ss.length-1];out.push({id:'mp'+k+(bi+1)+'-'+String(out.length+1).padStart(2,'0'),p:k,vol:B.v,a:ss[0].pg,b:z.pg+1,ss:ss});}});
+    for(var j=0;j<flat.length;j+=MP_PER){var ss=flat.slice(j,j+MP_PER),z=ss[ss.length-1];out.push({id:'mp'+k+(bi+1)+'-'+String(out.length+1).padStart(2,'0'),p:k,vol:B.v,a:ss[0].pg,b:z.pg+1,ss:ss,np:B.np});}});
   return (_mpT[k]=out);}
-function mpTitle(T){var P=MP_PARTS.filter(function(x){return x.k===T.p;})[0];return (P?P.s:'')+' '+T.vol+' p.'+T.a+'〜'+T.b+'（'+T.ss.map(function(x){return x.u+'-'+x.i;}).join('・')+'）';}
-function mpDetail(T){var last='';return T.ss.map(function(x){var h=(x.un!==last?x.u+' '+x.un+'　':'');last=x.un;return h+x.u+'-'+x.i+' '+x.n;}).join('<br>');}
+function mpTitle(T){var P=MP_PARTS.filter(function(x){return x.k===T.p;})[0];if(T.np)return (P?P.s:'')+' '+T.ss.map(function(x){return x.n;}).join('・');return (P?P.s:'')+' '+T.vol+' p.'+T.a+'〜'+T.b+'（'+T.ss.map(function(x){return x.u+'-'+x.i;}).join('・')+'）';}
+function mpDetail(T){if(T.np)return T.ss.map(function(x){return x.n;}).join('<br>');var last='';return T.ss.map(function(x){var h=(x.un!==last?x.u+' '+x.un+'　':'');last=x.un;return h+x.u+'-'+x.i+' '+x.n;}).join('<br>');}
 function mpSt(t,k){t.mp=t.mp||{};t.mp[k]=t.mp[k]||{start:0};return t.mp[k];}
 /* 表示する 3つを そろえる：はじめる位置（start）から、まだ OK でない タスクを 前から 3つ。窓から外れた 手つかずの 項目は 消す */
 function mpSync(t){var ch=false;MP_PARTS.forEach(function(P){var T=mpTasks(P.k),st=mpSt(t,P.k),by={},win={},n=0;
@@ -1521,7 +1524,7 @@ function renderTkgMp(el,t,isPapa,per,td,pend){renderTkgRowFn(isPapa,per,td);var 
   var other=t.items.filter(function(x){return !x.p&&(x.st!=='ok'||x.okDate===td);});if(other.length)h+='<div class="mp-h">🗒️ そのほかのプリント</div><div class="hw-list">'+other.map(row).join('')+'</div>';
   MP_PARTS.forEach(function(P){var T=mpTasks(P.k),st=mpSt(t,P.k),by={};t.items.forEach(function(x){if(x.p===P.k)by[x.id]=x;});
     var dn=T.filter(function(x,i){return i<(st.start||0)||(by[x.id]&&by[x.id].st==='ok');}).length;
-    h+='<div class="mp-h">'+P.e+' '+P.n+(T.length?'<span>'+T[0].vol+'・'+dn+' / '+T.length+'（1つ＝4ページ）</span>':'')+'</div>';
+    h+='<div class="mp-h">'+P.e+' '+P.n+(T.length?'<span>'+(T[0].vol?T[0].vol+'・':'')+dn+' / '+T.length+(T[0].np?'（1つ＝小単元2つ）':'（1つ＝4ページ）')+'</span>':'')+'</div>';
     if(!T.length){h+='<div class="hw-empty" style="padding:8px">目次を もらったら 出すよ（じゅんび中）</div>';return;}
     var sh=T.filter(function(x){var it=by[x.id];return it&&(it.st!=='ok'||it.okDate===td);}).map(function(x){var it=by[x.id];it.t=mpTitle(x);it.d=mpDetail(x);return it;});
     h+=sh.length?'<div class="hw-list">'+sh.map(row).join('')+'</div>':'<div class="hw-empty" style="padding:8px">🎉 '+T[0].vol+' ぜんぶ おわり！</div>';});
