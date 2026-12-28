@@ -3919,6 +3919,8 @@ function bankStart(){var b=S.bank;return b?_num(b.m):0;}
 function bankCarry(od){if(!od||!S.cfg.bonusOn)return;var L=(S.bonusLog||{})[od];if(!L&&!(S.bank&&S.bank.m))return;L=L||{};
   var start=(S.bank&&S.bank.d===od)?_num(S.bank.m):bankStart(),m=Math.max(0,start+_num(L.e)-_num(L.g));S.bank={m:m,d:today(),prev:od};}
 function bonusAvail(e){var b=bonusDay();return Math.max(0,bankStart()+e-b.grant);}
+/* 2026-12-28 パパの指示：たまっている時間に「○時間○分」を ならべて書く（60分 以上の ときだけ。例：130分（2時間10分）） */
+function minHM(m){m=Math.round(_num(m));if(m<60)return m+'分';var x=m%60;return m+'分（'+Math.floor(m/60)+'時間'+(x?x+'分':'')+'）';}
 function bonusHTML(n,all,isPapa){_bonusN=n;_bonusAll=all;if(!S.cfg.bonusOn)return '';
   if(!isPapa&&window.gdLocked&&gdLocked())return '<div class="ps-bonus req"><div class="ps-bh">🧟 今日はケータイお休みの日</div><div class="ps-bs">解除の条件をクリアしたら、スマホ時間のお願いができるよ（ためた時間は消えないよ）</div></div>';
   var e=bonusEarned(n,all),b=bonusDay(),bk=bankStart(),av=bonusAvail(e),left=Math.max(0,av-b.req),per=+S.cfg.bonusPer||0,ab=0,h='',cls='ps-bonus';
@@ -3926,8 +3928,8 @@ function bonusHTML(n,all,isPapa){_bonusN=n;_bonusAll=all;if(!S.cfg.bonusOn)retur
   var src=(bk?'貯金 '+bk+'分＋':'')+'今日 '+e+'分'+(b.grant?'−解放ずみ '+b.grant+'分':'');
   if(isPapa){var brk=bonusBreak(n,all),def=b.req>0?Math.min(b.req,av):av;
     if(av>0){if(b.req>0)cls+=' req';
-      h='<div class="ps-bh">'+(b.req>0?'🔔 娘から申請：+'+b.req+'分':'📱 使える時間 '+av+'分（まだ申請なし）')+'</div>'
-       +'<div class="ps-bs">使える時間 '+av+'分（'+src+'）'+(brk?'<br>今日の内訳：'+brk:'')+'<br>Family Link で追加した分だけ入れて「解放した」を押してください。のこりは貯金になります'+(b.req>0?ntfyLine(b.nt):'')+'</div>'
+      h='<div class="ps-bh">'+(b.req>0?'🔔 娘から申請：+'+minHM(b.req):'📱 使える時間 '+minHM(av)+'・まだ申請なし')+'</div>'
+       +'<div class="ps-bs">使える時間 '+minHM(av)+'<br>内わけ：'+src+(brk?'<br>今日の内訳：'+brk:'')+'<br>Family Link で追加した分だけ入れて「解放した」を押してください。のこりは貯金になります'+(b.req>0?ntfyLine(b.nt):'')+'</div>'
        +'<div class="ps-rel"><input id="relMin" type="number" min="1" max="'+av+'" value="'+def+'" inputmode="numeric"><span>分</span>'
        +[30,60].filter(function(x){return x<av;}).map(function(x){return '<button class="ps-chip2" onclick="document.getElementById(\'relMin\').value='+x+'">'+x+'分</button>';}).join('')
        +'<button class="ps-chip2" onclick="document.getElementById(\'relMin\').value='+av+'">全部</button></div>'
@@ -3936,10 +3938,10 @@ function bonusHTML(n,all,isPapa){_bonusN=n;_bonusAll=all;if(!S.cfg.bonusOn)retur
     if(b.grant>0)h+='<div class="ps-bs" style="color:#2f7d45">✅ 今日 解放ずみ +'+b.grant+'分</div>';
     var ks=Object.keys(S.bonusLog||{}).sort().filter(function(k){return _num(S.bonusLog[k].g)>0;}).slice(-7);if(ks.length)h+='<div class="ps-log">直近：'+ks.map(function(k){var p=k.split('-');return (+p[1])+'/'+(+p[2])+' +'+_num(S.bonusLog[k].g)+'分';}).join('・')+'</div>';
   }else{
-    if(left>0)h='<div class="ps-bh">📱 スマホ時間 '+left+'分 たまってるよ</div>'+(bk||b.grant?'<div class="ps-bs">'+src+'</div>':'')+'<button class="ps-btn" onclick="bonusRequest()">📱 パパにお願いする（+'+left+'分）</button><button class="ps-link2" onclick="bonusRequest(1)">✂️ 一部だけお願いする（のこりは貯金）</button>';
-    else if(b.req>0){cls+=' req';h='<div class="ps-bh">⏳ +'+b.req+'分 パパの承認待ち</div>'+(_ntfyMsg?'<div class="ps-bs">'+_ntfyMsg+'</div>':'')+((ntfyTopic()&&Date.now()-_ntfyLast>120000)?'<button class="ps-btn" style="background:#f0a24a;box-shadow:0 3px 0 #c97f2c" onclick="bonusRenotify()">🔔 もう一度パパに知らせる</button>':'');}
+    if(left>0)h='<div class="ps-bh">📱 スマホ時間 '+minHM(left)+' たまってるよ</div>'+(bk||b.grant?'<div class="ps-bs">'+src+'</div>':'')+'<button class="ps-btn" onclick="bonusRequest()">📱 パパにお願いする（+'+left+'分）</button><button class="ps-link2" onclick="bonusRequest(1)">✂️ 一部だけお願いする（のこりは貯金）</button>';
+    else if(b.req>0){cls+=' req';h='<div class="ps-bh">⏳ +'+minHM(b.req)+' パパの承認待ち</div>'+(_ntfyMsg?'<div class="ps-bs">'+_ntfyMsg+'</div>':'')+((ntfyTopic()&&Date.now()-_ntfyLast>120000)?'<button class="ps-btn" style="background:#f0a24a;box-shadow:0 3px 0 #c97f2c" onclick="bonusRenotify()">🔔 もう一度パパに知らせる</button>':'');}
     else if(av===0&&e===0)h='<div class="ps-bh">📱 スマホ時間をためよう</div><div class="ps-bs">ため方は 📋ルールのタブを見てね</div>';
-    if(b.grant>0)h+='<div class="ps-bs" style="color:#2f7d45">✅ 今日もらった時間 +'+b.grant+'分'+(av>0?'・貯金 '+av+'分':'')+'</div>';
+    if(b.grant>0)h+='<div class="ps-bs" style="color:#2f7d45">✅ 今日もらった時間 +'+b.grant+'分'+(av>0?'・貯金 '+minHM(av):'')+'</div>';
     if(!h)h='<div class="ps-bh">📱 スマホ時間ボーナス</div>';
     if(e>0&&!all)h+='<div class="ps-bs">コミットラインあと1つで +'+(per+((n+1===_bonusRows)?ab:0))+'分</div>';
   }
