@@ -2016,7 +2016,8 @@ function msNext(sp){var pg=msProg();for(var i=0;i<MS_MILE.length;i++){var d=MS_M
 /* パパの OK の あと：撃破と、いまの シーズンの 節目を 記録 */
 function msGameSync(){var m=msS(),ch=0,bt=m.bt||{};m.bw=m.bw||{};Object.keys(bt).forEach(function(k){if(bt[k]&&bt[k].fin&&!m.bw[k]){m.bw[k]=bt[k].fin;ch=1;}});
   var sp=msSp();if(sp){sp.got=sp.got||{};var pg=msProg();MS_MILE.forEach(function(d){if(pg>=d&&!sp.got[d]){sp.got[d]=today();ch=1;}});}return ch;}
-function msBossWins(){return Object.keys((S.ms&&S.ms.bw)||{}).length;}
+/* 2026-12-29：⚔️討伐モードで とどめを さした ボスだけ 数える（週がわりの ころの 自動の 撃破は 数えない。その テーマ券 1まいは そのまま） */
+function msBossWins(){var t=(S.ms&&S.ms.bt)||{};return Object.keys(t).filter(function(k){return t[k]&&t[k].fin;}).length;}
 /* 🎰 相棒ガチャ：まだ 相棒に した ことの ない 組から（4組 そろったら どれでも）。1シーズン目は 今の 連続で 届いて いる 節目まで いっきに */
 function msSpin(){if(calcOwner()==='papa')return null;var m=msS(),sn=msSeason();m.sp=m.sp||{};if(m.sp[sn])return m.sp[sn];var used={};Object.keys(m.sp).forEach(function(k){used[m.sp[k].pal]=1;});
   var pool=[1,2,3,4].filter(function(i){return !used[i];});if(!pool.length)pool=[1,2,3,4];var p=(sn===1)?1:pool[Math.floor(Math.random()*pool.length)], /* 1シーズン目は みつばち（連続記録を 続けて きた 相棒） */sp={pal:p,at:today(),got:{},fx:1},pg=msProg(),sn2=m.seen=m.seen||{};
@@ -2031,7 +2032,7 @@ function msGachaClose(){var v=document.getElementById('msGacha');if(v){v.style.d
 /* 娘の 端末で まだ 見ていない 撃破・グッズ・グレードアップを お祝い */
 function msCelebrate(){if(calcOwner()==='papa'||!S.ms||!msS().on)return;var m=msS(),sn=m.seen=m.seen||{},msg='';
   if(!msSp()&&!_msGacha){setTimeout(msGachaOpen,400);return;}
-  Object.keys(m.bw||{}).forEach(function(w){if(!sn['b'+w]){sn['b'+w]=1;msg+=(msg?'／':'')+'🐉 '+MS_BOSS[msBossIx(w)][0]+'を たおした！'+(w.charAt(0)==='s'?'':' 🎁テーマ券 +1');}});
+  Object.keys(m.bw||{}).forEach(function(w){if(!sn['b'+w]){sn['b'+w]=1;if(w.charAt(0)==='s')msg+=(msg?'／':'')+'🐉 '+MS_BOSS[msBossIx(w)][0]+'を たおした！';}});
   var se=msSeason(),sp=msSp(),tkn=0;if(sp){var P=MS_PAL[sp.pal];msGot(sp).forEach(function(d){var k='s'+se+'d'+d,kt='t'+k;if(!sn[kt]){sn[kt]=1;tkn+=msTkOf(d);}if(sn[k])return;sn[k]=1;
     msg+=(msg?'／':'')+(d===15?'🌟 '+P[0]+'が グレードアップ！':d===30?'🏅 '+P[0]+'と '+MS_GOAL+'日 完走！「'+MS_GOODS[sp.pal][d]+'」':'🐾 '+P[0]+'が「'+MS_GOODS[sp.pal][d]+'」を もらった！（'+d+'日目）');});if(tkn)msg+=(msg?'／':'')+'🎁 マッスルの テーマ券 +'+tkn+'まい！';}
   if(msg){save();maybeSync();setTimeout(function(){try{showCheer(msg);burst(30,true,['💪','🎉','✨']);}catch(e){}},300);}}
