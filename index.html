@@ -343,6 +343,18 @@
   .ms-hp{display:flex;height:12px;border-radius:6px;background:#eee;overflow:hidden;border:1.5px solid #d6c6ef}.ms-hp .ok{background:linear-gradient(90deg,#ff5f6d,#ffc371)}.ms-hp .tmp{background:repeating-linear-gradient(45deg,#ffc9b0 0 6px,#ffe6da 6px 12px)}
   .ms-hpt{font-size:.78rem;font-weight:800;color:#5a4a80;margin-top:3px}
   .ms-pals{display:flex;justify-content:space-between;gap:4px;margin-top:6px}.ms-pl{flex:1;text-align:center;font-size:20px;white-space:nowrap;letter-spacing:-3px;background:#fff;border:1.5px dashed #d6c6ef;border-radius:10px;padding:2px 0;opacity:.5}.ms-pl small{display:block;letter-spacing:-.4px;font-size:.62rem;font-weight:800;color:#7a68a0}.ms-pl.got{opacity:1;border-style:solid}.ms-pl.now{border-color:#7a4fd0;background:#f1eaff}
+  .msb{position:relative;min-height:min(560px,94vh);max-height:94vh;overflow:auto}.msb .ms-gh{padding:0 38px;font-size:1.05rem}.msb-x{position:absolute;right:8px;top:8px;width:40px;height:40px;border:0;border-radius:50%;background:#f0eafc;color:#4a2f80;font-size:1.05rem;font-weight:900}
+  .msb-sub{font-size:.8rem;font-weight:800;color:#5a4a80;margin:5px 0;line-height:1.6}.msb-sub.l{text-align:left;background:#f6f1ff;border-radius:10px;padding:6px 10px}
+  .msb-ar{display:flex;align-items:flex-end;justify-content:space-between;height:150px;margin:4px 0;padding:0 4px;border-radius:14px;background:linear-gradient(180deg,#e6ddff 0 68%,#cfe3b8 68%)}
+  .msb-b{position:relative;width:140px;height:140px}.msb-b .ms-boss img{width:140px;height:140px}.msb-cr{position:absolute;inset:0;width:100%;height:100%}.msb-cr path{fill:none;stroke:#2f2a26;stroke-width:1.6;stroke-linejoin:round}
+  .msb-b.hit{animation:mshit .45s .25s ease-out}.msb-b .ms-dmg{font-size:2rem;right:35%;text-shadow:0 0 4px #fff,0 0 4px #fff}.msb-b.dizzy{animation:msbdz 1.6s ease-in-out infinite}@keyframes msbdz{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}.msb-b.dead{filter:grayscale(1);opacity:.6;transform:rotate(75deg)}
+  .msb-p.go{animation:msbgo .6s ease-in-out}@keyframes msbgo{0%,100%{transform:none}45%{transform:translate(110px,-18px) rotate(12deg)}}
+  .msb-msg{font-weight:800;color:#4a2f80;min-height:58px;margin:8px 0;line-height:1.55}.msb-msg.big{font-size:1.15rem;font-weight:900}.msb-msg small{font-size:.82rem}.msb-st{color:#f0a400;font-size:1.8rem;letter-spacing:3px}
+  .msb-mv{display:grid;grid-template-columns:1fr 1fr;gap:8px}.msb-mv button{border:2px solid #b9a3e0;border-radius:14px;background:#fff;padding:8px 4px;font:inherit;font-weight:900;color:#4a2f80;min-height:62px}.msb-mv b{font-size:1.3rem;margin-right:4px}.msb-mv small{display:block;font-size:.74rem;font-weight:800;color:#6a5a90}.msb-mv button:disabled{opacity:.35}
+  .msb-h{border:0;background:none;color:#6a4fb0;font:inherit;font-size:.82rem;font-weight:800;padding:12px;text-decoration:underline}
+  .msb-g{position:relative;height:30px;border-radius:15px;background:#eee7fb;border:2px solid #b9a3e0;margin:8px 0 14px;overflow:hidden}.msb-g .z{position:absolute;left:40%;width:20%;top:0;bottom:0;background:#ffd75e}.msb-g .n{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:#e0303a}
+  .msb-go{font-size:1.1rem;min-height:56px;width:100%;touch-action:manipulation}
+  .msb-pt{display:flex;gap:3px;margin-top:6px}.msb-pt span{flex:1;min-width:0;text-align:center;font-size:.8rem;font-weight:900;color:#a99bc8;border:1.5px dashed #d6c6ef;border-radius:8px;background:#fff;padding:2px 0}.msb-pt .on{border:1.5px solid #f0b35a;background:#fff8e6}.msb-pt .now{border:2px solid #e0583a;color:#e0583a}.msb-pt small{display:block;font-size:.62rem;color:#a0620a;height:1.1em}
   .ms-st{font-size:.9rem;font-weight:800;color:#8a3b1f;margin:2px 0 4px}
   .ms-list{display:flex;flex-direction:column;gap:6px;margin:6px 0}
   .ms-ex{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:2px solid #f3d3c4;border-radius:12px;padding:6px 10px}.ms-ex.ok{border-color:#7cc58a;background:#f1fbf2}
@@ -1871,7 +1883,7 @@ function msStreak(lim){var d=msS().d,t=new Date(msToday()+'T00:00:00'),n=0,p=0,k
 function msProg(){var m=msS(),c=m.cs||'';return Object.keys(m.d).filter(function(k){return k>c&&m.d[k]&&m.d[k].st==='ok';}).length;}
 function msSave(){var m=msS();msGameSync();var ks=Object.keys(m.d).sort();while(ks.length>400)delete m.d[ks.shift()];var s=msStreak().n;if(s>_num(m.best))m.best=s;save();maybeSync();render();}
 function msTapSet(e,i){if(calcOwner()==='papa')return;var m=msS(),td=msToday();if(!m.since)m.since=Object.keys(m.d).sort()[0]||td;var x=m.d[td]=m.d[td]||{};if(x.st==='sub'||x.st==='ok')return;x.s=x.s||{};var c=_num(x.s[e]);x.s[e]=(c>i)?i:i+1;
-  if(x.s[e]>c){_msHit=Date.now();try{sTick();}catch(er){}if(msAll())showCheer('💪 4種目 ぜんぶ できた！ パパに コミットしよう');}msSave();}
+  if(x.s[e]>c){try{sTick();}catch(er){}if(msAll())showCheer('💪 4種目 ぜんぶ できた！ パパに コミットしよう');}msSave();}
 function msCommit(){if(calcOwner()==='papa')return;var m=msS(),td=msToday(),x=m.d[td]=m.d[td]||{};if(!msAll()){alert('4種目 × '+MS_SET+'セット ぜんぶ できたら 送れるよ');return;}
   x.st='sub';x.at=Date.now();delete x.note;x.nt=0;msSave();showCheer('💪 パパに コミットしたよ！');try{sTick();}catch(e){}
   qbNotify('💪 マッスルコミット','ビカが 今日の マッスル（4種目×'+MS_SET+'セット・各'+MS_REP+'回）を やりました。ボードで OK／やり直し を押してください。',{tab:'hw'}).then(function(ok){var y=msS().d[td];if(y&&y.st==='sub'){y.nt=ok?1:(_ntfyErr||'不明');save();maybeSync();renderPhw();}});}
@@ -1894,8 +1906,7 @@ function msTestRetry(){if(calcOwner()!=='papa')return;var t=msS().t;if(t.st!=='s
 function msRwGot(i){if(calcOwner()!=='papa')return;var r=msS().rw[i];if(!r)return;if(!r.g){var g=prompt('🎁 ごほうびの 中身','');if(g===null)return;r.g=g;}if(!confirm('「'+(r.g||'ごほうび')+'」を わたしましたか？'))return;r.got=1;r.gotAt=Date.now();msSave();}
 /* ===== 🐉 マッスルボス戦（シーズン制）・🐾 マッスル相棒（シーズン制）2026-12-20 パパの指示・12月25日 相棒を シーズン制に =====
    ボス：（2026-12-28 パパの指示：週がわりを やめる）1シーズン（30日）に 1体。シーズン1は ねぼすけゴーレム。シーズン2から ドラゴン → サボりおばけ → スライム の 順。
-         HP＝12セット×30日＝360。ダメージ＝msProg（シーズンで パパが OK した 日の 合計）×12 なので、30日目の OK で ちょうど 撃破。休んだ 日は へらない だけ。
-         1セット タップで −1（まだ 仮）、パパの OK で その日の 12 が 確定。🎁テーマ券は 節目（MS_TK）で 出る。
+         HP＝36×10パーツ＝360。へらすのは ⚔️討伐モード（下の MSB_*）の たたかい。🎁テーマ券は OK の日数の 節目（MS_TK）で 出る。
          記録 S.ms.bw={'s'+シーズン番号:撃破日}。12月27日までの 週がわりの ときの 記録（キー＝週の月曜）は そのまま のこす（msBossIx が どちらも よむ）
    相棒：カピバラ本体とは 別の キャラ（絵も 別に 起こす）。娘の ぬいぐるみ 4組が もと。シーズン制（下の MS_PAL の 説明）
    絵：ms-boss-1〜4.png・ms-pal-1〜4.png（まだ ない ときは 絵文字） */
@@ -1918,18 +1929,73 @@ var MS_GOODS={1:{3:'赤いハチマキ',6:'黄色いリストバンド',9:'は�
   2:{3:'おそろいのハチマキ（3色）',6:'おそろいのリストバンド',9:'3匹ぶんの小さなマット',12:'チームの小さな旗',15:'🌟グレードアップ',18:'おそろいのスポーツキャップ',21:'応援メガホン',24:'3つの小さなダンベル',27:'おそろいのチームTシャツ',30:'完走のトロフィー'},
   3:{3:'スポーツキャップ',6:'長い首に巻いたタオル',9:'ストレッチマット',12:'水筒',15:'🌟グレードアップ',18:'足首のリストバンド',21:'なわとび',24:'4つのスニーカー',27:'小さなハードル',30:'完走の金メダル'},
   4:{3:'ピンクのヘアバンド',6:'ピンクのヨガマット',9:'水筒',12:'もこもこレッグウォーマー',15:'🌟グレードアップ',18:'ピンクのスニーカー',21:'ピンクのバランスボール',24:'小さなケトルベル',27:'ピンクのフラフープ',30:'完走の金メダル'}};
-var _msHit=0,_msGacha=0;
+var _msGacha=0;
 function msBossOf(mon){var n=Math.round(new Date(mon+'T00:00:00').getTime()/604800000);return ((n%MS_BOSS.length)+MS_BOSS.length)%MS_BOSS.length;}
 function msBossIx(k){k=String(k);return k.charAt(0)==='s'?(+k.slice(1)||1)%MS_BOSS.length:msBossOf(k);}
-function msBoss(){var m=msS(),per=MS_EX.length*MS_SET,key='s'+msSeason(),hp=per*MS_GOAL,pg=msProg(),ok=Math.min(hp,per*pg),tmp=0,td=msToday(),c=m.cs||'';
-  Object.keys(m.d).forEach(function(k){var x=m.d[k];if(k>c&&x&&x.st!=='ok'&&(k===td||x.st==='sub'))tmp+=msSetN(k);});
-  return {key:key,i:msBossIx(key),per:per,pg:pg,hp:hp,ok:ok,tmp:Math.max(0,Math.min(hp-ok,tmp)),win:ok>=hp};}
+function msBoss(){var n=msbSeason(),st=msbState(n),key='s'+n;return {key:key,sn:n,i:msBossIx(key),pg:msbPg(n),hp:MSB_HP*MSB_PARTS,left:msbLeft(st),st:st,win:!!st.fin};}
+/* ===== ⚔️ マッスルボス討伐モード（2026-12-28 ビカの リクエスト・パパ 決定。「マッスルボス討伐モード_仕様」）=====
+   ためる：パパの OK 1日で、4種目の わざ玉が 1こずつ（1日 4こ。多く やっても ふえない）。
+   たたかう：ボスの かまえを 見て わざを えらぶ → ゲージを ピタッと 止める。ダメージ 3（かまえに 合うと +2・ピタッで +1）。
+   パーツ：3日で 1パーツ（HP36）× 10。パーツ n で 使えるのは n番目の 3日分の 玉（各種目 3こ＝12こ）だけ → 弱い こうげきだけでも 12×3＝36 で かならず こわせて、30日より 早くは おわらない。
+   早く こわした 分（12−回数）は 必殺ゲージ。10パーツの あと、30日目から 相棒との 合体わざで とどめ。
+   星：7回まで 3・9回まで 2・12回まで 1（1シーズン 30こ）。ごほうびは 🏷️称号「マッスル」（TT_PATHS の ms・TT_MS。券は ふやさない）。
+   記録 S.ms.bt={'s'+シーズン:{b0:はじめから こわれている パーツ数, log:'わざ(0〜3)とピタッ(0/1)の ならび', fin:とどめの日}}。書くのは 娘の 端末だけ。HP・星・玉の 数は 毎回 log から 出す（二重に 足されない）。
+   シーズン1の 12月28日までの OK の日は 3日ごとに こわした ことに する（b0。星3・ゲージ5 あつかい）。あまりの日は わざ玉で わたす。
+   とどめの前に テストに 合格しても、その ボスと さいごまで たたかえる（msbSeason＝まだ たおして いない いちばん 前の シーズン） */
+var MSB_HP=36,MSB_PARTS=10,MSB_D0='2026-12-28',MSB_MV=[['パンチ','💪'],['ジャンプ','🦵'],['そり','🧘'],['ほのお','🔥']];
+var MSB_POSE=[['おなかに ひびが 見えた！','まっすぐ たたけそう'],['頭の 上が がらあき！','高い ところから ねらえそう'],['大きな うでを ふり回して きた！','うしろに よけて 反げき しよう'],['ひんやり こおりの ふとんを かぶった！','とかして しまおう']];
+var MSB_PN={1:['いわの まくら','こけの ふとん','右の うで','左の うで','こけの せなか','右の あし','左の あし','かたい おなか','いわの むね','ねむりの コア']};
+function msbPg(n){return n<msSeason()?MS_GOAL:Math.min(MS_GOAL,msProg());}
+function msbB0(n){var b=((S.ms||{}).bt||{})['s'+n];if(b&&b.b0!=null)return _num(b.b0);if(n!==1)return 0;var m=msS();
+  return Math.min(MSB_PARTS-1,Math.floor(Object.keys(m.d).filter(function(k){return k<=MSB_D0&&m.d[k]&&m.d[k].st==='ok';}).length/3));}
+function msbSeason(){var c=msSeason(),bt=msS().bt||{};for(var i=1;i<c;i++)if(!(bt['s'+i]&&bt['s'+i].fin))return i;return c;}
+function msbPose(n,part,t){var x=(n*7+part*3)%4;for(var i=1;i<=t;i++){var h=(n*131+part*977+i*7919);h=(h^(h>>>7))*2654435761>>>0;x=(x+1+((h>>>11)%3))%4;}return x;}
+function msbStar(t){return t<=7?3:t<=9?2:1;}
+function msbState(n){var b=(msS().bt||{})['s'+n]||{},b0=msbB0(n),L=String(b.log||''),o={part:b0+1,hp:MSB_HP,t:0,used:[0,0,0,0],gauge:b0*5,stars:b0*3,sl:[],fin:b.fin||''};for(var q=0;q<b0;q++)o.sl.push(3);
+  for(var i=0;i+1<L.length&&o.part<=MSB_PARTS;i+=2){var mv=+L[i],ju=+L[i+1];o.hp-=3+(mv===msbPose(n,o.part,o.t)?2:0)+(ju?1:0);o.t++;o.used[mv]++;
+    if(o.hp<=0){var z=msbStar(o.t);o.stars+=z;o.sl.push(z);o.gauge+=Math.max(0,12-o.t);o.part++;o.hp=MSB_HP;o.t=0;o.used=[0,0,0,0];}}
+  var av=o.part>MSB_PARTS?0:Math.max(0,Math.min(3,msbPg(n)-3*(o.part-1)));o.stock=o.used.map(function(u){return Math.max(0,av-u);});o.orbs=o.stock.reduce(function(a,c){return a+c;},0);
+  o.down=o.part>MSB_PARTS;o.ready=o.down&&!o.fin&&msbPg(n)>=MS_GOAL;return o;}
+function msbLeft(o){if(o.fin)return 0;if(o.down)return 1;return MSB_HP*(MSB_PARTS-o.part)+o.hp;}
+function msbStarsAll(){var c=msSeason(),n=0;for(var i=1;i<=c;i++)n+=msbState(i).stars;return n;}
+function msbPart(n,k){var a=MSB_PN[msBossIx('s'+n)];return a?a[k-1]:k+'ばんめの まもり';}
+function msbStars(z){return '<span class="msb-st">'+[1,2,3].map(function(i){return i<=z?'★':'☆';}).join('')+'</span>';}
+function msbWait(n,o){/* いま たたかえない ときの ひとこと */var pg=msbPg(n);if(o.down)return '🌀 フラフラに なった！ あと '+(MS_GOAL-pg)+'日の マッスルで 合体わざの とどめが させるよ';
+  if(o.t===0&&pg<=3*(o.part-1)&&o.part>1)return '✨ つぎの「'+msbPart(n,o.part)+'」は、つぎの マッスルの OK で 出てくるよ';return '⏳ わざ玉が ないよ。マッスルを して パパの OK を もらおう';}
+var _msb=null,_msbRaf=0;
+function msbBt(n){var m=msS();m.bt=m.bt||{};var b=m.bt['s'+n];if(!b)b=m.bt['s'+n]={b0:msbB0(n),log:''};else if(b.b0==null)b.b0=msbB0(n);return b;}
+function msbOpen(){if(calcOwner()==='papa')return;var v=document.getElementById('msBt');if(!v){v=document.createElement('div');v.id='msBt';v.className='ms-gv';document.body.appendChild(v);}_msb={n:msbSeason(),ph:'pick',msg:'',help:0};v.style.display='flex';msbDraw();}
+function msbClose(){cancelAnimationFrame(_msbRaf);_msb=null;var v=document.getElementById('msBt');if(v){v.style.display='none';v.innerHTML='';}try{render();}catch(e){}}
+function msbCrack(o,i){if(i!==1)return '';var k=Math.min(4,Math.floor((MSB_HP*MSB_PARTS-msbLeft(o))/80)),P=['M52 58 l7 6 -3 7 8 6','M66 50 l-5 8 7 5','M40 62 l6 5 -4 8','M74 62 l-6 6 5 7'];return '<svg class="msb-cr" viewBox="0 0 100 100">'+P.slice(0,k).map(function(d){return '<path d="'+d+'"/>';}).join('')+'</svg>';}
+function msbDraw(){var v=document.getElementById('msBt');if(!v||!_msb)return;var n=_msb.n,o=_msb.o||msbState(n),ix=msBossIx('s'+n),B=MS_BOSS[ix],sp=msSp(n),ph=_msb.ph,pose=msbPose(n,Math.min(o.part,MSB_PARTS),o.t),left=msbLeft(o),h='';
+  h+='<div class="ms-gb msb"><button class="msb-x" onclick="msbClose()" aria-label="とじる">✕</button><div class="ms-gh">⚔️ '+esc(B[0])+'と たたかう</div>'
+    +'<div class="msb-sub">'+(o.fin?'🎉 討伐 せいこう！':o.down?'🌀 フラフラ！':'パーツ '+o.part+'／'+MSB_PARTS+'「'+esc(msbPart(n,o.part))+'」')+'　⭐'+o.stars+'　⚡必殺 '+o.gauge+'</div>'
+    +(o.down?'':'<div class="ms-hp"><i class="ok" style="width:'+Math.round(Math.max(0,o.hp)/MSB_HP*100)+'%"></i></div><div class="msb-sub">パーツの HP '+Math.max(0,o.hp)+'／'+MSB_HP+'・ぜんぶで のこり '+left+'</div>')
+    +'<div class="msb-ar"><div class="msb-p'+(ph==='hit'?' go':'')+'">'+(sp?msPalImg(sp,'ms-pal'):'<span class="ms-pal"><span class="ms-emo">💪</span></span>')+'</div><div class="msb-b'+(ph==='hit'?' hit':'')+(o.fin?' dead':o.down?' dizzy':'')+'">'+msImg('ms-boss-'+(ix+1)+'.png',B[1],'ms-boss')+msbCrack(o,ix)+(ph==='hit'?'<b class="ms-dmg">−'+_msb.dmg+'</b>':'')+'</div></div>';
+  if(ph==='hit')h+='<div class="msb-msg big">'+_msb.msg+'</div>';
+  else if(ph==='break')h+='<div class="msb-msg big">💥「'+esc(msbPart(n,_msb.bp))+'」を こわした！<br>'+msbStars(_msb.bs)+'<br><small>'+_msb.bt+'回で こわしたよ'+(_msb.bg?'・必殺ゲージ +'+_msb.bg:'')+'</small></div><button class="hw-ab" onclick="msbNext()">つぎへ</button>';
+  else if(ph==='gauge')h+='<div class="msb-msg">'+MSB_MV[_msb.mv][1]+' '+MSB_MV[_msb.mv][0]+'！ まん中で ピタッと 止めよう</div><div class="msb-g"><i class="z"></i><i class="n" id="msbN"></i></div><button class="hw-ab msb-go" id="msbStop" onclick="msbHit()">ピタッ！</button>';
+  else if(o.fin)h+='<div class="msb-msg big">🎉 '+esc(B[0])+'を たおした！<br><small>あつめた 星 '+o.stars+'／'+MSB_PARTS*3+'</small></div><button class="hw-ab" onclick="msbClose()">やったー！</button>';
+  else if(o.ready)h+='<div class="msb-msg">'+(sp?esc(MS_PAL[sp.pal][0])+'と 力を 合わせて とどめだ！':'とどめだ！')+'</div><button class="hw-ab msb-go" onclick="msbFin()">🌟 合体わざ！（必殺ゲージ '+o.gauge+'）</button>';
+  else if(!o.orbs)h+='<div class="msb-msg">'+msbWait(n,o)+'</div><button class="hw-ab" onclick="msbClose()">もどる</button>';
+  else{h+='<div class="msb-msg"><b>'+MSB_POSE[pose][0]+'</b><br><small>'+MSB_POSE[pose][1]+'……どの わざに する？</small></div><div class="msb-mv">'+MSB_MV.map(function(x,i){return '<button'+(o.stock[i]?'':' disabled')+' onclick="msbPick('+i+')"><b>'+x[1]+'</b>'+x[0]+'<small>のこり '+o.stock[i]+'こ</small></button>';}).join('')+'</div>'
+    +'<button class="msb-h" onclick="_msb.help=_msb.help?0:1;msbDraw()">❓ あそびかた</button>'+(_msb.help?'<div class="msb-sub l">・ボスの ようすに 合う わざは ダメージ +2<br>・ゲージが まん中で 止まると +1<br>・合う 玉が ない ときは、とっておいて 次の日に つかっても いいよ<br>・少ない 回数で こわすと ⭐が ふえる（7回までで 3こ）。⭐で 称号が もらえるよ</div>':'');}
+  v.innerHTML=h+'</div>';}
+function msbPick(i){if(!_msb||_msb.ph!=='pick')return;if(!msbState(_msb.n).stock[i])return;_msb.mv=i;_msb.ph='gauge';msbDraw();var t0=performance.now();_msb.x=0;
+  (function f(t){if(!_msb||_msb.ph!=='gauge')return;var q=(Math.max(0,t-t0)/900)%2;_msb.x=(q<1?q:2-q)*100;var e=document.getElementById('msbN');if(e)e.style.left=_msb.x+'%';_msbRaf=requestAnimationFrame(f);})(t0);}
+function msbHit(){if(!_msb||_msb.ph!=='gauge'||calcOwner()==='papa')return;cancelAnimationFrame(_msbRaf);var n=_msb.n,o=msbState(n),mv=_msb.mv;if(!o.stock[mv]){_msb.ph='pick';msbDraw();return;}
+  var ju=Math.abs(_msb.x-50)<=10?1:0,ok=mv===msbPose(n,o.part,o.t),d=3+(ok?2:0)+ju,b=msbBt(n);b.log=String(b.log||'')+mv+ju;save();maybeSync();try{sTick();}catch(e){}
+  _msb.dmg=d;_msb.msg=(ok?'✨ よく きいた！':'ボコッ！')+(ju?' 🎯 ピタッ！':'')+'<br><small>'+d+' ダメージ</small>';var a=msbState(n);_msb.brk=a.part>o.part;if(_msb.brk){_msb.bp=o.part;_msb.bt=o.t+1;_msb.bs=msbStar(o.t+1);_msb.bg=Math.max(0,12-_msb.bt);}
+  o.hp=Math.max(0,o.hp-d);o.t++;_msb.o=o;_msb.ph='hit';msbDraw();var me=_msb;setTimeout(function(){if(_msb!==me)return;if(_msb.brk){_msb.ph='break';msbDraw();try{burst(20,true,['💥','⭐','🪨','✨']);}catch(e){}}else msbNext();},1000);}
+function msbNext(){if(!_msb)return;_msb.o=null;_msb.ph='pick';msbDraw();}
+function msbFin(){if(!_msb||calcOwner()==='papa')return;var n=_msb.n,o=msbState(n);if(!o.ready)return;var b=msbBt(n),m=msS();b.fin=today();m.seen=m.seen||{};m.seen['bs'+n]=1;msGameSync();save();maybeSync();
+  _msb.o=o;_msb.dmg=100+o.gauge*5;_msb.msg='🌟 合体わざ さくれつ！！';_msb.ph='hit';msbDraw();try{burst(40,true,['🌟','💥','🎉','💪','✨']);}catch(e){}var me=_msb;setTimeout(function(){if(_msb!==me)return;msbNext();try{burst(40,true,['🎉','🏆','⭐','✨']);}catch(e){}},1500);}
 function msSeason(){return msS().rw.length+1;}
 function msSp(sn){var m=msS();m.sp=m.sp||{};return m.sp[sn||msSeason()]||null;}
 function msGot(sp){return MS_MILE.filter(function(d){return sp&&sp.got&&sp.got[d];});}
 function msNext(sp){var pg=msProg();for(var i=0;i<MS_MILE.length;i++){var d=MS_MILE[i];if(!(sp&&sp.got&&sp.got[d]))return {d:d,left:Math.max(1,d-pg),g:sp?MS_GOODS[sp.pal][d]:''};}return null;}
 /* パパの OK の あと：撃破と、いまの シーズンの 節目を 記録 */
-function msGameSync(){var m=msS(),ch=0,b=msBoss();m.bw=m.bw||{};if(b.win&&!m.bw[b.key]){m.bw[b.key]=today();ch=1;}
+function msGameSync(){var m=msS(),ch=0,bt=m.bt||{};m.bw=m.bw||{};Object.keys(bt).forEach(function(k){if(bt[k]&&bt[k].fin&&!m.bw[k]){m.bw[k]=bt[k].fin;ch=1;}});
   var sp=msSp();if(sp){sp.got=sp.got||{};var pg=msProg();MS_MILE.forEach(function(d){if(pg>=d&&!sp.got[d]){sp.got[d]=today();ch=1;}});}return ch;}
 function msBossWins(){return Object.keys((S.ms&&S.ms.bw)||{}).length;}
 /* 🎰 相棒ガチャ：まだ 相棒に した ことの ない 組から（4組 そろったら どれでも）。1シーズン目は 今の 連続で 届いて いる 節目まで いっきに */
@@ -1955,17 +2021,18 @@ function msImg(f,e,cls){return msImgs([f],e,cls);}
 function msImgs(fs,e,cls){var a=fs.map(function(f){return './'+f;});return '<span class="'+cls+'"><img src="'+a[0]+'" data-alt="'+esc(a.slice(1).join('|'))+'" data-e="'+esc(e)+'" alt="" onerror="msImgErr(this)"></span>';}
 function msImgErr(el){var r=(el.getAttribute('data-alt')||'').split('|').filter(Boolean);if(r.length){el.setAttribute('data-alt',r.slice(1).join('|'));el.src=r[0];return;}var sp=document.createElement('span');sp.className='ms-emo';sp.textContent=el.getAttribute('data-e')||'';el.replaceWith(sp);}
 function msPalImg(sp,cls){var fs=msGot(sp).reverse().map(function(d){return 'ms-pal-'+sp.pal+'-d'+d+'.png';});fs.push('ms-pal-'+sp.pal+'.png');return msImgs(fs,MS_PAL[sp.pal][1],cls+(sp.got&&sp.got[15]?' up':''));}
-function msGameHTML(){var m=msS(),b=msBoss(),B=MS_BOSS[b.i],sp=msSp(),left=b.hp-b.ok-b.tmp,hit=(Date.now()-_msHit<900);
-  if(!b.hp&&!sp)return '';var pc=function(v){return b.hp?Math.round(v/b.hp*100):0;};
+function msGameHTML(){var m=msS(),b=msBoss(),B=MS_BOSS[b.i],sp=msSp(),o=b.st,kid=calcOwner()!=='papa';
   var h='<div class="ms-game">';
-  if(b.hp){h+='<div class="ms-gt">🐉 シーズン '+msSeason()+' の マッスルボス <small>（'+MS_GOAL+'日で たおす）</small></div>'
+  if(b.hp){h+='<div class="ms-gt">🐉 シーズン '+b.sn+' の マッスルボス <small>（'+MS_GOAL+'日で たおす）</small></div>'
     +'<div class="ms-arena"><div class="ms-side">'+(sp?msPalImg(sp,'ms-pal')+'<div class="ms-nm">'+esc(MS_PAL[sp.pal][0])+'</div>':'<span class="ms-pal"><span class="ms-emo">💪</span></span><div class="ms-nm">'+(calcOwner()==='papa'?'ビカが ガチャを まわすと 相棒が くるよ':'🎰 相棒ガチャを まわそう')+'</div>')+'</div><div class="ms-vs">'+(b.win?'🎉':'⚡')+'</div>'
-    +'<div class="ms-side'+(b.win?' ms-down':'')+(hit&&!b.win?' ms-hit':'')+'">'+msImg('ms-boss-'+(b.i+1)+'.png',B[1],'ms-boss ms-b'+(b.i+1))+(hit&&!b.win?'<b class="ms-dmg">−1</b>':'')+'<div class="ms-nm">'+esc(B[0])+'</div></div></div>'
-    +'<div class="ms-hp"><i class="ok" style="width:'+pc(b.hp-b.ok-b.tmp)+'%"></i><i class="tmp" style="width:'+pc(b.tmp)+'%"></i></div>'
-    +'<div class="ms-hpt">'+(b.win?'🎉 たおした！ 🎁テーマ券 +'+MS_TK30+' ゲット':'HP '+left+'（のこり）・ぜんぶで '+b.hp+(b.tmp?'（うすい ところは パパの OK で 確定）':'')+'<br>⚔️ ここまでの ダメージ '+b.ok+'（OK '+b.pg+'日 × '+b.per+'）・1セット で −1・'+MS_GOAL+'日目に たおせる ペース')+(msBossWins()?'・これまでに たおした ボス '+msBossWins()+'体':'')+'</div>';}
+    +'<div class="ms-side'+(b.win?' ms-down':'')+'">'+msImg('ms-boss-'+(b.i+1)+'.png',B[1],'ms-boss ms-b'+(b.i+1))+'<div class="ms-nm">'+esc(B[0])+'</div></div></div>'
+    +'<div class="ms-hp"><i class="ok" style="width:'+Math.round(b.left/b.hp*100)+'%"></i></div>'
+    +'<div class="ms-hpt">'+(b.win?'🎉 たおした！ あつめた 星 '+o.stars+'／'+MSB_PARTS*3:'HP '+b.left+'（のこり）・ぜんぶで '+b.hp+'<br>'+(o.down?'🌀 パーツは ぜんぶ こわした！':'いまの パーツ '+o.part+'／'+MSB_PARTS+'「'+esc(msbPart(b.sn,o.part))+'」HP '+o.hp+'／'+MSB_HP)+'<br>⭐ '+o.stars+'こ・⚡ 必殺ゲージ '+o.gauge+'・わざ玉 '+MSB_MV.map(function(x,i){return x[1]+o.stock[i];}).join(' '))+(msBossWins()?'<br>これまでに たおした ボス '+msBossWins()+'体':'')+'</div>'
+    +'<div class="msb-pt">'+o.sl.concat(Array(MSB_PARTS-o.sl.length).fill(0)).map(function(z,i){return '<span class="'+(z?'on':(!o.down&&i===o.part-1)?'now':'')+'">'+(z?'💥':i+1)+'<small>'+(z?'★'+z:'')+'</small></span>';}).join('')+'</div>'
+    +(b.win?'':kid?((o.orbs||o.ready)?'<button class="hw-ab msb-go" style="margin-top:8px;width:100%" onclick="msbOpen()">'+(o.ready?'🌟 合体わざで とどめ！':'⚔️ たたかう（わざ玉 '+o.orbs+'こ）')+'</button>':'<div class="ms-hpt">'+msbWait(b.sn,o)+'</div>'):'<div class="ms-hpt">⚔️ たたかうのは ビカの 端末だけ。OK を 押すと わざ玉が 4こ とどきます</div>');}
   if(sp){var nx=msNext(sp);h+='<div class="ms-gt" style="margin-top:8px">🐾 シーズン '+msSeason()+' の 相棒：'+esc(MS_PAL[sp.pal][0])+'</div>'
     +'<div class="ms-pals">'+MS_MILE.map(function(d){var g=sp.got&&sp.got[d];return '<span class="ms-pl'+(g?' got':'')+'" title="'+esc(MS_GOODS[sp.pal][d])+'">'+(g?(d===15?'🌟':d===30?'🏅':'🎀'):'❔')+'<small>'+d+'日</small><small>+'+msTkOf(d)+'</small></span>';}).join('')+'</div>'
-    +'<div class="ms-hpt">🎁 テーマ券（マスの +の 数）：3日ごとに '+MS_TK3+'まい・15日目は '+MS_TK15+'まい・'+MS_GOAL+'日目の 討伐で '+MS_TK30+'まい</div>'
+    +'<div class="ms-hpt">🎁 テーマ券（マスの +の 数）：3日ごとに '+MS_TK3+'まい・15日目は '+MS_TK15+'まい・'+MS_GOAL+'日目は '+MS_TK30+'まい</div>'
     +'<div class="ms-hpt">'+(nx?'つぎは あと '+nx.left+'日で「'+esc(nx.g)+'」＋🎁テーマ券 '+msTkOf(nx.d)+'まい':'🏅 '+MS_GOAL+'日 完走！')+'</div>';
     var gl=msGot(sp).filter(function(d){return d!==15;}).map(function(d){return MS_GOODS[sp.pal][d];});if(gl.length)h+='<div class="ms-hpt">もっている グッズ：'+gl.map(esc).join('・')+'</div>';}
   else if(calcOwner()!=='papa')h+='<button class="hw-ab" style="margin-top:8px;width:100%" onclick="msGachaOpen()">🎰 相棒ガチャを まわす</button>';
@@ -1974,6 +2041,7 @@ function msGameHTML(){var m=msS(),b=msBoss(),B=MS_BOSS[b.i],sp=msSp(),left=b.hp-
   return h+'</div>';}
 function msRowHTML(){if(!msS().on)return '';var x=msDay(),n=msSetN(),all=MS_EX.length*MS_SET,s=msStreak().n,pg=msProg(),t=msS().t;
   var sub=x.st==='ok'?'今日 OK ✅ 🔥合計 '+pg+'日':x.st==='sub'?'パパの 確認待ち（🔥合計 '+pg+'日）':x.st==='ng'?'やり直し：'+esc(x.note||''):'今日 '+n+'/'+all+'セット・🔥合計 '+pg+'日'+(t.on?'・🏁テスト中':'（テストまで あと '+Math.max(0,MS_GOAL-pg)+'日）');
+  try{var bo=msBoss().st;if(bo.ready)sub+='・🌟とどめが させるよ';else if(bo.orbs)sub+='・⚔️わざ玉 '+bo.orbs+'こ';}catch(e){}
   return '<div class="quest dt dn-row'+(x.st==='ok'?' done':'')+'" onclick="tabGo(\'hw\')"><div class="chk">'+(x.st==='ok'?'✓':x.st==='sub'?'⏳':'')+'</div><div>💪 マッスルコミット（4種目×'+MS_SET+'セット）<span class="dt-sub">'+sub+'</span></div></div>';}
 function msHTML(isPapa){var m=msS(),td=msToday(),x=msDay(),s=msStreak(),pg=msProg(),t=m.t,lock=(x.st==='sub'||x.st==='ok'),h='';
   h+='<div class="phw-sub">💪 マッスル <span class="eb-cnt">毎日 4種目 × '+MS_SET+'セット（各'+MS_REP+'回）・パパの OK で 数える</span></div>';
@@ -2993,12 +3061,14 @@ var TT_PATHS=[
  {k:'ja',e:'📖',n:'読書（日本語）',t:['しおり ちゃん','ぺらぺら めくり','ものがたり たびびと','むちゅうの 本の虫','本だな ぎっしりっこ']},
  {k:'ca',e:'🧮',n:'計算クエスト',t:['かぞえ ひよこ','すいすい 暗算','ピカピカ 計算っこ','計算 ロケット','数の まほう 見習い']},
  {k:'dn',e:'💃',n:'ダンス',t:['ちょこっと ステップ','リズム るんるん','くるくる ターン','キラキラ ダンサー','ダンスホールの ちいさな 星']},
- {k:'kj',e:'🈶',n:'漢字',t:['かんじ ひよこ','とめ・はね・はらい 見習い','かんじ たんけん隊','かんじ ハンター','かんじ ものしりっこ']}];
+ {k:'kj',e:'🈶',n:'漢字',t:['かんじ ひよこ','とめ・はね・はらい 見習い','かんじ たんけん隊','かんじ ハンター','かんじ ものしりっこ']},
+ {k:'ms',e:'💪',n:'マッスル',t:['ぷるぷる きんにく ひよこ','コツコツ マッスル','ボス ハンター','いわくだきの 勇者','でんせつの マッスル王']}];
 var TT_ENR=['リトル ブックワーム','ページ ターナー','ストーリー エクスプローラー','チャプター チャンプ','ブック アドベンチャラー'];
 var TT_ES=[{n:1,w:0,q:0},{n:5,w:1000,q:0},{n:15,w:3000,q:.8},{n:30,w:7000,q:.6},{n:50,w:12000,q:.4}];
 var TT_RD=[[3,50],[10,200],[20,500],[40,1000],[70,2000]];
 var TT_CA=[[30,0,0,0],[150,3,0,0],[500,5,0,0],[1200,0,3,10],[2500,0,5,30]];
 var TT_DN=[10,30,80,150,300];
+var TT_MS=[3,9,16,24,45]; /* ⚔️マッスルボス討伐モードの 星の 合計（全シーズン。1シーズン 30こ まで）2026-12-28 本体セッション */
 var TT_KJ=[[3,0,0,0],[10,1,0,0],[20,0,.8,1],[35,8,.85,0],[50,15,.9,3]];
 var TT_MODES=['add','sub','mul','div','mix'],TT_BASEDAY='2026-12-12';
 function ttS(){var k=kseS();k.tt=k.tt||{};var t=k.tt;t.d=t.d||{};['en','ja','dn','ca','kj'].forEach(function(x){t.d[x]=t.d[x]||{};});t.ck=t.ck||{};t.lv=t.lv||{};t.seen=t.seen||{};return t;}
@@ -3037,6 +3107,7 @@ function ttNeed(k,i){/* i=0〜4 の段階に たりないもの（[]なら 達�
   else if(k==='dn'){var n=ttSum(ttS().d.dn);if(n<TT_DN[i])r.push('あと '+(TT_DN[i]-n)+'こ');}
   else if(k==='kj'){var j=ttKanji(),s4=TT_KJ[i];if(j.n<s4[0])r.push('あと '+(s4[0]-j.n)+'回');if(j.f<s4[1])r.push('満点 あと '+(s4[1]-j.f)+'回');
     if(s4[2]&&(j.rn<10||j.r<s4[2]))r.push('直近10回の 正答率 '+Math.round(s4[2]*100)+'%以上'+(j.rn?'（いま '+Math.round(j.r*100)+'%）':''));if(j.sd<s4[3])r.push('総合テスト 合格 あと '+(s4[3]-j.sd)+'回');}
+  else if(k==='ms'){var ms=0;try{if(S.ms)ms=msbStarsAll();}catch(e){}if(ms<TT_MS[i])r.push('ボス戦の ⭐ あと '+(TT_MS[i]-ms)+'こ');}
   return r;}
 function ttCalcLv(k){var t=ttS(),lv=_num(t.lv[k]);while(lv<5&&!ttNeed(k,lv).length)lv++;return lv;}
 /* 段階を 決めなおす（上がるだけ）。上がった みちを かえす */
