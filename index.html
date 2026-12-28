@@ -342,7 +342,7 @@
   .ms-down .ms-boss{filter:grayscale(1);opacity:.55;display:inline-block;transform:rotate(80deg) translateX(12px)}
   .ms-hp{display:flex;height:12px;border-radius:6px;background:#eee;overflow:hidden;border:1.5px solid #d6c6ef}.ms-hp .ok{background:linear-gradient(90deg,#ff5f6d,#ffc371)}.ms-hp .tmp{background:repeating-linear-gradient(45deg,#ffc9b0 0 6px,#ffe6da 6px 12px)}
   .ms-hpt{font-size:.78rem;font-weight:800;color:#5a4a80;margin-top:3px}
-  .ms-pals{display:flex;justify-content:space-between;gap:4px;margin-top:6px}.ms-pl{flex:1;text-align:center;font-size:20px;white-space:nowrap;letter-spacing:-3px;background:#fff;border:1.5px dashed #d6c6ef;border-radius:10px;padding:2px 0;opacity:.5}.ms-pl small{display:block;font-size:.62rem;font-weight:800;color:#7a68a0}.ms-pl.got{opacity:1;border-style:solid}.ms-pl.now{border-color:#7a4fd0;background:#f1eaff}
+  .ms-pals{display:flex;justify-content:space-between;gap:4px;margin-top:6px}.ms-pl{flex:1;text-align:center;font-size:20px;white-space:nowrap;letter-spacing:-3px;background:#fff;border:1.5px dashed #d6c6ef;border-radius:10px;padding:2px 0;opacity:.5}.ms-pl small{display:block;letter-spacing:-.4px;font-size:.62rem;font-weight:800;color:#7a68a0}.ms-pl.got{opacity:1;border-style:solid}.ms-pl.now{border-color:#7a4fd0;background:#f1eaff}
   .ms-st{font-size:.9rem;font-weight:800;color:#8a3b1f;margin:2px 0 4px}
   .ms-list{display:flex;flex-direction:column;gap:6px;margin:6px 0}
   .ms-ex{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:2px solid #f3d3c4;border-radius:12px;padding:6px 10px}.ms-ex.ok{border-color:#7cc58a;background:#f1fbf2}
@@ -1895,7 +1895,7 @@ function msGot(i){if(calcOwner()!=='papa')return;var r=msS().rw[i];if(!r)return;
 /* ===== 🐉 マッスルボス戦（シーズン制）・🐾 マッスル相棒（シーズン制）2026-12-20 パパの指示・12月25日 相棒を シーズン制に =====
    ボス：（2026-12-28 パパの指示：週がわりを やめる）1シーズン（30日）に 1体。シーズン1は ねぼすけゴーレム。シーズン2から ドラゴン → サボりおばけ → スライム の 順。
          HP＝12セット×30日＝360。ダメージ＝msProg（シーズンで パパが OK した 日の 合計）×12 なので、30日目の OK で ちょうど 撃破。休んだ 日は へらない だけ。
-         1セット タップで −1（まだ 仮）、パパの OK で その日の 12 が 確定。撃破 → 🎁テーマ券 +1（pktEarned に 足す）。
+         1セット タップで −1（まだ 仮）、パパの OK で その日の 12 が 確定。🎁テーマ券は 節目（MS_TK）で 出る。
          記録 S.ms.bw={'s'+シーズン番号:撃破日}。12月27日までの 週がわりの ときの 記録（キー＝週の月曜）は そのまま のこす（msBossIx が どちらも よむ）
    相棒：カピバラ本体とは 別の キャラ（絵も 別に 起こす）。娘の ぬいぐるみ 4組が もと。シーズン制（下の MS_PAL の 説明）
    絵：ms-boss-1〜4.png・ms-pal-1〜4.png（まだ ない ときは 絵文字） */
@@ -1907,6 +1907,13 @@ var MS_BOSS=[['ぐうたらスライム','🟢'],['ねぼすけゴーレム','�
    絵：ms-pal-N.png（ガチャ直後）・ms-pal-N-dM.png（M日の 姿）。ない ときは 前の 節目の 絵 → ms-pal-N.png → 絵文字 */
 var MS_PAL=[null,['みつばち','🐝'],['もふもふトリオ','🐥🦊🦦'],['きりん','🦒'],['アルパカ','🦙']];
 var MS_MILE=[3,6,9,12,15,18,21,24,27,30];
+/* 2026-12-28 パパの指示：🎁テーマ券を 3日の コミットごとに 出す。3日ごと 4まい（ガチャ2回）・15日 8まい（4回）・30日の 討伐 10まい（5回）＝1シーズン 50まい。
+   決め方：ダンス20品＋お正月10品＝60まい（2まいで1回）。1月15日までに 24日目まで すすむと 36まい、のこり 24まいは 💜👑の日の 券。
+   枚数は 記録せず、S.ms.sp[シーズン].got（もらった 節目）から 数える → 前に こえた 節目の 分も さかのぼって 出る。週がわりの ときの 撃破（1まいずつ）も のこす */
+var MS_TK3=4,MS_TK15=8,MS_TK30=10;
+function msTkOf(d){d=+d;return d===30?MS_TK30:d===15?MS_TK15:MS_TK3;}
+function msTickets(){var m=S.ms||{},n=0,sp=m.sp||{};Object.keys(m.bw||{}).forEach(function(k){if(String(k).charAt(0)!=='s')n++;});
+  Object.keys(sp).forEach(function(k){msGot(sp[k]).forEach(function(d){n+=msTkOf(d);});});return n;}
 var MS_GOODS={1:{3:'赤いハチマキ',6:'黄色いリストバンド',9:'はちみつ色のトレーニングマット',12:'はちみつボトルの水筒',15:'🌟グレードアップ',18:'首にかけたタオル',21:'ハチの巣形のダンベル',24:'黄色と黒のスニーカー',27:'黄色いマント',30:'完走の金メダル'},
   2:{3:'おそろいのハチマキ（3色）',6:'おそろいのリストバンド',9:'3匹ぶんの小さなマット',12:'チームの小さな旗',15:'🌟グレードアップ',18:'おそろいのスポーツキャップ',21:'応援メガホン',24:'3つの小さなダンベル',27:'おそろいのチームTシャツ',30:'完走のトロフィー'},
   3:{3:'スポーツキャップ',6:'長い首に巻いたタオル',9:'ストレッチマット',12:'水筒',15:'🌟グレードアップ',18:'足首のリストバンド',21:'なわとび',24:'4つのスニーカー',27:'小さなハードル',30:'完走の金メダル'},
@@ -1939,9 +1946,9 @@ function msGachaClose(){var v=document.getElementById('msGacha');if(v){v.style.d
 /* 娘の 端末で まだ 見ていない 撃破・グッズ・グレードアップを お祝い */
 function msCelebrate(){if(calcOwner()==='papa'||!S.ms||!msS().on)return;var m=msS(),sn=m.seen=m.seen||{},msg='';
   if(!msSp()&&!_msGacha){setTimeout(msGachaOpen,400);return;}
-  Object.keys(m.bw||{}).forEach(function(w){if(!sn['b'+w]){sn['b'+w]=1;msg+=(msg?'／':'')+'🐉 '+MS_BOSS[msBossIx(w)][0]+'を たおした！ 🎁テーマ券 +1';}});
-  var se=msSeason(),sp=msSp();if(sp){var P=MS_PAL[sp.pal];msGot(sp).forEach(function(d){var k='s'+se+'d'+d;if(sn[k])return;sn[k]=1;
-    msg+=(msg?'／':'')+(d===15?'🌟 '+P[0]+'が グレードアップ！':d===30?'🏅 '+P[0]+'と '+MS_GOAL+'日 完走！「'+MS_GOODS[sp.pal][d]+'」':'🐾 '+P[0]+'が「'+MS_GOODS[sp.pal][d]+'」を もらった！（'+d+'日目）');});}
+  Object.keys(m.bw||{}).forEach(function(w){if(!sn['b'+w]){sn['b'+w]=1;msg+=(msg?'／':'')+'🐉 '+MS_BOSS[msBossIx(w)][0]+'を たおした！'+(w.charAt(0)==='s'?'':' 🎁テーマ券 +1');}});
+  var se=msSeason(),sp=msSp(),tkn=0;if(sp){var P=MS_PAL[sp.pal];msGot(sp).forEach(function(d){var k='s'+se+'d'+d,kt='t'+k;if(!sn[kt]){sn[kt]=1;tkn+=msTkOf(d);}if(sn[k])return;sn[k]=1;
+    msg+=(msg?'／':'')+(d===15?'🌟 '+P[0]+'が グレードアップ！':d===30?'🏅 '+P[0]+'と '+MS_GOAL+'日 完走！「'+MS_GOODS[sp.pal][d]+'」':'🐾 '+P[0]+'が「'+MS_GOODS[sp.pal][d]+'」を もらった！（'+d+'日目）');});if(tkn)msg+=(msg?'／':'')+'🎁 マッスルの テーマ券 +'+tkn+'まい！';}
   if(msg){save();maybeSync();setTimeout(function(){try{showCheer(msg);burst(30,true,['💪','🎉','✨']);}catch(e){}},300);}}
 /* 絵：いちばん 新しい 節目の 絵 → 前の 節目 → ガチャ直後の 絵 → 絵文字 */
 function msImg(f,e,cls){return msImgs([f],e,cls);}
@@ -1951,14 +1958,15 @@ function msPalImg(sp,cls){var fs=msGot(sp).reverse().map(function(d){return 'ms-
 function msGameHTML(){var m=msS(),b=msBoss(),B=MS_BOSS[b.i],sp=msSp(),left=b.hp-b.ok-b.tmp,hit=(Date.now()-_msHit<900);
   if(!b.hp&&!sp)return '';var pc=function(v){return b.hp?Math.round(v/b.hp*100):0;};
   var h='<div class="ms-game">';
-  if(b.hp){h+='<div class="ms-gt">🐉 シーズン '+msSeason()+' の マッスルボス <small>（'+MS_GOAL+'日で たおす・たおすと 🎁テーマ券 +1）</small></div>'
+  if(b.hp){h+='<div class="ms-gt">🐉 シーズン '+msSeason()+' の マッスルボス <small>（'+MS_GOAL+'日で たおす）</small></div>'
     +'<div class="ms-arena"><div class="ms-side">'+(sp?msPalImg(sp,'ms-pal')+'<div class="ms-nm">'+esc(MS_PAL[sp.pal][0])+'</div>':'<span class="ms-pal"><span class="ms-emo">💪</span></span><div class="ms-nm">'+(calcOwner()==='papa'?'ビカが ガチャを まわすと 相棒が くるよ':'🎰 相棒ガチャを まわそう')+'</div>')+'</div><div class="ms-vs">'+(b.win?'🎉':'⚡')+'</div>'
     +'<div class="ms-side'+(b.win?' ms-down':'')+(hit&&!b.win?' ms-hit':'')+'">'+msImg('ms-boss-'+(b.i+1)+'.png',B[1],'ms-boss ms-b'+(b.i+1))+(hit&&!b.win?'<b class="ms-dmg">−1</b>':'')+'<div class="ms-nm">'+esc(B[0])+'</div></div></div>'
     +'<div class="ms-hp"><i class="ok" style="width:'+pc(b.hp-b.ok-b.tmp)+'%"></i><i class="tmp" style="width:'+pc(b.tmp)+'%"></i></div>'
-    +'<div class="ms-hpt">'+(b.win?'🎉 たおした！ 🎁テーマ券 +1 ゲット':'HP '+left+'（のこり）・ぜんぶで '+b.hp+(b.tmp?'（うすい ところは パパの OK で 確定）':'')+'<br>⚔️ ここまでの ダメージ '+b.ok+'（OK '+b.pg+'日 × '+b.per+'）・1セット で −1・'+MS_GOAL+'日目に たおせる ペース')+(msBossWins()?'・これまでに たおした ボス '+msBossWins()+'体':'')+'</div>';}
+    +'<div class="ms-hpt">'+(b.win?'🎉 たおした！ 🎁テーマ券 +'+MS_TK30+' ゲット':'HP '+left+'（のこり）・ぜんぶで '+b.hp+(b.tmp?'（うすい ところは パパの OK で 確定）':'')+'<br>⚔️ ここまでの ダメージ '+b.ok+'（OK '+b.pg+'日 × '+b.per+'）・1セット で −1・'+MS_GOAL+'日目に たおせる ペース')+(msBossWins()?'・これまでに たおした ボス '+msBossWins()+'体':'')+'</div>';}
   if(sp){var nx=msNext(sp);h+='<div class="ms-gt" style="margin-top:8px">🐾 シーズン '+msSeason()+' の 相棒：'+esc(MS_PAL[sp.pal][0])+'</div>'
-    +'<div class="ms-pals">'+MS_MILE.map(function(d){var g=sp.got&&sp.got[d];return '<span class="ms-pl'+(g?' got':'')+'" title="'+esc(MS_GOODS[sp.pal][d])+'">'+(g?(d===15?'🌟':d===30?'🏅':'🎀'):'❔')+'<small>'+d+'日</small></span>';}).join('')+'</div>'
-    +'<div class="ms-hpt">'+(nx?'つぎは あと '+nx.left+'日で「'+esc(nx.g)+'」':'🏅 '+MS_GOAL+'日 完走！')+'</div>';
+    +'<div class="ms-pals">'+MS_MILE.map(function(d){var g=sp.got&&sp.got[d];return '<span class="ms-pl'+(g?' got':'')+'" title="'+esc(MS_GOODS[sp.pal][d])+'">'+(g?(d===15?'🌟':d===30?'🏅':'🎀'):'❔')+'<small>'+d+'日</small><small>+'+msTkOf(d)+'</small></span>';}).join('')+'</div>'
+    +'<div class="ms-hpt">🎁 テーマ券（マスの +の 数）：3日ごとに '+MS_TK3+'まい・15日目は '+MS_TK15+'まい・'+MS_GOAL+'日目の 討伐で '+MS_TK30+'まい</div>'
+    +'<div class="ms-hpt">'+(nx?'つぎは あと '+nx.left+'日で「'+esc(nx.g)+'」＋🎁テーマ券 '+msTkOf(nx.d)+'まい':'🏅 '+MS_GOAL+'日 完走！')+'</div>';
     var gl=msGot(sp).filter(function(d){return d!==15;}).map(function(d){return MS_GOODS[sp.pal][d];});if(gl.length)h+='<div class="ms-hpt">もっている グッズ：'+gl.map(esc).join('・')+'</div>';}
   else if(calcOwner()!=='papa')h+='<button class="hw-ab" style="margin-top:8px;width:100%" onclick="msGachaOpen()">🎰 相棒ガチャを まわす</button>';
   var dex=Object.keys(m.sp||{}).filter(function(k){return +k<msSeason()&&m.sp[k];}).sort(function(a,b){return a-b;});
@@ -3385,7 +3393,7 @@ function pkLeftN(pid){return pkPool(pid).length;}
    1まいで 1回。テーマガチャで まわした回は S.kse.pkt（{記録キー:1}）に入れ、ふつうの券の 使った数（kseUsedN）からは 引く（gl には 品が入るため）。
    その前に 少しだけ あった「ふつうの券2まいで1回」の 2まい目は S.kse.pkx（kseUsedN に足す）のまま */
 var PKT_START='2026-12-12',PKT_LV={4:1,5:2,6:2,7:2},PKT_COST=2; /* 2026-12-12 パパの指示：テーマ券 2まいで 1回（2まい目からは S.kse.pkt2 に記録） */
-function pktEarned(){var k=kseS(),n=0;for(var d in (k.lv||{}))if(d>=PKT_START)n+=PKT_LV[+k.lv[d]||0]||0;try{n+=msBossWins();}catch(e){}return n;} /* 2026-12-20：🐉マッスルボスを たおすと テーマ券 +1 */
+function pktEarned(){var k=kseS(),n=0;for(var d in (k.lv||{}))if(d>=PKT_START)n+=PKT_LV[+k.lv[d]||0]||0;try{n+=msTickets();}catch(e){}return n;} /* 2026-12-28：💪マッスルの 3日ごと・15日・30日（討伐）の テーマ券（MS_TK） */
 function pktLeft(){var k=kseS();return Math.max(0,pktEarned()-Object.keys(k.pkt||{}).length-Object.keys(k.pkt2||{}).length);}
 function ksPool(type){if(String(type).slice(0,2)==='pk')return pkPool(String(type).slice(3));var m=ksViewModel();if(!m)return [];var own=ksOwnSet(),p=[];
   if(type==='god'||type==='uni'){if(type==='uni')KS_BG_READY.forEach(function(id){if(!own[id]&&ksLim(id)==='uni')p.push({id:id,w:1});});
