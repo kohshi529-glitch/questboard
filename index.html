@@ -1892,9 +1892,11 @@ function msTestPass(){if(calcOwner()!=='papa')return;var m=msS(),t=m.t;if(t.st!=
   m.rw.push({d:today(),tg:t.tg,res:t.res,g:g||'',got:0});m.cs=today();m.t={};msSave();try{burst(30,true,['🎁','💪','✨']);}catch(e){}}
 function msTestRetry(){if(calcOwner()!=='papa')return;var t=msS().t;if(t.st!=='sub')return;var note=prompt('ひとこと（娘に 表示されます）','おしい！ また ちょうせんしよう');if(note===null)return;t.st='ng';t.note=note||'また ちょうせんしよう';msSave();}
 function msGot(i){if(calcOwner()!=='papa')return;var r=msS().rw[i];if(!r)return;if(!r.g){var g=prompt('🎁 ごほうびの 中身','');if(g===null)return;r.g=g;}if(!confirm('「'+(r.g||'ごほうび')+'」を わたしましたか？'))return;r.got=1;r.gotAt=Date.now();msSave();}
-/* ===== 🐉 マッスルボス戦（毎週）・🐾 マッスル相棒（シーズン制）2026-12-20 パパの指示・12月25日 相棒を シーズン制に =====
-   ボス：月曜〜日曜の 1週間に 1体。HP＝12セット×その週の 日数（はじめた 週は はじめた 日から）。1セット タップで −1（まだ 仮）、パパの OK で その日の 12 が 確定。
-         確定で HP 0 に したら 撃破 → 🎁テーマ券 +1（pktEarned に 足す）。記録 S.ms.bw={週の月曜:撃破日}
+/* ===== 🐉 マッスルボス戦（シーズン制）・🐾 マッスル相棒（シーズン制）2026-12-20 パパの指示・12月25日 相棒を シーズン制に =====
+   ボス：（2026-12-28 パパの指示：週がわりを やめる）1シーズン（30日）に 1体。シーズン1は ねぼすけゴーレム。シーズン2から ドラゴン → サボりおばけ → スライム の 順。
+         HP＝12セット×30日＝360。ダメージ＝msProg（シーズンで パパが OK した 日の 合計）×12 なので、30日目の OK で ちょうど 撃破。休んだ 日は へらない だけ。
+         1セット タップで −1（まだ 仮）、パパの OK で その日の 12 が 確定。撃破 → 🎁テーマ券 +1（pktEarned に 足す）。
+         記録 S.ms.bw={'s'+シーズン番号:撃破日}。12月27日までの 週がわりの ときの 記録（キー＝週の月曜）は そのまま のこす（msBossIx が どちらも よむ）
    相棒：カピバラ本体とは 別の キャラ（絵も 別に 起こす）。娘の ぬいぐるみ 4組が もと。シーズン制（下の MS_PAL の 説明）
    絵：ms-boss-1〜4.png・ms-pal-1〜4.png（まだ ない ときは 絵文字） */
 var MS_BOSS=[['ぐうたらスライム','🟢'],['ねぼすけゴーレム','🗿'],['ダラダラドラゴン','🐲'],['サボりおばけ','👻']];
@@ -1910,18 +1912,17 @@ var MS_GOODS={1:{3:'赤いハチマキ',6:'黄色いリストバンド',9:'は�
   3:{3:'スポーツキャップ',6:'長い首に巻いたタオル',9:'ストレッチマット',12:'水筒',15:'🌟グレードアップ',18:'足首のリストバンド',21:'なわとび',24:'4つのスニーカー',27:'小さなハードル',30:'完走の金メダル'},
   4:{3:'ピンクのヘアバンド',6:'ピンクのヨガマット',9:'水筒',12:'もこもこレッグウォーマー',15:'🌟グレードアップ',18:'ピンクのスニーカー',21:'ピンクのバランスボール',24:'小さなケトルベル',27:'ピンクのフラフープ',30:'完走の金メダル'}};
 var _msHit=0,_msGacha=0;
-function msMon(k){var t=new Date((k||msToday())+'T00:00:00');t.setDate(t.getDate()-((t.getDay()+6)%7));return msYmd(t);}
-function msWeekDays(mon){var t=new Date(mon+'T00:00:00'),o=[];for(var i=0;i<7;i++){o.push(msYmd(t));t.setDate(t.getDate()+1);}return o;}
 function msBossOf(mon){var n=Math.round(new Date(mon+'T00:00:00').getTime()/604800000);return ((n%MS_BOSS.length)+MS_BOSS.length)%MS_BOSS.length;}
-function msBoss(mon){var m=msS(),per=MS_EX.length*MS_SET,sc=m.since||Object.keys(m.d).sort()[0]||msToday(),ds=msWeekDays(mon).filter(function(k){return k>=sc;}),hp=per*ds.length,ok=0,tmp=0,td=msToday();
-  ds.forEach(function(k){var x=m.d[k];if(x&&x.st==='ok')ok+=per;else if(k===td||(x&&x.st==='sub'))tmp+=msSetN(k);});
-  return {mon:mon,i:msBossOf(mon),hp:hp,ok:Math.min(hp,ok),tmp:Math.max(0,Math.min(hp-ok,tmp)),win:hp>0&&ok>=hp,days:ds.length};}
+function msBossIx(k){k=String(k);return k.charAt(0)==='s'?(+k.slice(1)||1)%MS_BOSS.length:msBossOf(k);}
+function msBoss(){var m=msS(),per=MS_EX.length*MS_SET,key='s'+msSeason(),hp=per*MS_GOAL,pg=msProg(),ok=Math.min(hp,per*pg),tmp=0,td=msToday(),c=m.cs||'';
+  Object.keys(m.d).forEach(function(k){var x=m.d[k];if(k>c&&x&&x.st!=='ok'&&(k===td||x.st==='sub'))tmp+=msSetN(k);});
+  return {key:key,i:msBossIx(key),per:per,pg:pg,hp:hp,ok:ok,tmp:Math.max(0,Math.min(hp-ok,tmp)),win:ok>=hp};}
 function msSeason(){return msS().rw.length+1;}
 function msSp(sn){var m=msS();m.sp=m.sp||{};return m.sp[sn||msSeason()]||null;}
 function msGot(sp){return MS_MILE.filter(function(d){return sp&&sp.got&&sp.got[d];});}
 function msNext(sp){var pg=msProg();for(var i=0;i<MS_MILE.length;i++){var d=MS_MILE[i];if(!(sp&&sp.got&&sp.got[d]))return {d:d,left:Math.max(1,d-pg),g:sp?MS_GOODS[sp.pal][d]:''};}return null;}
 /* パパの OK の あと：撃破と、いまの シーズンの 節目を 記録 */
-function msGameSync(){var m=msS(),ch=0,b=msBoss(msMon());m.bw=m.bw||{};if(b.win&&!m.bw[b.mon]){m.bw[b.mon]=today();ch=1;}
+function msGameSync(){var m=msS(),ch=0,b=msBoss();m.bw=m.bw||{};if(b.win&&!m.bw[b.key]){m.bw[b.key]=today();ch=1;}
   var sp=msSp();if(sp){sp.got=sp.got||{};var pg=msProg();MS_MILE.forEach(function(d){if(pg>=d&&!sp.got[d]){sp.got[d]=today();ch=1;}});}return ch;}
 function msBossWins(){return Object.keys((S.ms&&S.ms.bw)||{}).length;}
 /* 🎰 相棒ガチャ：まだ 相棒に した ことの ない 組から（4組 そろったら どれでも）。1シーズン目は 今の 連続で 届いて いる 節目まで いっきに */
@@ -1938,7 +1939,7 @@ function msGachaClose(){var v=document.getElementById('msGacha');if(v){v.style.d
 /* 娘の 端末で まだ 見ていない 撃破・グッズ・グレードアップを お祝い */
 function msCelebrate(){if(calcOwner()==='papa'||!S.ms||!msS().on)return;var m=msS(),sn=m.seen=m.seen||{},msg='';
   if(!msSp()&&!_msGacha){setTimeout(msGachaOpen,400);return;}
-  Object.keys(m.bw||{}).forEach(function(w){if(!sn['b'+w]){sn['b'+w]=1;msg+=(msg?'／':'')+'🐉 '+MS_BOSS[msBossOf(w)][0]+'を たおした！ 🎁テーマ券 +1';}});
+  Object.keys(m.bw||{}).forEach(function(w){if(!sn['b'+w]){sn['b'+w]=1;msg+=(msg?'／':'')+'🐉 '+MS_BOSS[msBossIx(w)][0]+'を たおした！ 🎁テーマ券 +1';}});
   var se=msSeason(),sp=msSp();if(sp){var P=MS_PAL[sp.pal];msGot(sp).forEach(function(d){var k='s'+se+'d'+d;if(sn[k])return;sn[k]=1;
     msg+=(msg?'／':'')+(d===15?'🌟 '+P[0]+'が グレードアップ！':d===30?'🏅 '+P[0]+'と '+MS_GOAL+'日 完走！「'+MS_GOODS[sp.pal][d]+'」':'🐾 '+P[0]+'が「'+MS_GOODS[sp.pal][d]+'」を もらった！（'+d+'日目）');});}
   if(msg){save();maybeSync();setTimeout(function(){try{showCheer(msg);burst(30,true,['💪','🎉','✨']);}catch(e){}},300);}}
@@ -1947,14 +1948,14 @@ function msImg(f,e,cls){return msImgs([f],e,cls);}
 function msImgs(fs,e,cls){var a=fs.map(function(f){return './'+f;});return '<span class="'+cls+'"><img src="'+a[0]+'" data-alt="'+esc(a.slice(1).join('|'))+'" data-e="'+esc(e)+'" alt="" onerror="msImgErr(this)"></span>';}
 function msImgErr(el){var r=(el.getAttribute('data-alt')||'').split('|').filter(Boolean);if(r.length){el.setAttribute('data-alt',r.slice(1).join('|'));el.src=r[0];return;}var sp=document.createElement('span');sp.className='ms-emo';sp.textContent=el.getAttribute('data-e')||'';el.replaceWith(sp);}
 function msPalImg(sp,cls){var fs=msGot(sp).reverse().map(function(d){return 'ms-pal-'+sp.pal+'-d'+d+'.png';});fs.push('ms-pal-'+sp.pal+'.png');return msImgs(fs,MS_PAL[sp.pal][1],cls+(sp.got&&sp.got[15]?' up':''));}
-function msGameHTML(){var m=msS(),b=msBoss(msMon()),B=MS_BOSS[b.i],sp=msSp(),left=b.hp-b.ok-b.tmp,hit=(Date.now()-_msHit<900);
+function msGameHTML(){var m=msS(),b=msBoss(),B=MS_BOSS[b.i],sp=msSp(),left=b.hp-b.ok-b.tmp,hit=(Date.now()-_msHit<900);
   if(!b.hp&&!sp)return '';var pc=function(v){return b.hp?Math.round(v/b.hp*100):0;};
   var h='<div class="ms-game">';
-  if(b.hp){h+='<div class="ms-gt">🐉 今週の マッスルボス <small>（'+b.mon.slice(5).replace('-','月')+'日〜 日曜まで・たおすと 🎁テーマ券 +1）</small></div>'
+  if(b.hp){h+='<div class="ms-gt">🐉 シーズン '+msSeason()+' の マッスルボス <small>（'+MS_GOAL+'日で たおす・たおすと 🎁テーマ券 +1）</small></div>'
     +'<div class="ms-arena"><div class="ms-side">'+(sp?msPalImg(sp,'ms-pal')+'<div class="ms-nm">'+esc(MS_PAL[sp.pal][0])+'</div>':'<span class="ms-pal"><span class="ms-emo">💪</span></span><div class="ms-nm">'+(calcOwner()==='papa'?'ビカが ガチャを まわすと 相棒が くるよ':'🎰 相棒ガチャを まわそう')+'</div>')+'</div><div class="ms-vs">'+(b.win?'🎉':'⚡')+'</div>'
     +'<div class="ms-side'+(b.win?' ms-down':'')+(hit&&!b.win?' ms-hit':'')+'">'+msImg('ms-boss-'+(b.i+1)+'.png',B[1],'ms-boss ms-b'+(b.i+1))+(hit&&!b.win?'<b class="ms-dmg">−1</b>':'')+'<div class="ms-nm">'+esc(B[0])+'</div></div></div>'
     +'<div class="ms-hp"><i class="ok" style="width:'+pc(b.hp-b.ok-b.tmp)+'%"></i><i class="tmp" style="width:'+pc(b.tmp)+'%"></i></div>'
-    +'<div class="ms-hpt">'+(b.win?'🎉 たおした！ 🎁テーマ券 +1 ゲット':'HP '+left+'（のこり）・ぜんぶで '+b.hp+(b.tmp?'（うすい ところは パパの OK で 確定）':'')+'・1セット で −1')+(msBossWins()?'・これまでに たおした ボス '+msBossWins()+'体':'')+'</div>';}
+    +'<div class="ms-hpt">'+(b.win?'🎉 たおした！ 🎁テーマ券 +1 ゲット':'HP '+left+'（のこり）・ぜんぶで '+b.hp+(b.tmp?'（うすい ところは パパの OK で 確定）':'')+'<br>⚔️ ここまでの ダメージ '+b.ok+'（OK '+b.pg+'日 × '+b.per+'）・1セット で −1・'+MS_GOAL+'日目に たおせる ペース')+(msBossWins()?'・これまでに たおした ボス '+msBossWins()+'体':'')+'</div>';}
   if(sp){var nx=msNext(sp);h+='<div class="ms-gt" style="margin-top:8px">🐾 シーズン '+msSeason()+' の 相棒：'+esc(MS_PAL[sp.pal][0])+'</div>'
     +'<div class="ms-pals">'+MS_MILE.map(function(d){var g=sp.got&&sp.got[d];return '<span class="ms-pl'+(g?' got':'')+'" title="'+esc(MS_GOODS[sp.pal][d])+'">'+(g?(d===15?'🌟':d===30?'🏅':'🎀'):'❔')+'<small>'+d+'日</small></span>';}).join('')+'</div>'
     +'<div class="ms-hpt">'+(nx?'つぎは あと '+nx.left+'日で「'+esc(nx.g)+'」':'🏅 '+MS_GOAL+'日 完走！')+'</div>';
