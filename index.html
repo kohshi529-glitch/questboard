@@ -10,6 +10,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="./kanji-data.js?v=20261206a"></script>
+<script src="./kijutsu-data.js?v=20261229a"></script>
 <title>わたしのクエスト</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
 <style>
@@ -308,6 +309,17 @@
   .esy-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.esy-m b{color:#5a3a24;font-size:.88rem}.esy-m span{font-size:.7rem;color:#9a7a64;font-weight:700}.esy-m i{font-style:normal;font-size:.74rem;color:#6a5a50;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .esy-go{color:#c9a58c;font-size:1.3rem;font-weight:900}
   .esy-more{display:block;width:100%;margin-top:8px;border:none;background:none;color:#c9774f;font:inherit;font-weight:800;font-size:.82rem;cursor:pointer}
+  .kijcard{border:2px solid #d9912f;background:#fff8ec}.kijcard .hw-count,.kijcard .hw-tip{color:#8a5a14}.kij-mds{margin-top:8px}.kij-mds .esy-md[disabled]{opacity:.5}.kij-bk{font-weight:900;font-size:.85rem;color:#8a5a14;margin-top:10px}
+  #kijBox{position:fixed;inset:0;background:rgba(40,30,20,.5);display:none;align-items:center;justify-content:center;z-index:79;padding:10px}
+  .kij-in{color:#4a3524;max-width:460px}.kij-top{display:flex;justify-content:space-between;align-items:center;font-size:1rem;color:#5a3a24}.kij-top button{border:none;background:#f3e9df;border-radius:50%;width:34px;height:34px;font-size:1rem;color:#5a3a24;flex:none}
+  .kij-dots{display:flex;gap:6px;margin:4px 0 8px}.kij-dots i{flex:1;height:6px;border-radius:3px;background:#eadfd3}.kij-dots i.ok{background:#4caf6a}.kij-dots i.on{background:#e8a33d}
+  .kij-tx{background:#fffaf2;border:2px solid #f0dfc6;border-radius:12px;padding:8px 12px;line-height:2.05;font-size:1rem}.kij-tx rt,.kij-in rt{font-size:.55em}.kij-tx .tap{border-bottom:2px dotted #d9912f;cursor:pointer}.kij-tx .hit{background:#ffe58a;border-radius:4px}.kij-tx .no{opacity:.45}
+  .kij-q{margin:8px 0;font-weight:700;line-height:1.8}.kij-q b{background:#d9912f;color:#fff;border-radius:6px;padding:1px 7px;font-size:.8rem}.kij-q button{border:1px solid #b9c7e6;background:#eef3ff;color:#345;border-radius:999px;font-size:.74rem;padding:3px 9px;margin-left:6px}.kij-en{font-weight:600;color:#345;line-height:1.45;margin-top:2px}
+  .kij-t{font-weight:900;color:#8a5a14;margin:8px 0 6px}.kij-op{display:flex;flex-wrap:wrap;gap:8px}.kij-op button,.kij-line span{border:2px solid #e6c99a;background:#fff;color:#4a3524;border-radius:12px;padding:8px 12px;font-weight:800;font-size:.95rem;line-height:1.7}.kij-op button.ok{background:#e3f6e9;border-color:#4caf6a}.kij-op button.no{opacity:.4;text-decoration:line-through}
+  .kij-line{min-height:56px;border:2px dashed #e6c99a;border-radius:12px;padding:8px;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.kij-line i{color:#7d6a55;font-size:.85rem}.kij-line.ok{border:2px solid #4caf6a;background:#f2fbf5}.kij-line.ok span{border:none;background:none;padding:0}.kij-line.ok{gap:0}
+  .kij-msg{background:#e3f6e9;color:#1f6b3c;border-radius:10px;padding:8px 10px;font-weight:700;font-size:.88rem;margin:8px 0;line-height:1.6}.kij-msg.bad{background:#fff0dc;color:#8a4b0a}
+  .kij-ta{min-height:84px!important;height:84px}.kij-sub{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:#6a5a48;margin:2px 0 8px;gap:8px}.kij-sub button{border:none;background:#2b7bb9;color:#fff;border-radius:999px;padding:8px 14px;font-weight:800}.kij-sub button.on{background:#d0433a}
+  .kij-ans{background:#fffaf2;border-radius:10px;padding:8px 10px;line-height:1.8;font-weight:700}.kij-ans.md{background:#eef8f0}.kij-ck{display:block;width:100%;text-align:left;border:2px solid #e6c99a;background:#fff;color:#4a3524;border-radius:12px;padding:10px 12px;font-weight:800;margin-bottom:6px;font-size:.92rem}.kij-ck.on{background:#e3f6e9;border-color:#4caf6a}.kij-cv{font-size:.9rem;font-weight:700;padding:2px 0}.kij-dt summary{font-size:.85rem;font-weight:700;color:#2b5f8a;padding:4px 0}
   #esyBox{position:fixed;inset:0;background:rgba(40,30,20,.5);display:none;align-items:center;justify-content:center;z-index:79;padding:14px}
   .esy-in{max-width:420px;text-align:left}.esy-ttl{font-weight:900;font-size:1.05rem;color:#5a3a24}
   .esy-ph{margin:10px 0;text-align:center}.esy-ph img{max-width:100%;max-height:46vh;border-radius:10px;border:1px solid #eee;cursor:zoom-in}
@@ -982,6 +994,7 @@ html.kjc-on,html.kjc-on body{overflow:hidden}
   </div>
   <div id="hwCard"></div>
   <div id="tkgCard"></div>
+  <div id="kijCard"></div>
   <div id="phwCard"></div>
   </div>
 
@@ -1107,6 +1120,8 @@ html.kjc-on,html.kjc-on body{overflow:hidden}
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="d_dnOn" style="width:auto"> ダンス（自分で決めるノルマ・宿題の数には入れない）を表示する</label>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="d_msOn" style="width:auto"> 💪 マッスルコミット（毎日4種目×3セット・パパのOKで数える・30日でテスト）を表示する</label>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="d_lbOn" style="width:auto"> 英語の長い本（しおり方式・ハリー・ポッター3と4・シャーロック全集Ⅰ）を表示する</label>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="d_kijOn" style="width:auto"> ✏️ ひとこと記述を表示する</label>
+    <label>ひとこと記述の段階<select id="d_kijLv"><option value="1">段階1：カードで文を作る</option><option value="2">段階2：ヒントを見て自分で書く</option><option value="3">段階3：ヒントは少しだけ</option><option value="4">段階4：ヒントなし</option></select></label>
     <label>いま読んでいる本（ふだんは娘が一覧から選ぶ。直すときだけ変える）</label><select id="d_ebBook" onchange="ebPick()"></select>
     <label>次に出す日</label><select id="d_ebDay"></select>
     <label>この本のページ数</label><input id="d_ebPg" type="number" min="1" oninput="ebPick(1)">
@@ -1679,6 +1694,118 @@ function esyCardHTML(isPapa){var L=esyList();if(!L.length&&!isPapa)return '';var
   if(L.length>5)h+='<button class="esy-more" onclick="_esyAll=!_esyAll;renderPhw()">'+(_esyAll?'たたむ':'ぜんぶ見る（'+L.length+'件）')+'</button>';
   return h+'</div>';}
 function esyBox(){var el=document.getElementById('esyBox');if(!el){el=document.createElement('div');el.id='esyBox';el.onclick=function(){el.style.display='none';};document.body.appendChild(el);}return el;}
+/* ===== ✏️ ひとこと記述（2026-12-29〜）：短い文章を読んで 1問に 1文で答える。問題は kijutsu-data.js（ぜんぶ書き下ろし）。
+   記録 S.kij：on／lv＝段階(1〜4)／l＝記述帳{id:{q,date,m:'e'かんたん・'h'宿題,lv,tx,pp:紙に書いた,sc:自己チェック,ph,ck:パパの3チェック,cm:パパのひとこと}}／d＝日ごとの記録（1=かんたん・2=宿題を出した の足し算）
+   宿題タスクは S.phw.items の t:8（写真・通知・OK・やり直しは パパの宿題の しくみを そのまま使う）。まだOKでないものは いつも1つまで
+   段階：1=カードを ならべる／2=手順ぜんぶ→自分で書く／3=手順1と2だけ／4=ヒントなし。宿題の 最近5問中4問で 3チェックが そろうと 1つ上がる（自動では 下がらない） */
+var KIJ_LV=[null,[1,2,3,'c'],[1,2,3,'w'],[1,2,'w'],['w']],KIJ_LN=['','カードで文を作る','ヒントを見て自分で書く','ヒントは少しだけ','ヒントなし'];
+var KIJ_TY={why:['理由（なぜ）','「〜から。」「〜ため。」'],feel:['気持ち','「〜気持ち。」'],what:['何のこと・どういうこと','「〜こと。」'],how:['どうなったか','「〜なる。」「〜なった。」']};
+var KIJ_CK=['聞かれたことに 答えている','大事な言葉が 入っている','文の終わりが 合っている'],KIJ_WK=4;
+function kijS(){S.kij=S.kij||{};var k=S.kij;if(k.on==null)k.on=1;k.lv=Math.max(1,Math.min(4,_num(k.lv)||1));k.l=k.l||{};k.d=k.d||{};return k;}
+function kijQ(id){return (window.KIJUTSU||[]).find(function(q){return q.id===id;});}
+function kijNo(id){return (window.KIJUTSU||[]).findIndex(function(q){return q.id===id;})+1;}
+function kijR(s){return esc(s).replace(/\{([^|{}]+)\|([^{}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>');}
+function kijP(s){return String(s||'').replace(/\{([^|{}]+)\|[^{}]+\}/g,'$1');}
+function kijList(){var l=kijS().l;return Object.keys(l).map(function(k){return l[k];}).filter(function(x){return x&&x.q;}).sort(function(a,b){return _num(b.at)-_num(a.at);});}
+function kijItem(){return phwS().items.find(function(x){return x.t===8&&x.st!=='ok';});}
+function kijNext(){var u={},it=kijItem(),Q=window.KIJUTSU||[];kijList().forEach(function(x){u[x.q]=Math.max(u[x.q]||0,_num(x.at));});var c=Q.filter(function(q){return !it||it.q!==q.id;}),n=c.find(function(q){return !u[q.id];});
+  return n||c.slice().sort(function(a,b){return u[a.id]-u[b.id];})[0];}
+function kijMark(b){var d=kijS().d,t=today();d[t]=_num(d[t])|b;var ks=Object.keys(d).sort();while(ks.length>90)delete d[ks.shift()];}
+function kijWeek(){var d=kijS().d,t=new Date(today()+'T00:00:00'),n=0,w=(t.getDay()+6)%7;for(var i=0;i<=w;i++){if(_num(d[msYmd(t)])&2)n++;t.setDate(t.getDate()-1);}return n;}
+function kijBox(){var el=document.getElementById('kijBox');if(!el){el=document.createElement('div');el.id='kijBox';document.body.appendChild(el);}return el;}
+function kijClose(){kijMicStop();_kij=null;var el=document.getElementById('kijBox');if(el){el.style.display='none';el.innerHTML='';}}
+function kijShow(h){var el=kijBox();el.innerHTML='<div class="frc-in esy-in kij-in">'+h+'</div>';el.style.display='flex';}
+function kijMix(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+var _kij=null,_kijAll=false;
+function kijGo(m){if(calcOwner()==='papa')return;var it=null,q;if(m==='h'){it=kijItem();
+    if(!it){if(phwS().items.some(function(x){return x.t===8&&x.st==='ok'&&x.okDate===today();})&&!confirm('今日の分は もう OK をもらっているよ。もう1問 出す？'))return;q=kijNext();if(!q)return;it={id:'j'+Date.now().toString(36),t:8,q:q.id,lv:kijS().lv,st:''};phwS().items.push(it);save();maybeSync();}
+    if(it.st==='sub'&&!confirm('写真を 撮り直しますか？'))return;q=kijQ(it.q);}
+  else q=kijNext();
+  if(!q){alert('問題を 読みこめませんでした。ネットにつないで 開き直してね');return;}
+  var lv=(it&&it.lv)||kijS().lv,again=!!(it&&(it.st==='ng'||it.st==='sub')),cs=kijMix(q.c.map(function(c,i){return i;}));if(cs.join()===q.c.map(function(c,i){return i;}).join())cs.push(cs.shift());
+  _kij={m:m,q:q,it:it&&it.id,lv:lv,s:again?KIJ_LV[lv].length-1:0,ok:{},miss:0,no:{},ws:kijMix(q.w.concat(q.d)),cs:cs,put:again&&lv===1?q.c.map(function(c,i){return i;}):[],en:0};
+  kijDraw();}
+function kijDK(){return 'qb_kijd_'+_kij.m+_kij.q.id;}
+function kijStep(){return KIJ_LV[_kij.lv][_kij.s];}
+function kijDraw(msg,bad){var k=_kij;if(!k)return;var ta=document.getElementById('kijTx');if(ta)kijKeep();var q=k.q,st=kijStep(),S4=KIJ_LV[k.lv],h='<div class="kij-top"><b>✏️ ひとこと記述 '+kijNo(q.id)+'</b><button onclick="kijClose()">✕</button></div>';
+  if(S4.length>1)h+='<div class="kij-dots">'+S4.map(function(x,i){return '<i class="'+(i<k.s?'ok':i===k.s?'on':'')+'"></i>';}).join('')+'</div>';
+  h+='<div class="kij-tx">'+q.p.map(function(p,i){var c=(k.f2&&q.ev.indexOf(i)>=0)?' hit':(st===2&&k.no['p'+i]?' no':'');return '<span class="'+(st===2&&!k.f2?'tap':'')+c+'"'+(st===2&&!k.f2?' onclick="kijPick('+i+')"':'')+'>'+kijR(p)+'</span>';}).join('')+'</div>'
+    +'<div class="kij-q"><b>問い</b> '+kijR(q.q)+'<button onclick="_kij.en=_kij.en?0:1;kijDraw()">'+(k.en?'英語を とじる':'英語で見る')+'</button>'+(k.en?'<div class="kij-en" lang="en">'+esc(q.en)+'</div>':'')+'</div>';
+  var tt='',b='';
+  if(st===1){tt='手順1　何を 聞かれている？';b='<div class="kij-op">'+Object.keys(KIJ_TY).map(function(t){return '<button class="'+(k.f1&&t===q.ty?'ok':k.no['t'+t]?'no':'')+'"'+(k.f1?' disabled':'')+' onclick="kijTy(\''+t+'\')">'+KIJ_TY[t][0]+'</button>';}).join('')+'</div>';}
+  else if(st===2){tt='手順2　手がかりは どこ？ 上の文章の 文を タップ';}
+  else if(st===3){tt='手順3　答えに 使う言葉を '+q.w.length+'つ えらぼう';b='<div class="kij-op">'+k.ws.map(function(w,i){return '<button class="'+(k.ok['w'+i]?'ok':k.no['w'+i]?'no':'')+'"'+(k.f3||k.ok['w'+i]?' disabled':'')+' onclick="kijW('+i+')">'+kijR(w)+'</button>';}).join('')+'</div>';}
+  else if(st==='c'){var full=k.put.length===q.c.length,ok=full&&k.put.every(function(x,i){return x===i;});k.fc=ok;tt=ok?'できた！ これが 答えの文':'手順4　カードを 順番に タップして 文を作ろう';
+    b='<div class="kij-line'+(ok?' ok':'')+'">'+(k.put.length?k.put.map(function(x,i){return '<span'+(ok?'':' onclick="kijBack('+i+')"')+'>'+kijR(q.c[x])+'</span>';}).join(''):'<i>ここに ならぶよ</i>')+'</div>'
+     +(ok?'':'<div class="kij-op">'+k.cs.filter(function(x){return k.put.indexOf(x)<0;}).map(function(x){return '<button onclick="kijPut('+x+')">'+kijR(q.c[x])+'</button>';}).join('')+'</div>');
+    if(full&&!ok){msg='順番が ちがうみたい。カードを タップすると もどせるよ。文の終わりは '+KIJ_TY[q.ty][1]+' だよ';bad=1;}
+    if(ok)b+=k.m==='h'?'<div class="hw-tip">📒 この文を ノートに 書いて、写真を とろう</div><button class="btn" onclick="kijShot()">📷 写真を とって パパに 送る</button>':'<div class="hw-tip">🔊 声に出して 1回 読んでみよう</div><button class="btn" onclick="kijDone()">読んだ！ 記述帳に のこす</button>';}
+  else if(st==='w'){var v=k.tx!=null?k.tx:'';if(k.tx==null){try{v=localStorage.getItem(kijDK())||'';}catch(e){}}var it=k.it&&phwFind(k.it);
+    tt=(k.lv===4?'':'手順'+(k.lv===3?3:4)+'　')+'1つの文で 答えよう（'+q.lim+'字くらいまで）';
+    b=(it&&it.note?'<div class="hw-st ng">↩ '+esc(it.note)+'</div>':'')+(k.lv<4?'<div class="hw-tip">文の終わりは '+KIJ_TY[q.ty][1]+(k.lv===2?'　使う言葉：'+q.w.map(kijR).join('、'):'')+'</div>':'')
+     +(k.m==='h'?'<div class="hw-tip">先に 話してみても いいよ（メモは パパには 送られません）</div>':'')
+     +'<textarea id="kijTx" class="esy-ta kij-ta" lang="ja" placeholder="'+(k.m==='h'?'メモ（書かなくても OK）':'ここに 答えを 書く')+'" oninput="kijKeep()">'+esc(v)+'</textarea><div class="kij-sub"><span id="kijN">'+kijLen(v)+'字</span>'+(kijSR()?'<button id="kijMic" onclick="kijMic()">🎤 声で入れる</button>':'<span>声で入れるときは キーボードの 🎤 を使ってね</span>')+'</div>'
+     +(k.m==='h'?'<button class="btn" onclick="kijShot()">📷 ノートに書いて 写真を 送る</button>':'<button class="btn" onclick="kijCmp()">お手本と くらべる</button><button class="btn gray" style="margin-top:6px" onclick="kijCmp(1)">✍️ 紙に 書いたよ</button>');}
+  if(k.cmp)return kijCmpDraw();
+  var fin=(st===1&&k.f1)||(st===2&&k.f2)||(st===3&&k.f3);
+  h+='<div class="kij-t">'+tt+'</div>'+b+(msg?'<div class="kij-msg'+(bad?' bad':'')+'">'+msg+'</div>':'')+(fin?'<button class="btn" onclick="_kij.s++;_kij.miss=0;_kij.f2x=1;kijDraw()">つぎへ</button>':'');
+  var o=document.querySelector('#kijBox .kij-in'),sc=o?o.scrollTop:0;kijShow(h);var n=document.querySelector('#kijBox .kij-in');if(n&&o)n.scrollTop=fin||k.fc?n.scrollHeight:sc;}
+function kijTy(t){var k=_kij;if(t===k.q.ty){k.f1=1;sTick();kijDraw('そのとおり！ 文の終わりは '+KIJ_TY[t][1]+' にするよ');}else{k.no['t'+t]=1;kijDraw('おしい。問いの さいごの言葉を もう一度 見てみよう',1);}}
+function kijPick(i){var k=_kij;if(k.q.ev.indexOf(i)>=0){k.f2=1;sTick();kijDraw('見つけた！ 色のついた文が 手がかりだよ');return;}k.no['p'+i]=1;k.miss++;if(k.miss>=3){k.f2=1;kijDraw('手がかりは 色のついた文だよ。もう一度 読んでみよう');return;}kijDraw('そこも 大事だけど、問いの答えに もっと近い文が あるよ',1);}
+function kijW(i){var k=_kij,w=k.ws[i];if(k.q.w.indexOf(w)>=0){k.ok['w'+i]=1;k.f3=k.ws.filter(function(x,j){return k.ok['w'+j];}).length===k.q.w.length;sTick();kijDraw(k.f3?'ばっちり！ この言葉を 使って 答えよう':'いいね！ あと '+(k.q.w.length-k.ws.filter(function(x,j){return k.ok['w'+j];}).length)+'つ');}
+  else{k.no['w'+i]=1;kijDraw('「'+kijR(w)+'」は 使わなくても 答えられそう',1);}}
+function kijPut(x){if(_kij.put.indexOf(x)<0)_kij.put.push(x);kijDraw();if(_kij.fc)sTick();}
+function kijBack(i){_kij.put.splice(i,1);kijDraw();}
+function kijLen(v){return String(v||'').replace(/\s/g,'').length;}
+function kijKeep(){var t=document.getElementById('kijTx');if(!t||!_kij)return;_kij.tx=t.value;try{localStorage.setItem(kijDK(),t.value);}catch(e){}var n=document.getElementById('kijN');if(n){var c=kijLen(t.value),o=c-_kij.q.lim;n.textContent=c+'字'+(o>5?'（少し 長いかも）':'');}}
+/* 🎤 声で入れる：1回 話すごとに 止まる（つづけて聞く設定は 同じ言葉が 二重に入る端末が あるため 使わない） */
+var _kijRec=null;
+function kijSR(){return window.SpeechRecognition||window.webkitSpeechRecognition||null;}
+function kijMicUI(t){var b=document.getElementById('kijMic');if(b){b.textContent=t||(_kijRec?'● きいてるよ（タップで止める）':'🎤 声で入れる');b.classList.toggle('on',!!_kijRec);}}
+function kijMicStop(){if(_kijRec){var r=_kijRec;_kijRec=null;try{r.abort();}catch(e){}}}
+function kijMic(){if(_kijRec){var o=_kijRec;try{o.stop();}catch(e){}return;}var SR=kijSR();if(!SR)return;var r=new SR();r.lang='ja-JP';r.continuous=false;r.interimResults=false;var er='';
+  r.onresult=function(e){if(_kijRec!==r)return;var s='';for(var i=e.resultIndex||0;i<e.results.length;i++)if(e.results[i].isFinal!==false)s+=(e.results[i][0]&&e.results[i][0].transcript)||'';var t=document.getElementById('kijTx');if(t&&s){t.value+=s.trim();kijKeep();}};
+  r.onerror=function(e){var c=e&&e.error;er=(c==='not-allowed'||c==='service-not-allowed')?'マイクが 使えないよ':c==='network'?'ネットに つないでね':c==='no-speech'?'🎤 もう一度 話してね':'';};
+  r.onend=function(){if(_kijRec===r)_kijRec=null;kijMicUI(er);};_kijRec=r;try{r.start();}catch(e){_kijRec=null;}kijMicUI();}
+function kijCmp(paper){kijKeep();kijMicStop();if(!paper&&kijLen(_kij.tx)<5){alert('もう少し 書いてみよう');return;}_kij.cmp=1;_kij.pp=paper?1:0;_kij.sc=[0,0,0];kijCmpDraw();}
+function kijCmpDraw(){var k=_kij,q=k.q;kijShow('<div class="kij-top"><b>お手本と くらべよう</b><button onclick="kijClose()">✕</button></div><div class="kij-q"><b>問い</b> '+kijR(q.q)+'</div>'
+  +'<div class="esy-lb">✍️ 自分の答え</div><div class="kij-ans">'+(k.pp?'（紙に 書いた）':esc(k.tx))+'</div><div class="esy-lb">📗 お手本（同じでなくて いいよ）</div><div class="kij-ans md">'+kijR(q.m)+'</div>'
+  +'<div class="kij-t">できているものを タップ</div>'+KIJ_CK.map(function(c,i){return '<button class="kij-ck'+(k.sc[i]?' on':'')+'" onclick="_kij.sc['+i+']=_kij.sc['+i+']?0:1;kijCmpDraw()">'+(k.sc[i]?'✅':'⬜')+' '+c+'</button>';}).join('')
+  +'<button class="btn" onclick="kijDone()">記述帳に のこす</button><button class="btn gray" style="margin-top:6px" onclick="_kij.cmp=0;kijDraw()">もどって なおす</button>');}
+function kijDone(){var k=_kij;if(!k||k.fin)return;k.fin=1;var id='e'+Date.now().toString(36),x={id:id,q:k.q.id,date:today(),m:'e',lv:k.lv,at:Date.now()};if(k.lv===1)x.cd=1;else{if(k.pp)x.pp=1;else x.tx=String(k.tx||'').slice(0,300);x.sc=k.sc;}
+  kijS().l[id]=x;kijMark(1);try{localStorage.removeItem(kijDK());}catch(e){}kijClose();save();maybeSync();render();showCheer('✏️ 今日の ひとこと記述 できた！');}
+function kijShot(){var id=_kij.it;kijClose();_phwId=id;_hwPick=-2;var f=document.getElementById('hwFile');f.value='';f.click();}
+/* パパの丸つけ：3つの チェックを つけて OK */
+var _kijC=null;
+function kijChk(id){var it=phwFind(id);if(!it||calcOwner()!=='papa')return;if(!_kijC||_kijC.id!==id)_kijC={id:id,ck:[0,0,0],cm:''};var q=kijQ(it.q)||{p:[],q:'',m:''},c=_kijC,src=HWPH[it.ph],n="'"+id+"'";
+  kijShow('<div class="kij-top"><b>✏️ ひとこと記述 '+kijNo(it.q)+'（段階'+(it.lv||1)+'）</b><button onclick="_kijC=null;kijClose()">✕</button></div>'+(src?'<div class="esy-ph"><img src="'+src+'" alt="" onclick="kjZoom(this.src)"><div class="kj-mini">タップで大きく</div></div>':'<div class="kj-mini">📷 写真を 読み込み中…</div>')
+  +'<div class="kij-q"><b>問い</b> '+kijR(q.q)+'</div><details class="kij-dt"><summary>もとの文章を 見る</summary><div class="kij-tx">'+q.p.map(kijR).join('')+'</div></details><div class="esy-lb">📗 お手本（言い方が ちがっても 意味が合えば OK）</div><div class="kij-ans md">'+kijR(q.m)+'</div>'
+  +'<div class="kij-t">できているものを タップ</div>'+KIJ_CK.map(function(t,i){return '<button class="kij-ck'+(c.ck[i]?' on':'')+'" onclick="kijCmK();_kijC.ck['+i+']=_kijC.ck['+i+']?0:1;kijChk('+n+')">'+(c.ck[i]?'✅':'⬜')+' '+t+'</button>';}).join('')
+  +'<input id="kijCm" class="esy-inp" style="margin-top:8px" placeholder="ひとこと（なくても OK）" value="'+esc(c.cm)+'"><button class="btn" onclick="kijOk('+n+')">✅ OK にする</button><button class="btn gray" style="margin-top:6px" onclick="kijNg('+n+')">↩ やり直し</button>');}
+function kijCmK(){var e=document.getElementById('kijCm');if(e&&_kijC)_kijC.cm=e.value;}
+function kijOk(id){kijCmK();var it=phwFind(id),c=_kijC;if(!it||!c||it.st!=='sub')return;if(!c.ck.some(Boolean)&&!confirm('チェックが 1つも ついていません。このまま OK にしますか？'))return;it.ck=c.ck.slice();if(c.cm.trim())it.cm=c.cm.trim().slice(0,200);_kijC=null;kijClose();phwOk(id);}
+function kijNg(id){_kijC=null;kijClose();phwNg(id);}
+function kijCapture(it){var k=kijS(),id='h_'+it.id,x={id:id,q:it.q,date:today(),m:'h',lv:it.lv||1,at:Date.now()},d=it.ph&&HWPH[it.ph];if(d)x.ph=esyPhPut(d);if(it.ck)x.ck=it.ck;if(it.cm)x.cm=it.cm;k.l[id]=x;
+  var a=kijList().filter(function(y){return y.m==='h'&&y.ck&&y.lv===k.lv;}).slice(0,5);if(k.lv<4&&a.length===5&&a.filter(function(y){return y.ck[0]&&y.ck[1]&&y.ck[2];}).length>=4)k.lv++;}
+function kijOpen(id){var x=kijS().l[id],q=x&&kijQ(x.q);if(!q)return;var ck=x.ck||x.sc;
+  kijShow('<div class="kij-top"><b>✏️ ひとこと記述 '+kijNo(x.q)+'</b><button onclick="kijClose()">✕</button></div><div class="kj-mini">'+esc(esyDate(x.date))+'・'+(x.m==='h'?'宿題タスク':'かんたん')+'・段階'+x.lv+'</div><div class="kij-tx">'+q.p.map(kijR).join('')+'</div><div class="kij-q"><b>問い</b> '+kijR(q.q)+'</div>'
+  +(x.ph?'<div class="esy-ph" id="kijPh"><span class="kj-mini">📷 写真を よみこみ中…</span></div>':'<div class="esy-lb">✍️ 自分の答え</div><div class="kij-ans">'+(x.tx?esc(x.tx):x.cd?'（カードで 作った）':x.pp?'（紙に 書いた）':'（写真なし）')+'</div>')
+  +'<div class="esy-lb">📗 お手本</div><div class="kij-ans md">'+kijR(q.m)+'</div>'+(ck?'<div class="esy-lb">'+(x.ck?'パパの チェック':'自分の チェック')+'</div>'+KIJ_CK.map(function(t,i){return '<div class="kij-cv">'+(ck[i]?'✅':'⬜')+' '+t+'</div>';}).join(''):'')+(x.cm?'<div class="kij-msg">パパより：'+esc(x.cm)+'</div>':'')+'<button class="btn gray" style="margin-top:10px" onclick="kijClose()">とじる</button>');
+  if(x.ph)esyPhGet(x,function(s){var b=document.getElementById('kijPh');if(b)b.innerHTML=s?'<img src="'+s+'" alt="" onclick="kjZoom(this.src)"><div class="kj-mini">タップで大きく</div>':'<span class="kj-mini">写真を よみこめませんでした（ネットにつながると 見られます）</span>';});}
+function kijRowHTML(){var k=kijS();if(!k.on)return '';var n=_num(k.d[today()]);return '<div class="quest dt dn-row'+(n?' done':'')+'" onclick="tabGo(\'hw\')"><div class="chk">'+(n?'✓':'')+'</div><div>✏️ ひとこと記述<span class="dt-sub">'+(n?'今日 書けた！':'1日1問・1つの文で 答える')+'</span></div></div>';}
+function renderKij(){var el=document.getElementById('kijCard');if(!el)return;var k=kijS();if(!k.on){el.innerHTML='';return;}
+  var isPapa=calcOwner()==='papa',per=+S.cfg.hwPer||0,td=today(),n=_num(k.d[td]),it=kijItem(),okT=phwS().items.some(function(x){return x.t===8&&x.st==='ok'&&x.okDate===td;}),wk=kijWeek(),L=kijList();
+  if(!isPapa){try{var o=+localStorage.getItem('qb_kijlv')||0;if(o!==k.lv){localStorage.setItem('qb_kijlv',k.lv);if(o&&k.lv>o)showCheer('✏️ ひとこと記述が 段階'+k.lv+'に 上がったよ！');}}catch(e){}}
+  var h='<div class="card hwcard kijcard"><div class="hw-h"><span>✏️ ひとこと記述</span><span class="hw-count">'+(n?'今日 書けた ✓':'今日は まだ')+'</span></div><div class="hw-tip">段階'+k.lv+'：'+KIJ_LN[k.lv]+'　・　宿題タスク 今週 '+wk+'回（目安 '+KIJ_WK+'回）</div>';
+  if(!isPapa)h+='<div class="esy-mds kij-mds"><button class="esy-md" onclick="kijGo(\'e\')"><b>🎤</b><span>かんたん</span><i>'+(k.lv===1?'カードを ならべて 声に出す':'声・タイピング・紙の どれでも')+'</i></button><button class="esy-md" onclick="kijGo(\'h\')"'+(it&&it.st==='sub'?' disabled':'')+'><b>📒</b><span>宿題タスク</span><i>'+(it&&it.st==='sub'?'パパの 確認待ち':it&&it.st==='ng'?'やり直しが あるよ':'ノートに書いて 写真'+(S.cfg.bonusOn&&per?'（OKで +'+per+'分）':''))+'</i></button></div>';
+  if(it&&it.st==='sub'){if(isPapa){var src=HWPH[it.ph];h+='<div class="hw-act">'+(src?'<img class="hw-th" src="'+src+'" onclick="viewHwPhoto(\''+it.ph+'\')">':'<span class="hw-st">📷 写真を読み込み中…</span>')+'<button class="hw-ab" onclick="kijChk(\''+it.id+'\')">✅ 丸つけする</button></div>'+ntfyLine(it.nt);}
+    else h+='<div class="hw-st">📷 '+esc(phwLabel(it))+' は パパの 確認待ち <a onclick="kijGo(\'h\')" style="text-decoration:underline">撮り直す</a></div>'+((it.nt&&it.nt!==1)?'<div class="hw-st ng">⚠️ パパに通知できなかったよ。直接「写真送ったよ」と伝えてね</div>':'');}
+  else if(it&&it.st==='ng')h+='<div class="hw-st ng">↩ やり直し：'+esc(it.note||'')+'</div>';
+  if(okT)h+='<div class="hw-st ok">✅ 今日の 宿題タスク OK'+(S.cfg.bonusOn&&per?'（+'+per+'分）':'')+'</div>';
+  if(isPapa&&!(it&&it.st==='sub'))h+='<div class="hw-tip">宿題タスクの写真が 届くと、ここに 丸つけの ボタンが 出ます</div>';
+  if(L.length){h+='<div class="kij-bk">📖 記述帳（'+L.length+'件）</div>'+(_kijAll?L:L.slice(0,3)).map(function(x){var q=kijQ(x.q),c=x.ck||x.sc;return q?'<div class="esy-row" onclick="kijOpen(\''+x.id+'\')"><div class="esy-d">'+esc(String(+x.date.slice(5,7))+'月'+(+x.date.slice(8))+'日')+'</div><div class="esy-m"><b>'+(x.m==='h'?'📒':'🎤')+' '+esc(kijP(q.q))+'</b><i>'+(c?'チェック '+c.filter(Boolean).length+'つ':'カードで できた')+(x.cm?'・パパのひとこと あり':'')+'</i></div><div class="esy-go">›</div></div>':'';}).join('');
+    if(L.length>3)h+='<button class="esy-more" onclick="_kijAll=!_kijAll;renderKij()">'+(_kijAll?'たたむ':'ぜんぶ見る（'+L.length+'件）')+'</button>';}
+  el.innerHTML=h+'</div>';}
 /* ===== ⌨️ エッセイの タイピングモード（2026-12-12〜）：移動中でも 書けるように。タップ → ✍️紙に書いて写真 か ⌨️タイピング を えらぶ。
    タイピングの文は it.tx（パパの確認待ち）。OK で エッセイ帳の「そのまま」（x.txt、x.ty=1）に そのまま入る。やり直しのときは it.txd（下書き）にもどる。
    書きかけは この端末の localStorage（qb_esyd_<項目id>）に 自動で ほぞん。自動の なおし（オートコレクト・スペルチェック）は 切る（そのままの文を のこすため） */
@@ -1760,7 +1887,7 @@ function ebPick(keep){var g=function(id){return document.getElementById(id);},i=
   var pg=keep?(parseInt(g('d_ebPg').value)||ebPages(i)):ebPages(i);if(!keep)g('d_ebPg').value=pg;
   var n=pg>=180?4:2,per=Math.ceil(pg/n),v=g('d_ebDay').value;g('d_ebDay').innerHTML=Array.from({length:n},function(_,k){return '<option value="'+k+'">'+(k+1)+'日目（p.'+(k*per+1)+'〜'+Math.min(pg,(k+1)*per)+'）</option>';}).join('');if(keep&&+v<n)g('d_ebDay').value=v;}
 function ebSave(){var p=phwS(),e=ebS(),g=function(id){return document.getElementById(id);};
-  e.on=g('d_ebOn').checked?1:0;dnS().on=g('d_dnOn').checked?1:0;msS().on=g('d_msOn').checked?1:0;lbS().on=g('d_lbOn').checked?1:0;var bi=+g('d_ebBook').value,pg=parseInt(g('d_ebPg').value)||0;
+  e.on=g('d_ebOn').checked?1:0;dnS().on=g('d_dnOn').checked?1:0;msS().on=g('d_msOn').checked?1:0;lbS().on=g('d_lbOn').checked?1:0;kijS().on=g('d_kijOn').checked?1:0;kijS().lv=+g('d_kijLv').value||1;var bi=+g('d_ebBook').value,pg=parseInt(g('d_ebPg').value)||0;
   if(bi>=0){if(pg>0&&pg!==EB_BOOKS[bi][1])e.pp[bi]=pg;else delete e.pp[bi];}
   EB_BOOKS.forEach(function(_,i){var c=g('d_ebDone'+i);if(c){if(c.checked)e.done[i]=1;else delete e.done[i];}});
   var d=bi>=0?Math.min(+g('d_ebDay').value||0,ebDays(bi)-1):0,rd=ebReading(),od=ebOpen()[0]?ebOpen()[0].d:e.d;
@@ -2089,15 +2216,15 @@ function msHTML(isPapa){var m=msS(),td=msToday(),x=msDay(),s=msStreak(),pg=msPro
   m.rw.forEach(function(r,i){if(r.got)return;h+='<div class="ms-rw">🎁 マッスルテスト 合格（'+r.d.slice(5).replace('-','/')+'）'+(r.g?'：<b>'+esc(r.g)+'</b>':'')+(isPapa?' <button class="hw-ab" onclick="msRwGot('+i+')">わたした</button>':'<br>パパから ごほうびを もらおう！')+'</div>';});
   return h;}
 function phwLast(p){return (+p.max||20)*PHW_PP-1;}
-function phwFinished(){var p=phwS();return p.ng>phwLast(p)&&!p.items.some(function(x){return x.t!==5&&x.t!==6&&x.t!==7&&x.st!=='ok';});}
+function phwFinished(){var p=phwS();return p.ng>phwLast(p)&&!p.items.some(function(x){return x.t!==5&&x.t!==6&&x.t!==7&&x.t!==8&&x.st!=='ok';});}
 var PHW_H=['①','②','③'],PHW_H2=['①〜④','⑤〜⑦'];
 function phwPg(g){return {k:Math.floor(g/PHW_PP)+1,i:g%PHW_PP};}
 function phwRange(g0,n){var out=[],cur=null;for(var g=g0;g<g0+n;g++){var q=phwPg(g);if(!cur||cur.k!==q.k){cur={k:q.k,a:[]};out.push(cur);}cur.a.push(q.i);}
   return out.map(function(r){var t=r.a.length>=3?PHW_C.charAt(r.a[0])+'〜'+PHW_C.charAt(r.a[r.a.length-1]):r.a.map(function(i){return PHW_C.charAt(i);}).join('');return '第'+r.k+'回'+t;}).join('＋');}
-function phwLabel(it,p){p=p||phwS();if(it.t===5)return kzLabel(it,p);if(it.t===6)return ebLabel(it);if(it.t===7)return lbLabel(it);var b=(p.book||'計算')+' ';
+function phwLabel(it,p){p=p||phwS();if(it.t===5)return kzLabel(it,p);if(it.t===6)return ebLabel(it);if(it.t===7)return lbLabel(it);if(it.t===8)return 'ひとこと記述 '+kijNo(it.q);var b=(p.book||'計算')+' ';
   if(it.t===4)return b+phwRange(it.g,it.n);
   return b+'第'+it.k+'回'+(it.h<0?'①〜⑦':((it.t===3?PHW_H:PHW_H2)[it.h]||''));}
-function phwOpen(){return phwS().items.filter(function(x){return x.st!=='ok'&&x.t!==5&&x.t!==6&&x.t!==7;});}
+function phwOpen(){return phwS().items.filter(function(x){return x.st!=='ok'&&x.t!==5&&x.t!==6&&x.t!==7&&x.t!==8;});}
 function kzOpen(){return phwS().items.filter(function(x){return x.st!=='ok'&&x.t===5;});}
 function phwFill(){var p=phwS(),td=today(),ch=false;
   var keep=p.items.filter(function(x){return !(x.st==='ok'&&x.okDate&&x.okDate<td);});if(keep.length!==p.items.length){p.items=keep;ch=true;}
@@ -2108,32 +2235,32 @@ function phwFill(){var p=phwS(),td=today(),ch=false;
 function phwRoll(){phwFill();}
 function phwFind(id){return phwS().items.find(function(x){return x.id===id;});}
 var _phwId=null;
-function phwTap(id){var p=phwS(),it=phwFind(id);if(!it||!(it.t===5?p.kz.on:it.t===6?ebS().on:it.t===7?lbS().on:p.on))return;
+function phwTap(id){var p=phwS(),it=phwFind(id);if(!it||!(it.t===5?p.kz.on:it.t===6?ebS().on:it.t===7?lbS().on:it.t===8?kijS().on:p.on))return;
   if(calcOwner()==='papa'){if(it.st==='sub')return;if(it.st==='ok'){if(confirm('「'+phwLabel(it)+'」を未完了に戻しますか？'))phwUnok(id);}else if(confirm('写真なしで「'+phwLabel(it)+'」を完了（OK）にしますか？'))phwOk(id);return;}
   if(it.st==='ok')return;if(it.st==='sub'&&!confirm(it.tx?'書き直して 送り直しますか？':'写真を撮り直しますか？'))return;
   if(it.t===6||it.t===7){esyMode(id);return;}
   _phwId=id;_hwPick=-2;var f=document.getElementById('hwFile');f.value='';f.click();}
 function phwSubmit(data,id){id=id||_phwId;var it=phwFind(id);if(!it)return;var old=it.ph,pid='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
   HWPH[pid]=data;hwPhSave();var r=hwPhRef();if(r){try{r.child(pid).set(data);}catch(e){}}if(old&&old!==pid)hwPhDel(old);
-  it.st='sub';it.ph=pid;it.at=Date.now();delete it.note;delete it.tx;it.nt=0;save();maybeSync();renderPhw();
+  it.st='sub';it.ph=pid;it.at=Date.now();delete it.note;delete it.tx;it.nt=0;if(it.t===8)kijMark(2);save();maybeSync();renderPhw();
   var per=+S.cfg.hwPer||0;showCheer('📷 パパに送ったよ！'+(S.cfg.bonusOn&&per?'OKが出たら +'+per+'分':''));sTick();
-  qbNotify((it.t===6||it.t===7)?'📚 英語の本のショートエッセイ':'🐮 パパの宿題の写真','「'+phwLabel(it)+'」の写真が届きました。ボードで OK／やり直し を押してください。',{tab:'hw'}).then(function(ok){var x=phwFind(id);if(x&&x.ph===pid&&x.st==='sub'){x.nt=ok?1:(_ntfyErr||'不明');save();maybeSync();renderPhw();}});}
-function phwOk(id){var p=phwS(),it=phwFind(id);if(!it)return;rollover();if(it.t===6&&it.d>=ebDays(it.b)-1)ebS().done[it.b]=1;if(it.t===6||it.t===7)esyCapture(it);if(it.ph)hwPhDel(it.ph);delete it.tx;delete it.txd;it.st='ok';it.okDate=today();it.okAt=Date.now();p.log=p.log||{};(p.log[today()]=p.log[today()]||[]).push(phwLabel(it));var ks=Object.keys(p.log).sort();while(ks.length>120)delete p.log[ks.shift()];
+  qbNotify((it.t===6||it.t===7)?'📚 英語の本のショートエッセイ':it.t===8?'✏️ ひとこと記述（宿題タスク）':'🐮 パパの宿題の写真','「'+phwLabel(it)+'」の写真が届きました。ボードで OK／やり直し を押してください。',{tab:'hw'}).then(function(ok){var x=phwFind(id);if(x&&x.ph===pid&&x.st==='sub'){x.nt=ok?1:(_ntfyErr||'不明');save();maybeSync();renderPhw();}});}
+function phwOk(id){var p=phwS(),it=phwFind(id);if(!it)return;rollover();if(it.t===6&&it.d>=ebDays(it.b)-1)ebS().done[it.b]=1;if(it.t===6||it.t===7)esyCapture(it);if(it.t===8)kijCapture(it);if(it.ph)hwPhDel(it.ph);delete it.tx;delete it.txd;it.st='ok';it.okDate=today();it.okAt=Date.now();p.log=p.log||{};(p.log[today()]=p.log[today()]||[]).push(phwLabel(it));var ks=Object.keys(p.log).sort();while(ks.length>120)delete p.log[ks.shift()];
   delete it.ph;delete it.note;delete it.nt;S.day.hwOk=_num(S.day.hwOk)+1;qbRv();save();maybeSync();render();}
 function phwNg(id){var it=phwFind(id);if(!it)return;var note=prompt('やり直しの理由（娘に表示されます）','まちがえたところを直して、もう一度写真をとってね');if(note===null)return;
   rollover();if(it.ph)hwPhDel(it.ph);if(it.tx){it.txd=it.tx;delete it.tx;}it.st='ng';delete it.ph;delete it.nt;it.note=note||'もう一度やってみよう';qbRv();save();maybeSync();render();}
 function phwUnok(id){var p=phwS(),it=phwFind(id);if(!it)return;rollover();if(it.t===6&&it.d>=ebDays(it.b)-1)delete ebS().done[it.b];if(it.okDate===today()&&_num(S.day.hwOk)>0)S.day.hwOk=_num(S.day.hwOk)-1;
-  var lg=p.log&&p.log[today()];if(lg){var k=lg.indexOf(phwLabel(it));if(k>=0)lg.splice(k,1);}it.st='';delete it.okDate;save();maybeSync();render();}
+  var lg=p.log&&p.log[today()];if(lg){var k=lg.indexOf(phwLabel(it));if(k>=0)lg.splice(k,1);}if(it.t===8)delete kijS().l['h_'+it.id];it.st='';delete it.okDate;save();maybeSync();render();}
 function phwOkToday(){var td=today();return phwS().items.filter(function(x){return x.st==='ok'&&x.okDate===td;}).length;}
-function renderPhw(){var el=document.getElementById('phwCard');if(!el)return;var p=phwS(),eb=ebS();if(!p.on&&!p.kz.on&&!eb.on&&!dnS().on&&!lbS().on&&!msS().on){el.innerHTML='';return;}
-  var isPapa=(calcOwner()==='papa'),per=+S.cfg.hwPer||0,td=today(),pend=p.items.filter(function(x){return x.st==='sub'&&x.t!==6&&x.t!==7;}).length,okN=p.items.filter(function(x){return x.st==='ok'&&x.okDate===td&&x.t!==6&&x.t!==7;}).length;
+function renderPhw(){try{renderKij();}catch(e){}var el=document.getElementById('phwCard');if(!el)return;var p=phwS(),eb=ebS();if(!p.on&&!p.kz.on&&!eb.on&&!dnS().on&&!lbS().on&&!msS().on){el.innerHTML='';return;}
+  var isPapa=(calcOwner()==='papa'),per=+S.cfg.hwPer||0,td=today(),pend=p.items.filter(function(x){return x.st==='sub'&&x.t!==6&&x.t!==7&&x.t!==8;}).length,okN=p.items.filter(function(x){return x.st==='ok'&&x.okDate===td&&x.t!==6&&x.t!==7&&x.t!==8;}).length;
   var row=function(it){var st=it.st||'',cls=st==='ok'?' done':st==='sub'?' sub':st==='ng'?' ng':'',box=st==='ok'?'✓':st==='sub'?(it.tx?'⌨️':'📷'):st==='ng'?'↩':'',info='',idq="'"+it.id+"'";
     if(st==='sub'){if(isPapa){var src=HWPH[it.ph];info='<div class="hw-act">'+(it.tx?'<span class="esy-txp" onclick="event.stopPropagation();esyTxView('+idq+')">⌨️ '+esc(it.tx.slice(0,70))+(it.tx.length>70?'…':'')+'</span>':src?'<img class="hw-th" src="'+src+'" onclick="event.stopPropagation();viewHwPhoto(\''+it.ph+'\')">':'<span class="hw-st">📷 写真を読み込み中…</span>')+'<button class="hw-ab" onclick="event.stopPropagation();phwOk('+idq+')">✅ OK</button><button class="hw-ab ng" onclick="event.stopPropagation();phwNg('+idq+')">↩ やり直し</button></div>'+ntfyLine(it.nt);}
       else info='<div class="hw-st">'+(it.tx?'⌨️':'📷')+' パパの確認待ち（OKで +'+per+'分）</div>'+((it.nt&&it.nt!==1)?'<div class="hw-st ng">⚠️ パパに通知できなかったよ。直接「写真送ったよ」と伝えてね</div>':'');}
     else if(st==='ng')info='<div class="hw-st ng">↩ やり直し：'+esc(it.note||'もう一度やってみよう')+'</div>';
     else if(st==='ok'&&per&&S.cfg.bonusOn)info='<div class="hw-st ok">+'+per+'分 ゲット！</div>';
     return '<div class="hw-item'+cls+'" onclick="phwTap('+idq+')"><div class="hw-box">'+box+'</div><div class="hw-body"><div class="hw-txt">'+esc(phwLabel(it,p))+'</div>'+info+'</div></div>';};
-  var ic=p.items.filter(function(x){return x.t!==5&&x.t!==6&&x.t!==7;}),ik=p.items.filter(function(x){return x.t===5;}),both=p.on&&p.kz.on;
+  var ic=p.items.filter(function(x){return x.t!==5&&x.t!==6&&x.t!==7&&x.t!==8;}),ik=p.items.filter(function(x){return x.t===5;}),both=p.on&&p.kz.on;
   var items=(p.on?(both?'<div class="phw-sub">🧮 計算</div>':'')+ic.map(row).join(''):'')
     +(p.kz.on?(both?'<div class="phw-sub">📖 国語（読解力）</div>':'')+ik.map(row).join('')+(kzFinished()?'<div class="hw-tip" style="font-weight:900">🎉 '+esc(p.kz.book||'読解力')+' ぜんぶ終わったよ！'+(isPapa?'（次の本は保護者メニューで設定）':'')+'</div>':''):'');
   var tip=isPapa?(pend?'<div class="hw-tip">🔔 確認待ちが '+pend+'件 あります。写真を見て OK／やり直し を押してください</div>':'<div class="hw-tip">計算・国語とも つねに3つ表示。OKした分は次の日に消えて、次が足されます</div>')
@@ -2163,7 +2290,7 @@ function kzSave(){var p=phwS(),k=p.kz,g=function(id){return document.getElementB
 function phwSave(){var p=phwS(),g=function(id){return document.getElementById(id);};var _q=phwPg(p.ng),k=parseInt(g('d_phwKai').value)||_q.k,h=+g('d_phwHalf').value||0;
   p.on=g('d_phwOn').checked?1:0;p.book=(g('d_phwBook').value||'').trim()||'四谷大塚 計算 4年上';p.max=parseInt(g('d_phwMax').value)||20;
   var ng=(k-1)*PHW_PP+Math.max(0,Math.min(PHW_PP-1,h));
-  if(ng!==p.ng){if(confirm('まだ終わっていない項目を消して、第'+k+'回'+PHW_C.charAt(ng%PHW_PP)+' から並べ直しますか？')){p.items=p.items.filter(function(x){if(x.st==='ok'||x.t===5||x.t===6||x.t===7)return true;if(x.ph)hwPhDel(x.ph);return false;});p.ng=ng;}}
+  if(ng!==p.ng){if(confirm('まだ終わっていない項目を消して、第'+k+'回'+PHW_C.charAt(ng%PHW_PP)+' から並べ直しますか？')){p.items=p.items.filter(function(x){if(x.st==='ok'||x.t===5||x.t===6||x.t===7||x.t===8)return true;if(x.ph)hwPhDel(x.ph);return false;});p.ng=ng;}}
   phwFill();save();maybeSync();render();alert('パパの宿題を保存しました'+(p.on?'':'（お休み中）'));}
 /* 写真の確認（OK・やり直し・丸つけ）をした回数：パパタスク「丸つけ・OKをその日のうちに」の判定に使う */
 function qbRv(){rollover();S.day.rv=_num(S.day.rv)+1;}
@@ -3987,7 +4114,7 @@ function heroLevelUp(before,after){var t0=heroTier(before),t1=heroTier(after),g=
   else{showCheer('⭐ ランクアップ！「'+g.cls+' '+heroRank(sub)+'」 '+heroStars(sub)+'　台座が'+['銅','銀','金','宝石'][Math.min(3,sub-1)]+'に！ 戦闘力 '+heroPower().toLocaleString());sWin();burst();}}
 function dtRowsHTML(){var l=dtList(),av=l.filter(function(x){return x.av;}),dn=av.filter(function(x){return x.done;}).length,tp=+S.cfg.taskPer||0;
   return '<div class="gq-h">✅ がんばりタスク<span>'+dn+' / '+av.length+'・自動で ✓</span></div>'+l.map(function(x){var sub=x.auto?(x.done?'ノルマ クリア！'+((S.cfg.bonusOn&&tp)?' +'+tp+'分':''):'語彙クエストのノルマで ✓'):(!x.av?'今日は宿題なし（数えない）':x.done?'今日OKが出たよ':'1つOKで ✓');
-    return '<div class="quest dt'+(x.done?' done':'')+(x.av?'':' off')+'"><div class="chk">'+(x.done?'✓':'')+'</div><div>'+x.e+' '+x.n+'<span class="dt-sub">'+sub+'</span></div></div>';}).join('')+dnRowHTML()+msRowHTML()+lbRowHTML();}
+    return '<div class="quest dt'+(x.done?' done':'')+(x.av?'':' off')+'"><div class="chk">'+(x.done?'✓':'')+'</div><div>'+x.e+' '+x.n+'<span class="dt-sub">'+sub+'</span></div></div>';}).join('')+kijRowHTML()+dnRowHTML()+msRowHTML()+lbRowHTML();}
 /* がんばりタスク（毎日の3つ）の結果を、アバターの経験値（1つ +10）とシーズンのクリア（全部で1日クリア）に反映 */
 var _dtQuiet=false;
 function dtSync(){if(!S.season||!S.season.reward)return;var aw=S.day.dtxp=S.day.dtxp||{},ch=false,before=lv(S.me.xp);
@@ -4359,7 +4486,7 @@ function render(){
   dl.addEventListener('contextmenu',e=>e.preventDefault());
 })();
 function fillExport(){document.getElementById('d_export').value=cfgExport();}
-function dadOpen(){try{gdOvList();}catch(e){}try{var _e=ebS(),_b=document.getElementById('d_ebBook'),_r=ebReading();_b.innerHTML='<option value="-1">（娘が一覧から選ぶ）</option>'+EB_BOOKS.map(function(b,i){return '<option value="'+i+'">'+b[0]+'（'+ebPages(i)+'ページ・'+ebDays(i)+'日）</option>';}).join('');_b.value=String(_r);ebPick();var _o=ebOpen()[0];document.getElementById('d_ebDay').value=String(_o?_o.d:_e.d);document.getElementById('d_ebOn').checked=!!_e.on;document.getElementById('d_dnOn').checked=!!dnS().on;document.getElementById('d_msOn').checked=!!msS().on;document.getElementById('d_lbOn').checked=!!lbS().on;document.getElementById('d_ebDoneList').innerHTML=EB_BOOKS.map(function(b,i){return '<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="d_ebDone'+i+'" style="width:auto"'+(_e.done[i]?' checked':'')+'> '+b[0]+'</label>';}).join('');}catch(e){}try{var _t=tkgS();document.getElementById('d_tkgOn').checked=!!_t.on;document.getElementById('d_tkgList').value=_t.list.join('\n');var _ms=document.getElementById('d_mpMS');if(_ms)_ms.innerHTML=mpStartOpts('m');}catch(e){}try{var _k=phwS().kz,_s=document.getElementById('d_kzNext');_s.innerHTML=KZ_T.map(function(t,i){return '<option value="'+i+'">'+kzName(i)+'</option>';}).join('');_s.value=String(Math.min(_k.ng,KZ_T.length-1));document.getElementById('d_kzOn').checked=!!_k.on;document.getElementById('d_kzBook').value=_k.book||'';document.getElementById('d_kzN').value=String(_k.n||2);}catch(e){}try{var _p=phwS();document.getElementById('d_phwOn').checked=!!_p.on;document.getElementById('d_phwBook').value=_p.book||'';var _q=phwPg(_p.ng);document.getElementById('d_phwKai').value=_q.k;document.getElementById('d_phwHalf').value=String(_q.i);document.getElementById('d_phwMax').value=_p.max||20;}catch(e){}try{var _cd=document.getElementById('d_clDate');_cd.value=yesterday();_cd.max=yesterday();document.getElementById('d_clLv').value=String(clLevel(yesterday()));_cd.onchange=function(){document.getElementById('d_clLv').value=String(clLevel(_cd.value));};}catch(e){}
+function dadOpen(){try{gdOvList();}catch(e){}try{var _e=ebS(),_b=document.getElementById('d_ebBook'),_r=ebReading();_b.innerHTML='<option value="-1">（娘が一覧から選ぶ）</option>'+EB_BOOKS.map(function(b,i){return '<option value="'+i+'">'+b[0]+'（'+ebPages(i)+'ページ・'+ebDays(i)+'日）</option>';}).join('');_b.value=String(_r);ebPick();var _o=ebOpen()[0];document.getElementById('d_ebDay').value=String(_o?_o.d:_e.d);document.getElementById('d_ebOn').checked=!!_e.on;document.getElementById('d_dnOn').checked=!!dnS().on;document.getElementById('d_msOn').checked=!!msS().on;document.getElementById('d_lbOn').checked=!!lbS().on;document.getElementById('d_kijOn').checked=!!kijS().on;document.getElementById('d_kijLv').value=String(kijS().lv);document.getElementById('d_ebDoneList').innerHTML=EB_BOOKS.map(function(b,i){return '<label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="d_ebDone'+i+'" style="width:auto"'+(_e.done[i]?' checked':'')+'> '+b[0]+'</label>';}).join('');}catch(e){}try{var _t=tkgS();document.getElementById('d_tkgOn').checked=!!_t.on;document.getElementById('d_tkgList').value=_t.list.join('\n');var _ms=document.getElementById('d_mpMS');if(_ms)_ms.innerHTML=mpStartOpts('m');}catch(e){}try{var _k=phwS().kz,_s=document.getElementById('d_kzNext');_s.innerHTML=KZ_T.map(function(t,i){return '<option value="'+i+'">'+kzName(i)+'</option>';}).join('');_s.value=String(Math.min(_k.ng,KZ_T.length-1));document.getElementById('d_kzOn').checked=!!_k.on;document.getElementById('d_kzBook').value=_k.book||'';document.getElementById('d_kzN').value=String(_k.n||2);}catch(e){}try{var _p=phwS();document.getElementById('d_phwOn').checked=!!_p.on;document.getElementById('d_phwBook').value=_p.book||'';var _q=phwPg(_p.ng);document.getElementById('d_phwKai').value=_q.k;document.getElementById('d_phwHalf').value=String(_q.i);document.getElementById('d_phwMax').value=_p.max||20;}catch(e){}try{var _cd=document.getElementById('d_clDate');_cd.value=yesterday();_cd.max=yesterday();document.getElementById('d_clLv').value=String(clLevel(yesterday()));_cd.onchange=function(){document.getElementById('d_clLv').value=String(clLevel(_cd.value));};}catch(e){}
   document.getElementById('d_meName').value=S.me.name;document.getElementById('d_meEmoji').value=S.me.emoji;
   document.getElementById('d_paName').value=S.pa.name;document.getElementById('d_paEmoji').value=S.pa.emoji;
   document.getElementById('d_fixed').value=S.cfg.fixed.join('\n');
@@ -4422,13 +4549,13 @@ function restoreAuto(){var b;try{b=JSON.parse(localStorage.getItem('qb_backup')|
 function restoreUndo(){var u;try{u=JSON.parse(localStorage.getItem('qb_undo')||'null');}catch(e){}if(!u||!u.s){alert('取り消せる操作がありません');return;}if(!confirm('直前の状態（'+_fmtTs(u.t)+'）に戻します。よろしいですか？'))return;if(restoreFrom(u.s)){alert('直前の状態に戻しました');dadClose();}}
 
 /* ---- two-device sync (Firebase Realtime DB) ---- */
-function snapshotState(){return {me:S.me,pa:S.pa,cfg:S.cfg,season:S.season,day:S.day,prog:S.prog,rewards:S.rewards,history:S.history,photoDays:S.photoDays,reactions:S.reactions,papaHistory:S.papaHistory,homework:S.homework,phw:S.phw,bank:S.bank,hwAllSig:S.hwAllSig,bonusLog:S.bonusLog,clog:S.clog,clp:S.clp,kj:S.kj,rd:S.rd,cday:S.cday,kse:S.kse,cfgVer:S.cfgVer,gd:S.gd,ksPa:S.ksPa,tkg:S.tkg,dbg:S.dbg,clman:S.clman,clt:S.clt,dn:S.dn,esy:S.esy,lb:S.lb,mem:S.mem,ntlog:S.ntlog,ky:S.ky,ms:S.ms};}
+function snapshotState(){return {me:S.me,pa:S.pa,cfg:S.cfg,season:S.season,day:S.day,prog:S.prog,rewards:S.rewards,history:S.history,photoDays:S.photoDays,reactions:S.reactions,papaHistory:S.papaHistory,homework:S.homework,phw:S.phw,bank:S.bank,hwAllSig:S.hwAllSig,bonusLog:S.bonusLog,clog:S.clog,clp:S.clp,kj:S.kj,rd:S.rd,cday:S.cday,kse:S.kse,cfgVer:S.cfgVer,gd:S.gd,ksPa:S.ksPa,tkg:S.tkg,dbg:S.dbg,clman:S.clman,clt:S.clt,dn:S.dn,esy:S.esy,lb:S.lb,mem:S.mem,ntlog:S.ntlog,ky:S.ky,ms:S.ms,kij:S.kij};}
 /* 2026-11-22：同期の巻き戻し対策。
    以前は「最後に送った端末の状態で全部上書き」だったので、しばらく通信が切れていた端末（古い状態のまま）が
    日付が変わった時などに自動で送信すると、ほかの端末の新しい記録（パパの宿題のOKなど）が消えていた。
    いまは「前回そろった状態（base）」と「サーバーの今」と「この端末の今」をくらべ、変わった所だけを合わせて送る（3方向マージ）。
    送信はトランザクション（サーバーの最新を見てから書く仕組み）で行うので、古い状態で上書きできない。 */
-var SKEYS=['me','pa','cfg','season','day','prog','rewards','history','photoDays','reactions','papaHistory','homework','phw','bank','hwAllSig','bonusLog','clog','clp','kj','rd','cday','kse','cfgVer','gd','ksPa','tkg','dbg','clman','clt','dn','esy','lb','mem','ntlog','ky','ms'];
+var SKEYS=['me','pa','cfg','season','day','prog','rewards','history','photoDays','reactions','papaHistory','homework','phw','bank','hwAllSig','bonusLog','clog','clp','kj','rd','cday','kse','cfgVer','gd','ksPa','tkg','dbg','clman','clt','dn','esy','lb','mem','ntlog','ky','ms','kij'];
 function _sEmp(x){return x===undefined||x===null||(typeof x==='object'&&(Array.isArray(x)?x.length===0:Object.keys(x).length===0));}
 function _sObj(x){return !!x&&typeof x==='object'&&!Array.isArray(x);}
 function _sEq(a,b){if(a===b)return true;if(_sEmp(a)&&_sEmp(b))return true;if(!a||!b||typeof a!=='object'||typeof b!=='object')return false;
