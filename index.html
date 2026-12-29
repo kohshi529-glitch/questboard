@@ -1332,7 +1332,7 @@ function xpFix1(){if(!S||!S.pa||S.pa.xfx1)return;S.pa.xfx1=1;if((+S.pa.xp||0)>22
 function xpFix2(){if(!S||!S.pa||S.pa.xfx2)return;S.pa.xfx2=1;if((+S.pa.xp||0)<320)S.pa.xp=320;}
 /* 漢字テストの直しの記録 t.fx は {番号:{…}} の形。同期（Firebase）は番号のキーを配列に変えて すき間に null を入れることがある → null を取りのぞいて元の形にもどす（2026-12-05） */
 function kjFxClean(){try{((S.kj&&S.kj.tests)||[]).forEach(function(t){if(!t||!t.fx)return;var f=t.fx,o={},ch=Array.isArray(f);Object.keys(f).forEach(function(i){if(f[i]&&typeof f[i]==='object')o[i]=f[i];else ch=true;});if(ch)t.fx=o;});}catch(e){}}
-function normalize(){try{xpFix1();xpFix2();}catch(e){}kjFxClean();S.day=S.day||{date:'',picks:[],me:{},pa:{}};S.day.me=S.day.me||{};S.day.pa=S.day.pa||{};S.day.picks=S.day.picks||[];S.rewards=(S.rewards||[]).map(function(x){if(typeof x==='string'){var _i=x.indexOf('：');return {n:_i>=0?x.slice(_i+1):x,w:_i>=0?x.slice(0,_i):'',u:false,d:''};}return x||{n:'',w:'',u:false,d:''};});S.history=S.history||{};S.photoDays=S.photoDays||{};S.reactions=S.reactions||{};S.papaHistory=S.papaHistory||{};S.homework=(S.homework||[]).map(function(x){if(typeof x==='string')return{t:x,done:false};x=x||{};var o={t:x.t||'',done:!!x.done};o.st=x.st||(x.done?'ok':'');if(x.ph)o.ph=x.ph;if(x.okDate)o.okDate=x.okDate;if(x.note)o.note=x.note;if(x.at)o.at=x.at;if(x.nt!==undefined)o.nt=x.nt;return o;}).filter(function(h){return h.t;});S.prog=S.prog||{lastClear:'',streak:0,best:0,clears:0,freeze:0,gacha:0};S.season=S.season||{reward:'',startClears:0};if(S.season.done===undefined)S.season.done=false;S.cfg=S.cfg||{};S.cfg.fixed=S.cfg.fixed||[];S.cfg.choice=S.cfg.choice||[];S.cfg.pa=S.cfg.pa||[];S.cfg.rewards=S.cfg.rewards||[];S.cfg.gacha=S.cfg.gacha||[];if(S.cfg.pin===undefined)S.cfg.pin='5555';if(!S.cfg.pin5555){S.cfg.pin5555=1;S.cfg.pin='5555';}if(S.cfg.count===undefined)S.cfg.count=2;if(S.cfg.goal===undefined)S.cfg.goal=14;if(S.cfg.passPct===undefined)S.cfg.passPct=50;if(S.cfg.passMin===undefined)S.cfg.passMin=10;if(S.cfg.clVer!==1){S.cfg.clVer=1;S.cfg.passPct=50;S.cfg.newMin=10;S.cfg.calcDiff=0;}if(S.cfg.newMin===undefined)S.cfg.newMin=10;if(S.cfg.calcDiff===undefined)S.cfg.calcDiff=0;if(S.cfg.bonusOn===undefined)S.cfg.bonusOn=1;if(S.cfg.bonusPer===undefined)S.cfg.bonusPer=10;if(S.cfg.bonusAll===undefined)S.cfg.bonusAll=10;if(S.cfg.ntfyTopic===undefined)S.cfg.ntfyTopic='';if(S.cfg.hwVer!==1){S.cfg.hwVer=1;S.cfg.bonusPer=5;S.cfg.hwPer=10;S.cfg.hwAll=20;S.cfg.hwChunk=2;}if(S.cfg.hwPer===undefined)S.cfg.hwPer=10;if(S.cfg.hwAll===undefined)S.cfg.hwAll=20;if(S.cfg.hwChunk===undefined)S.cfg.hwChunk=2;if(S.cfg.newMinJ===undefined)S.cfg.newMinJ=14;if(S.cfg.pbPer===undefined)S.cfg.pbPer=5;if(S.cfg.taskPer===undefined)S.cfg.taskPer=10;if(!S.cfg.flsc){try{var _f=(localStorage.getItem('qb_flsc')||'').trim();if(_f)S.cfg.flsc=_f;}catch(e){}}if(S.cfg.kanjiPer===undefined)S.cfg.kanjiPer=1;if(S.cfg.kanjiAll===undefined)S.cfg.kanjiAll=5;S.hwAllSig=S.hwAllSig||'';S.bonusLog=S.bonusLog||{};S.clog=S.clog||{};S.clp=S.clp||{};S.kj=S.kj||{};S.kj.tests=S.kj.tests||[];S.kj.prog=S.kj.prog||{};S.cday=S.cday||{};rdS();if(S.cfg.readMin===undefined)S.cfg.readMin=10;if(!S.cfg.fix1113){S.cfg.fix1113=1;if((+S.clog['2026-11-13']||0)<2)S.clog['2026-11-13']=2;}if(!S.cfg.fix1113b){S.cfg.fix1113b=1;if((+S.clog['2026-11-13']||0)<3){S.clog['2026-11-13']=3;if(!S.clp['2026-11-13'])S.clp['2026-11-13']={h0:0,n:1};}}if(S.me&&S.me.lvReset!=='1115'){S.me.lvReset='1115';var _aw=(S.day&&S.day.date===today()&&S.day.dtxp)?Object.keys(S.day.dtxp).length:0;S.me.xp=100+_aw*10;}if(S.pa&&S.pa.lvReset!=='1115'){S.pa.lvReset='1115';S.pa.xp=100;}if(!S.cfg.tp10){S.cfg.tp10=1;S.cfg.taskPer=10;}if(!S.cfg.dtMode){S.cfg.dtMode=1;S.cfg.count=0;S.cfg.fixed=[];}if(!S.cfg.pmFix){S.cfg.pmFix=1;var _ph=S.papaHistory||{};Object.keys(_ph).forEach(function(k){var v=String(_ph[k]||'').replace(/m/g,'');if(v)_ph[k]=v;else delete _ph[k];});}if(!S.cfg.kjU1){S.cfg.kjU1=1;S.kj=S.kj||{};S.kj.ud=S.kj.ud||{};if(!S.kj.ud[0])S.kj.ud[0]='2026-11-15';}if(S.cfg.ntfyTopic)ntfyCache(S.cfg.ntfyTopic);}
+function normalize(){try{xpFix1();xpFix2();lvcInit();xpLogTick();}catch(e){}kjFxClean();S.day=S.day||{date:'',picks:[],me:{},pa:{}};S.day.me=S.day.me||{};S.day.pa=S.day.pa||{};S.day.picks=S.day.picks||[];S.rewards=(S.rewards||[]).map(function(x){if(typeof x==='string'){var _i=x.indexOf('：');return {n:_i>=0?x.slice(_i+1):x,w:_i>=0?x.slice(0,_i):'',u:false,d:''};}return x||{n:'',w:'',u:false,d:''};});S.history=S.history||{};S.photoDays=S.photoDays||{};S.reactions=S.reactions||{};S.papaHistory=S.papaHistory||{};S.homework=(S.homework||[]).map(function(x){if(typeof x==='string')return{t:x,done:false};x=x||{};var o={t:x.t||'',done:!!x.done};o.st=x.st||(x.done?'ok':'');if(x.ph)o.ph=x.ph;if(x.okDate)o.okDate=x.okDate;if(x.note)o.note=x.note;if(x.at)o.at=x.at;if(x.nt!==undefined)o.nt=x.nt;return o;}).filter(function(h){return h.t;});S.prog=S.prog||{lastClear:'',streak:0,best:0,clears:0,freeze:0,gacha:0};S.season=S.season||{reward:'',startClears:0};if(S.season.done===undefined)S.season.done=false;S.cfg=S.cfg||{};S.cfg.fixed=S.cfg.fixed||[];S.cfg.choice=S.cfg.choice||[];S.cfg.pa=S.cfg.pa||[];S.cfg.rewards=S.cfg.rewards||[];S.cfg.gacha=S.cfg.gacha||[];if(S.cfg.pin===undefined)S.cfg.pin='5555';if(!S.cfg.pin5555){S.cfg.pin5555=1;S.cfg.pin='5555';}if(S.cfg.count===undefined)S.cfg.count=2;if(S.cfg.goal===undefined)S.cfg.goal=14;if(S.cfg.passPct===undefined)S.cfg.passPct=50;if(S.cfg.passMin===undefined)S.cfg.passMin=10;if(S.cfg.clVer!==1){S.cfg.clVer=1;S.cfg.passPct=50;S.cfg.newMin=10;S.cfg.calcDiff=0;}if(S.cfg.newMin===undefined)S.cfg.newMin=10;if(S.cfg.calcDiff===undefined)S.cfg.calcDiff=0;if(S.cfg.bonusOn===undefined)S.cfg.bonusOn=1;if(S.cfg.bonusPer===undefined)S.cfg.bonusPer=10;if(S.cfg.bonusAll===undefined)S.cfg.bonusAll=10;if(S.cfg.ntfyTopic===undefined)S.cfg.ntfyTopic='';if(S.cfg.hwVer!==1){S.cfg.hwVer=1;S.cfg.bonusPer=5;S.cfg.hwPer=10;S.cfg.hwAll=20;S.cfg.hwChunk=2;}if(S.cfg.hwPer===undefined)S.cfg.hwPer=10;if(S.cfg.hwAll===undefined)S.cfg.hwAll=20;if(S.cfg.hwChunk===undefined)S.cfg.hwChunk=2;if(S.cfg.newMinJ===undefined)S.cfg.newMinJ=14;if(S.cfg.pbPer===undefined)S.cfg.pbPer=5;if(S.cfg.taskPer===undefined)S.cfg.taskPer=10;if(!S.cfg.flsc){try{var _f=(localStorage.getItem('qb_flsc')||'').trim();if(_f)S.cfg.flsc=_f;}catch(e){}}if(S.cfg.kanjiPer===undefined)S.cfg.kanjiPer=1;if(S.cfg.kanjiAll===undefined)S.cfg.kanjiAll=5;S.hwAllSig=S.hwAllSig||'';S.bonusLog=S.bonusLog||{};S.clog=S.clog||{};S.clp=S.clp||{};S.kj=S.kj||{};S.kj.tests=S.kj.tests||[];S.kj.prog=S.kj.prog||{};S.cday=S.cday||{};rdS();if(S.cfg.readMin===undefined)S.cfg.readMin=10;if(!S.cfg.fix1113){S.cfg.fix1113=1;if((+S.clog['2026-11-13']||0)<2)S.clog['2026-11-13']=2;}if(!S.cfg.fix1113b){S.cfg.fix1113b=1;if((+S.clog['2026-11-13']||0)<3){S.clog['2026-11-13']=3;if(!S.clp['2026-11-13'])S.clp['2026-11-13']={h0:0,n:1};}}if(S.me&&S.me.lvReset!=='1115'){S.me.lvReset='1115';var _aw=(S.day&&S.day.date===today()&&S.day.dtxp)?Object.keys(S.day.dtxp).length:0;S.me.xp=100+_aw*10;}if(S.pa&&S.pa.lvReset!=='1115'){S.pa.lvReset='1115';S.pa.xp=100;}if(!S.cfg.tp10){S.cfg.tp10=1;S.cfg.taskPer=10;}if(!S.cfg.dtMode){S.cfg.dtMode=1;S.cfg.count=0;S.cfg.fixed=[];}if(!S.cfg.pmFix){S.cfg.pmFix=1;var _ph=S.papaHistory||{};Object.keys(_ph).forEach(function(k){var v=String(_ph[k]||'').replace(/m/g,'');if(v)_ph[k]=v;else delete _ph[k];});}if(!S.cfg.kjU1){S.cfg.kjU1=1;S.kj=S.kj||{};S.kj.ud=S.kj.ud||{};if(!S.kj.ud[0])S.kj.ud[0]='2026-11-15';}if(S.cfg.ntfyTopic)ntfyCache(S.cfg.ntfyTopic);}
 normalize();
 if(S.cfgVer!==CFGVER){S.cfg=def().cfg;S.cfgVer=CFGVER;save();}
 let DEVICE=localStorage.getItem('qb_device');if(!DEVICE){DEVICE='d'+Math.random().toString(36).slice(2,9);localStorage.setItem('qb_device',DEVICE);}
@@ -1398,9 +1398,9 @@ function onClear(){
 }
 function toggle(who,key){
   const rec=who==='me'?S.day.me:S.day.pa;const p=who==='me'?S.me:S.pa;
-  const before=lv(p.xp);
+  const before=lvP(p);
   if(rec[key]){rec[key]=false;p.xp=Math.max(0,p.xp-10);}else{rec[key]=true;p.xp+=10;sTick();}
-  const after=lv(p.xp);
+  const after=lvP(p);
   if(who==='pa')papaHistUpdate();
   const cleared=(who==='me'&&meAllDone()&&S.prog.lastClear!==today());
   if(cleared)onClear();
@@ -1943,8 +1943,8 @@ function dnWeek(){var d=dnS().d,t=new Date(today()+'T00:00:00'),w=(t.getDay()+6)
 var DN_XP=5,DN_XPMAX=4;
 function dnOkN(k){return ((dnS().d[k||today()])||[]).filter(function(x){return x&&x.ok;}).length;}
 function dnXpSync(){if(calcOwner()==='papa'||!S.me)return;var n=dnS(),td=today(),x=n.x=n.x||{},tgt=Math.min(DN_XPMAX,dnOkN(td))*DN_XP,aw=+x[td]||0;if(tgt===aw)return;
-  var before=lv(S.me.xp);S.me.xp=Math.max(0,S.me.xp+tgt-aw);x[td]=tgt;var ks=Object.keys(x).sort();while(ks.length>30)delete x[ks.shift()];save();maybeSync();
-  var after=lv(S.me.xp);if(after>before){try{heroLevelUp(before,after);}catch(e){}}}
+  var before=lvMe(S.me.xp);S.me.xp=Math.max(0,S.me.xp+tgt-aw);x[td]=tgt;var ks=Object.keys(x).sort();while(ks.length>30)delete x[ks.shift()];save();maybeSync();
+  var after=lvMe(S.me.xp);if(after>before){try{heroLevelUp(before,after);}catch(e){}}}
 function dnRowHTML(){if(!dnS().on)return '';var n=dnOkN(),g=Math.min(DN_XPMAX,n)*DN_XP;
   return '<div class="quest dt dn-row'+(n?' done':'')+'" onclick="tabGo(\'hw\')"><div class="chk">'+(n?'✓':'')+'</div><div>💃 ダンス（自分で決めたノルマ）<span class="dt-sub">'+(n?'今日 '+n+'こ できた → 経験値 +'+g+(n>=DN_XPMAX?'（今日の上限）':''):'セルフ宿題でノルマを決めて ✓ すると 1こ 経験値+'+DN_XP+'（1日'+DN_XPMAX+'こまで）')+'</span></div></div>';}
 /* ===== 📗 英語の長い本（しおり方式・2026-12-11）=====
@@ -1978,8 +1978,8 @@ function lbEssay(id){if(lbGot(id)<LB_MIN){alert('今日 '+LB_MIN+'ページ 読�
   if(it.st==='ok')return;phwTap(it.id);}
 /* 経験値：娘の端末だけで加算（ダンスと同じしくみ）。S.lb.x[日付]＝加算ずみの量 */
 function lbXpSync(){if(calcOwner()==='papa'||!S.me||!lbS().on)return;var l=lbS(),td=today(),tgt=lbOkBooks(td)*LB_XP,aw=+l.x[td]||0;if(tgt===aw)return;
-  var before=lv(S.me.xp);S.me.xp=Math.max(0,S.me.xp+tgt-aw);l.x[td]=tgt;var ks=Object.keys(l.x).sort();while(ks.length>30)delete l.x[ks.shift()];save();maybeSync();
-  var after=lv(S.me.xp);if(after>before){try{heroLevelUp(before,after);}catch(e){}}}
+  var before=lvMe(S.me.xp);S.me.xp=Math.max(0,S.me.xp+tgt-aw);l.x[td]=tgt;var ks=Object.keys(l.x).sort();while(ks.length>30)delete l.x[ks.shift()];save();maybeSync();
+  var after=lvMe(S.me.xp);if(after>before){try{heroLevelUp(before,after);}catch(e){}}}
 function lbRowHTML(){if(!lbS().on)return '';var n=lbOkBooks(),g=n*LB_XP,rd=LB_BOOKS.filter(function(b){return lbGot(b[0])>0;}).length;
   return '<div class="quest dt dn-row'+(n?' done':'')+'" onclick="tabGo(\'hw\')"><div class="chk">'+(n?'✓':'')+'</div><div>📗 英語の長い本（しおり）<span class="dt-sub">'+(n?'今日 '+n+'冊 '+LB_MIN+'ページ → 経験値 +'+g:(rd?'今日 読んでいるよ。1冊 '+LB_MIN+'ページで':'1冊 '+LB_MIN+'ページ読むと')+' 経験値 +'+LB_XP+'（本ごと）')+'</span></div></div>';}
 function lbHTML(isPapa,row){var l=lbS(),td=today();
@@ -2367,14 +2367,14 @@ function ruSync(){if(!S||!S.day||!S.day.pa)return;if(calcOwner()!=='papa')return
 /* 👧 娘の英単語・語彙：経験値を その都度 上乗せ（2026-11-28）。娘の端末だけが記録する（パパの端末と二重に足さないため）
    新しく覚えた語 1語ごとに +1（取り消すと −1）・検問に合格で 1回目 +5／2回目から1回ごとに +2 */
 function meStudySync(){if(!S||!S.day||!S.me)return;if(calcOwner()==='papa')return;if(SYNC.on&&!SYNC.astatReady)return;
-  var x=S.day.sx=S.day.sx||{},pct=+S.cfg.passPct||50,min=+S.cfg.passMin||10,before=lv(S.me.xp),gain=0,ch=false,msg=[];
+  var x=S.day.sx=S.day.sx||{},pct=+S.cfg.passPct||50,min=+S.cfg.passMin||10,before=lvMe(S.me.xp),gain=0,ch=false,msg=[];
   var L=xplGet(),lc=false;
   [['vocab','v','🔤 英単語'],['jvocab','j','📖 語彙']].forEach(function(a){var kw=a[1]+'w',kq=a[1]+'q',w=Math.max(0,qbNewToday(a[0])|0),hw=(L[kw]!=null)?+L[kw]:(+x[kw]||0);
     if(w!==hw){gain+=w-hw;ch=true;if(w>hw)msg.push(a[2]+' +'+(w-hw)+'語');}if(+x[kw]!==w){x[kw]=w;ch=true;}if(L[kw]!==w){L[kw]=w;lc=true;}
     var pn=qbPassN(a[0],pct,min),hq=Math.max(+x[kq]||0,+L[kq]||0);if(pn>hq){var g=0;for(var i=hq;i<pn;i++)g+=qbPassXp(i);gain+=g;hq=pn;ch=true;msg.push(a[2]+' 検問合格'+(pn>1?'（'+pn+'回目）':''));}
     if(hq&&(+x[kq]||0)!==hq){x[kq]=hq;ch=true;}if(hq&&(+L[kq]||0)!==hq){L[kq]=hq;lc=true;}});
   if(lc)xplSet(L);
-  if(!ch)return;S.me.xp=Math.max(0,S.me.xp+gain);var after=lv(S.me.xp);
+  if(!ch)return;S.me.xp=Math.max(0,S.me.xp+gain);var after=lvMe(S.me.xp);
   if(after>before){try{heroLevelUp(before,after);}catch(e){}}else if(gain>0&&msg.length){try{showCheer(msg.join('・')+'　経験値 +'+gain);}catch(e){}}
   save();try{maybeSync();}catch(e){}}
 function ruRefresh(){ruSync();try{meStudySync();}catch(e){}var el=document.getElementById('ruRow');if(el)el.innerHTML=ruRowHTML();renderRuCard();}
@@ -3464,7 +3464,7 @@ function kspS(){S.ksPa=S.ksPa||{};S.ksPa.gl=S.ksPa.gl||{};return S.ksPa;}
 var KSP_START='2026-11-28';
 function kspEarned(){var n=0,h=S.papaHistory||{};for(var d in h){if(h[d]&&d>=KSP_START)n++;}return n;}
 function kspLeft(){return Math.max(0,kspEarned()-Object.keys(kspS().gl).length);}
-function ksViewModelW(w){var pa=w==='pa',ti=heroTier(lv((pa?S.pa:S.me).xp),pa?HERO_PA:HERO),m=ksModelFor(w,ti);if(m)return m;var best=null;KS_MODELS.forEach(function(x){if(x.who===w&&x.ready!==false&&x.tier>ti&&(!best||x.tier<best.tier))best=x;});return best;}
+function ksViewModelW(w){var pa=w==='pa',ti=heroTier(lvP(pa?S.pa:S.me),pa?HERO_PA:HERO),m=ksModelFor(w,ti);if(m)return m;var best=null;KS_MODELS.forEach(function(x){if(x.who===w&&x.ready!==false&&x.tier>ti&&(!best||x.tier<best.tier))best=x;});return best;}
 function ksViewModel(){return ksViewModelW(_ksWho);}
 function ksGl(){if(ksIsPa())return kspS().gl;var k=kseS();k.gl=k.gl||{};return k.gl;}
 function ksUsed(){return Object.keys(ksGl()).length;}
@@ -3671,7 +3671,7 @@ function ksTabsHTML(PA){var T=KS_CAT.map(function(c){return [c.k,c.e,c.n];});
   var cols=T.length>7?Math.ceil(T.length/2):T.length;
   return '<div class="ks-tabs" style="--tc:'+cols+'">'+T.map(function(t){return '<button class="'+(_ksTab===t[0]?'on':'')+'" onclick="_ksTab=\''+t[0]+'\';ksOpenRender()">'+t[1]+'<span>'+t[2]+'</span></button>';}).join('')+'</div>';}
 function ksOpenRender(){var el=document.getElementById('ksBody');if(!el||document.getElementById('ksView').style.display!=='block')return;
-  var PA=ksIsPa(),HT=PA?HERO_PA:HERO,m=ksViewModel(),l=ksLook(),own=ksOwnSet(),LB=kseLeftBy(),ti=heroTier(lv((PA?S.pa:S.me).xp),HT),g=HT[m?m.tier:ti]||HT[0];
+  var PA=ksIsPa(),HT=PA?HERO_PA:HERO,m=ksViewModel(),l=ksLook(),own=ksOwnSet(),LB=kseLeftBy(),ti=heroTier(lvP(PA?S.pa:S.me),HT),g=HT[m?m.tier:ti]||HT[0];
   if(!m){el.innerHTML='<div class="ks-note">きせかえは じゅんび中だよ</div>';return;}
   var note=(m.tier>ti)?'<div class="ks-note">🔜 Lv.'+m.lv+'「'+m.cls+'」になると、ボードのアバターも この姿になるよ</div>':(m.tier<ti?'<div class="ks-note">✨ 「'+HT[ti].cls+'」のきせかえは じゅんび中。いまは「'+m.cls+'」のすがたで きせかえできるよ</div>':'');
   var GB=[['goods','🎁 グッズガチャ','ぼうし・うわぎ・ふく・くつ・色'],['bg','🏞️ 背景ガチャ','はいけい'],['face','😊 表情ガチャ','かお']];
@@ -4105,7 +4105,7 @@ function heroStats(){var k=qbChildK(),f=0,d;for(d in (k.hist||{}))f+=_num(k.hist
   var hwN=(S.homework||[]).filter(function(h){return h.st==='ok';}).length,pl=(S.phw&&S.phw.log)||{},pn=0;for(d in pl)pn+=(Array.isArray(pl[d])?pl[d].length:1);
   var hp=_num(S.prog&&S.prog.clears)*5+(hwN+pn)*3;
   return {atk:f*2+pb*5,mag:mag,def:def,hp:hp};}
-function heroPower(){var s=heroStats(),l=lv(S.me.xp),ti=heroTier(l);return Math.round((s.atk+s.mag+s.def+s.hp+50)*(1+l/10)+ti*100);}
+function heroPower(){var s=heroStats(),l=lvMe(S.me.xp),ti=heroTier(l);return Math.round((s.atk+s.mag+s.def+s.hp+50)*(1+l/10)+ti*100);}
 function heroPowerPa(){var l=lv(S.pa.xp),ti=heroTier(l,HERO_PA),days=Object.keys(S.papaHistory||{}).length;return Math.round((S.pa.xp*.3+days*3+10)*(1+l/20)+ti*20);}
 var _heroMiss={};
 function heroImg(src,px){if(_heroMiss[src])return '';return '<img class="hero-img" src="'+src+'" alt="" onload="this.parentNode.classList.add(\'img\')" onerror="_heroMiss[\''+src+'\']=1;this.remove()">';}
@@ -4115,10 +4115,10 @@ var HERO_W=144,HERO_ZMAX=2.6;
 function heroFit(){document.querySelectorAll('.avs .hero').forEach(function(h){var st=h.querySelector('.hero-st');if(!st)return;var w=h.clientWidth-8;if(w<=0)return;st.style.zoom=Math.max(1,Math.min(HERO_ZMAX,w/HERO_W)).toFixed(3);});}
 window.addEventListener('resize',function(){try{heroFit();}catch(e){}});
 function heroToggle(id){var e=document.getElementById(id||'heroBox');if(e)e.classList.toggle('open');}
-function heroHTML(who){var pa=who==='pa',P=pa?S.pa:S.me,T=pa?HERO_PA:HERO,l=lv(P.xp),ti=heroTier(l,T),g=T[ti],nx=T[ti+1],pw=pa?heroPowerPa():heroPower(),id=pa?'heroBoxPa':'heroBox';
-  var sub=heroSub(l,T),need=lvStart(l+1)-P.xp,fast=(l>=2&&l<LV_FAST_TOP);
+function heroHTML(who){var pa=who==='pa',P=pa?S.pa:S.me,T=pa?HERO_PA:HERO,l=lvP(P),ti=heroTier(l,T),g=T[ti],nx=T[ti+1],pw=pa?heroPowerPa():heroPower(),id=pa?'heroBoxPa':'heroBox';
+  var sub=heroSub(l,T),need=lvStartP(P,l+1)-P.xp,fast=(l>=2&&l<LV_FAST_TOP);
   var nxt=(nx&&l+1>=nx.min)?('あと '+need+' 経験値で 昇格！ '+nx.w+' '+nx.wn+'・「'+nx.cls+'」'):('あと '+need+' 経験値で 「'+g.cls+' '+heroRank(sub+1)+'」'+(nx?'（'+heroRank(3)+'の次は昇格）':''));
-  var pct=Math.max(0,Math.min(100,Math.round((P.xp-lvStart(l))/(lvStart(l+1)-lvStart(l))*100)));
+  var pct=Math.max(0,Math.min(100,Math.round((P.xp-lvStartP(P,l))/(lvStartP(P,l+1)-lvStartP(P,l))*100)));
   if(fast)nxt='🚀 急成長モード（Lv.'+LV_FAST_TOP+'まで がんばり3つで1レベル）<br>'+nxt;
   var ped=['#c98b5a','#c0c7d1','#f2c94c','#9be7f5'][Math.min(3,sub-1)],pedName=['銅','銀','金','宝石'][Math.min(3,sub-1)];
   var SPK=[[10,18],[88,22],[18,64],[84,60],[50,4],[6,42],[94,44]],spk='';if(!pa){for(var q=0;q<Math.min(7,sub*2+(sub>3?1:0));q++)spk+='<i class="hero-spk" style="left:'+SPK[q][0]+'%;top:'+SPK[q][1]+'%;animation-delay:'+(q*.27).toFixed(2)+'s">✦</i>';}
@@ -4138,9 +4138,9 @@ function dtRowsHTML(){var l=dtList(),av=l.filter(function(x){return x.av;}),dn=a
     return '<div class="quest dt'+(x.done?' done':'')+(x.av?'':' off')+'"><div class="chk">'+(x.done?'✓':'')+'</div><div>'+x.e+' '+x.n+'<span class="dt-sub">'+sub+'</span></div></div>';}).join('')+kijRowHTML()+dnRowHTML()+msRowHTML()+lbRowHTML();}
 /* がんばりタスク（毎日の3つ）の結果を、アバターの経験値（1つ +10）とシーズンのクリア（全部で1日クリア）に反映 */
 var _dtQuiet=false;
-function dtSync(){if(!S.season||!S.season.reward)return;var aw=S.day.dtxp=S.day.dtxp||{},ch=false,before=lv(S.me.xp);
+function dtSync(){if(!S.season||!S.season.reward)return;var aw=S.day.dtxp=S.day.dtxp||{},ch=false,before=lvMe(S.me.xp);
   dtList().forEach(function(x){var on=x.av&&x.done;if(on&&!aw[x.k]){aw[x.k]=1;S.me.xp+=10;ch=true;}else if(!on&&aw[x.k]){delete aw[x.k];S.me.xp=Math.max(0,S.me.xp-10);ch=true;}});
-  var quiet=calcOwner()==='papa',after=lv(S.me.xp);
+  var quiet=calcOwner()==='papa',after=lvMe(S.me.xp);
   if(dtAll()&&S.prog.lastClear!==today()){_dtQuiet=quiet;try{onClear();}finally{_dtQuiet=false;}ch=true;if(after>before&&!quiet&&heroTier(after)>heroTier(before))heroLevelUp(before,after);}
   else if(ch&&after>before&&!quiet){heroLevelUp(before,after);}
   if(ch){save();maybeSync();}}
@@ -4354,6 +4354,18 @@ function burst(n,big,ems){const N=n||26;const em=ems||(big?['🎉','🏆','⭐',
 const LV_FAST_TOP=6;
 function lvStart(l){return l<=2?(l-1)*100:(l<=LV_FAST_TOP?100+(l-2)*30:220+(l-LV_FAST_TOP)*100);}
 const lv=xp=>{xp=+xp||0;if(xp<100)return 1;if(xp<220)return 2+Math.floor((xp-100)/30);return LV_FAST_TOP+Math.floor((xp-220)/100);};
+/* ビカの レベル曲線 改定（2026-12-29 パパの決定：案B・すぐ・パパは そのまま）：Lv.22 から 次のレベルまでの経験値を 1レベルごとに +25（125、150、175…）、300 で 頭打ち。
+   もらえる経験値・3レベルで1段階は 変えない。切りかえた時の レベルを S.me.lvc に 1回だけ 記録し、それより上だけ 新しい計算（レベルが 下がらない）。
+   毎日の 経験値は S.me.xl={日付:その日の おわりの 経験値}（60日分）に 残し、あとで 進み方を 見直す */
+var XP_GROW_FROM=22;
+function lvNeedMe(l){return l>=XP_GROW_FROM?Math.min(300,100+25*(l-XP_GROW_FROM+1)):(lvStart(l+1)-lvStart(l));}
+function lvcMe(){return (S&&S.me&&+S.me.lvc)||0;}
+function lvStartMe(l){var a=lvcMe();if(!a||l<=a)return lvStart(l);var s=lvStart(a);for(var k=a;k<l;k++)s+=lvNeedMe(k);return s;}
+function lvMe(xp){xp=+xp||0;var a=lvcMe();if(!a||xp<lvStart(a))return lv(xp);var L=a,s=lvStart(a);while(L<999&&xp>=s+lvNeedMe(L)){s+=lvNeedMe(L);L++;}return L;}
+function lvP(P){return (P&&S&&P===S.me)?lvMe(P.xp):lv(P&&P.xp);}
+function lvStartP(P,l){return (P&&S&&P===S.me)?lvStartMe(l):lvStart(l);}
+function lvcInit(){if(S&&S.me&&!S.me.lvc)S.me.lvc=Math.max(XP_GROW_FROM,lvMe(S.me.xp));}
+function xpLogTick(){try{if(!S||!S.me)return;var x=S.me.xl=S.me.xl||{},td=today(),v=+S.me.xp||0;if(x[td]!==v){x[td]=v;var ks=Object.keys(x).sort();while(ks.length>60)delete x[ks.shift()];}}catch(e){}}
 function frameClass(level){return 'flvl-'+Math.min(10,Math.max(1,level));}
 function frameOrn(level){var t=Math.min(10,level),o='';var topE=t>=9?'🌟':'⭐',botE=t>=9?'💎':'✨';if(t>=3)o+='<span class="orn tl">'+topE+'</span><span class="orn tr">'+topE+'</span>';if(t>=6)o+='<span class="orn bl">'+botE+'</span><span class="orn br">'+botE+'</span>';if(t>=7)o+='<span class="orn crown">👑</span>';return o;}
 function calHTML(){
@@ -4369,7 +4381,7 @@ var CAR='<svg viewBox="0 0 24 24" width="11" height="11" fill="#fff" style="disp
 var CAPY_BASE='<ellipse cx="18" cy="31" rx="6.5" ry="7" fill="#b5875a" stroke="#6b4a2e" stroke-width="2.5"/><ellipse cx="46" cy="31" rx="6.5" ry="7" fill="#b5875a" stroke="#6b4a2e" stroke-width="2.5"/><path d="M14 42 C14 31 22 27 32 27 C42 27 50 31 50 42 C52 48 53 53 50 59 C46 68 39 71 32 71 C25 71 18 68 14 59 C11 53 12 48 14 42 Z" fill="#c99a68" stroke="#6b4a2e" stroke-width="2.5"/><ellipse cx="32" cy="60" rx="12" ry="9" fill="#bd9260"/><ellipse cx="15" cy="55" rx="4" ry="2.6" fill="#eaa0a0" opacity="0.75"/><ellipse cx="49" cy="55" rx="4" ry="2.6" fill="#eaa0a0" opacity="0.75"/><circle cx="23" cy="46" r="3.2" fill="#2f2318"/><circle cx="41" cy="46" r="3.2" fill="#2f2318"/><circle cx="24" cy="44.9" r="0.9" fill="#fff"/><circle cx="42" cy="44.9" r="0.9" fill="#fff"/><ellipse cx="28.5" cy="57.5" rx="1.6" ry="1.1" fill="#5a3d25"/><ellipse cx="35.5" cy="57.5" rx="1.6" ry="1.1" fill="#5a3d25"/><path d="M32 59 L32 63 M32 63 Q29.5 65.5 27.5 67.5 M32 63 Q34.5 65.5 36.5 67.5" stroke="#5a3d25" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
 var CAPY_ACC=['','<path d="M32 8 C20 10 16 22 25 26 C31 28 44 25 46 15 C47 9 40 6 32 8 Z" fill="#7bbf5a" stroke="#4e8f3a" stroke-width="2"/><path d="M27 24 L42 12" stroke="#4e8f3a" stroke-width="1.4" fill="none"/>','<path d="M32 6 l2.7 6.2 6.8 .5 -5.2 4.4 1.7 6.7 -6-3.5 -6 3.5 1.7-6.7 -5.2-4.4 6.8-.5 z" fill="#ffcf4d" stroke="#e0a800" stroke-width="1.4" stroke-linejoin="round"/>','<path d="M24 13 L32 20 L24 27 Z" fill="#ff9bb3" stroke="#d76b88" stroke-width="1.6"/><path d="M40 13 L32 20 L40 27 Z" fill="#ff9bb3" stroke="#d76b88" stroke-width="1.6"/><circle cx="32" cy="20" r="3" fill="#ff7fa3" stroke="#d76b88" stroke-width="1.6"/>','<path d="M19 25 L21 11 L28 19 L32 9 L36 19 L43 11 L45 25 Z" fill="#ffd24d" stroke="#e0a800" stroke-width="1.8" stroke-linejoin="round"/>','<path d="M19 25 L21 11 L28 19 L32 9 L36 19 L43 11 L45 25 Z" fill="#ffd24d" stroke="#e0a800" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 15 l1.3 2.7 2.7 1.3 -2.7 1.3 -1.3 2.7 -1.3-2.7 -2.7-1.3 2.7-1.3 z" fill="#ffe98a"/><path d="M55 15 l1.3 2.7 2.7 1.3 -2.7 1.3 -1.3 2.7 -1.3-2.7 -2.7-1.3 2.7-1.3 z" fill="#ffe98a"/>'];
 function capySvg(tier){var t=Math.min(6,Math.max(1,tier|0));return '<svg viewBox="0 0 64 76" width="26" height="30" style="vertical-align:-9px;display:inline-block">'+CAPY_BASE+CAPY_ACC[t-1]+'</svg>';}
-function avatarHTML(p){if(p&&p.avatar)return '<img src="'+p.avatar+'" class="ava" alt="">';var s=p&&p.emoji;return (s==='🦫'||s==='capy'||s==='カピバラ')?capySvg(lv(p.xp)):('<span>'+(s||'')+'</span>');}
+function avatarHTML(p){if(p&&p.avatar)return '<img src="'+p.avatar+'" class="ava" alt="">';var s=p&&p.emoji;return (s==='🦫'||s==='capy'||s==='カピバラ')?capySvg(lvP(p)):('<span>'+(s||'')+'</span>');}
 function setAvatar(who,ev){var f=ev.target.files&&ev.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(e){var img=new Image();img.onload=function(){var sz=96,cv=document.createElement('canvas');cv.width=sz;cv.height=sz;var ctx=cv.getContext('2d'),m=Math.min(img.width,img.height),sx=(img.width-m)/2,sy=(img.height-m)/2;ctx.drawImage(img,sx,sy,m,m,0,0,sz,sz);var data;try{data=cv.toDataURL('image/jpeg',0.7);}catch(err){alert('画像を読み込めませんでした');return;}S[who].avatar=data;save();maybeSync();renderAvaPrev();render();};img.src=e.target.result;};rd.readAsDataURL(f);}
 function clearAvatar(who){delete S[who].avatar;save();maybeSync();renderAvaPrev();render();}
 function renderAvaPrev(){var me=document.getElementById('avaPrevMe'),pa=document.getElementById('avaPrevPa');if(me)me.innerHTML=S.me.avatar?('<img src="'+S.me.avatar+'" class="ava">'):'（なし）';if(pa)pa.innerHTML=S.pa.avatar?('<img src="'+S.pa.avatar+'" class="ava">'):'（なし）';}
