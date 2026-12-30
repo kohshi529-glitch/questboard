@@ -1370,7 +1370,7 @@ function defaultPicks(){
   return res;
 }
 function rollover(){
-  if(S.day.date!==today()){chFixApply();bankCarry(S.day.date);S.day={date:today(),picks:defaultPicks(),me:{},pa:{},seeded:true};return;}
+  if(S.day.date!==today()){try{papaHistKeep(S.day.date,S.day.pa);}catch(e){}chFixApply();bankCarry(S.day.date);S.day={date:today(),picks:defaultPicks(),me:{},pa:{},seeded:true};return;}
   if(!S.day.seeded&&(!S.day.picks||S.day.picks.length===0)){S.day.picks=defaultPicks();S.day.seeded=true;}
 }
 
@@ -1398,11 +1398,12 @@ function onClear(){
   else{celebrate();}
 }
 function toggle(who,key){
+  if(S.day.date!==today()){render();maybeSync();return;} /* 日付が変わったあとの 古い画面でのタップは、前の日に つけず 画面を 新しくする */
   const rec=who==='me'?S.day.me:S.day.pa;const p=who==='me'?S.me:S.pa;
   const before=lvP(p);
   if(rec[key]){rec[key]=false;p.xp=Math.max(0,p.xp-10);}else{rec[key]=true;p.xp+=10;sTick();}
   const after=lvP(p);
-  if(who==='pa')papaHistUpdate();
+  if(who==='pa')papaHistUpdate(1);
   const cleared=(who==='me'&&meAllDone()&&S.prog.lastClear!==today());
   if(cleared)onClear();
   else if(who==='me'&&after>before){var ot=Math.min(6,before),nt=Math.min(6,after);if(nt>ot){bigCelebrate('レベルアップ！ Lv.'+after+' ✨ フレームがグレードアップ！');}else{showCheer('レベルアップ！ Lv.'+after+' 🆙');sWin();burst();}}
@@ -2369,7 +2370,7 @@ function renderRuCard(){var el=document.getElementById('ruCard');if(!el)return;v
 /* 経験値を足した記録の控え（この端末だけ・その日だけ）。同期で S.day の記録が消えても、同じ分を二度足さない（2026-11-29） */
 function xplGet(){var L=null;try{L=JSON.parse(localStorage.getItem('qb_xpl')||'null');}catch(e){}if(!L||L.d!==today())L={d:today()};return L;}
 function xplSet(L){try{localStorage.setItem('qb_xpl',JSON.stringify(L));}catch(e){}}
-function ruSync(){if(!S||!S.day||!S.day.pa)return;if(calcOwner()!=='papa')return;var d=S.day.pa,r=ruStat(),ch=false;
+function ruSync(){if(!S||!S.day||!S.day.pa)return;rollover();if(calcOwner()!=='papa')return;var d=S.day.pa,r=ruStat(),ch=false;
   var L=xplGet(),lc=false;
   var w=Math.max(0,r.today|0),had=(L.ruw!=null)?+L.ruw:(+d.ruw||0);if(w!==had){S.pa.xp=Math.max(0,S.pa.xp+(w-had));ch=true;}if(+d.ruw!==w){d.ruw=w;ch=true;}if(L.ruw!==w){L.ruw=w;lc=true;}
   var c=ruCfg(),pn=qbPassN('ruvocab',c.pct,c.min);if(r.ok&&!pn)pn=1;var hq=Math.max(+d.ruq||0,+L.ruq||0);
@@ -2381,7 +2382,7 @@ function ruSync(){if(!S||!S.day||!S.day.pa)return;if(calcOwner()!=='papa')return
   if(ch){save();try{maybeSync();}catch(e){}}}
 /* 👧 娘の英単語・語彙：経験値を その都度 上乗せ（2026-11-28）。娘の端末だけが記録する（パパの端末と二重に足さないため）
    新しく覚えた語 1語ごとに +1（取り消すと −1）・検問に合格で 1回目 +5／2回目から1回ごとに +2 */
-function meStudySync(){if(!S||!S.day||!S.me)return;if(calcOwner()==='papa')return;if(SYNC.on&&!SYNC.astatReady)return;
+function meStudySync(){if(!S||!S.day||!S.me)return;rollover();if(calcOwner()==='papa')return;if(SYNC.on&&!SYNC.astatReady)return;
   var x=S.day.sx=S.day.sx||{},pct=+S.cfg.passPct||50,min=+S.cfg.passMin||10,before=lvMe(S.me.xp),gain=0,ch=false,msg=[];
   var L=xplGet(),lc=false;
   [['vocab','v','🔤 英単語'],['jvocab','j','📖 語彙']].forEach(function(a){var kw=a[1]+'w',kq=a[1]+'q',w=Math.max(0,qbNewToday(a[0])|0),hw=(L[kw]!=null)?+L[kw]:(+x[kw]||0);
@@ -2395,9 +2396,19 @@ function meStudySync(){if(!S||!S.day||!S.me)return;if(calcOwner()==='papa')retur
 function ruRefresh(){ruSync();try{meStudySync();}catch(e){}var el=document.getElementById('ruRow');if(el)el.innerHTML=ruRowHTML();renderRuCard();}
 window.addEventListener('focus',function(){try{ruRefresh();}catch(e){}});
 document.addEventListener('visibilitychange',function(){if(!document.hidden){try{ruRefresh();}catch(e){}}});
-function papaHistUpdate(){S.papaHistory=S.papaHistory||{};var td=today();var bee=S.cfg.pa.some(function(q,i){return S.day.pa['p'+i]&&/ビーモン/.test(q);});var car=S.cfg.pa.some(function(q,i){return S.day.pa['p'+i]&&/迎/.test(q);});
-  var ru=!!(S.day&&S.day.pa&&S.day.pa.ru);
-  var code=((bee&&car)?'bc':bee?'b':car?'c':'')+(ru?'r':''),cur=S.papaHistory[td]||'';if(code===cur)return false;if(code)S.papaHistory[td]=code;else delete S.papaHistory[td];return true;}
+/* パパのカレンダーの記録：b=ビーモン・c=送り迎え・r=ロシア語。消すのは パパが ✓を外したとき（off=1）だけ。表示のたびに 消すことは しない（2026-12-30） */
+function papaCode(pa){pa=pa||{};var on=function(re){return S.cfg.pa.some(function(q,i){return pa['p'+i]&&re.test(q);});};return (on(/ビーモン/)?'b':'')+(on(/迎/)?'c':'')+(pa.ru?'r':'');}
+function papaHistKeep(d,pa){if(!d||!/^\d{4}-/.test(d))return false;S.papaHistory=S.papaHistory||{};var cur=String(S.papaHistory[d]||''),c=papaCode(pa),o=['b','c','r'].filter(function(k){return cur.indexOf(k)>=0||c.indexOf(k)>=0;}).join('');if(!o||o===cur)return false;S.papaHistory[d]=o;return true;}
+function papaHistUpdate(off){S.papaHistory=S.papaHistory||{};var td=today();if(!S.day||S.day.date!==td)return false;if(!off)return papaHistKeep(td,S.day.pa);
+  var code=papaCode(S.day.pa),cur=S.papaHistory[td]||'';if(code===cur)return false;if(code)S.papaHistory[td]=code;else delete S.papaHistory[td];return true;}
+/* ✏️ きのうまでの記録を なおす（パパの端末だけ。経験値は 変えない） */
+function phFix(d){if(calcOwner()!=='papa')return;d=d||yesterday();var c=String((S.papaHistory||{})[d]||''),td=today(),q="'"+d+"'",tc=papaCode(S.day.pa),nm=function(x){return (+x.slice(5,7))+'月'+(+x.slice(8))+'日';},p=new Date(d+'T00:00:00'),n=new Date(d+'T00:00:00');p.setDate(p.getDate()-1);n.setDate(n.getDate()+1);
+  kijShow('<div class="kij-top"><b>✏️ '+nm(d)+'の がんばり</b><button onclick="kijClose()">✕</button></div><div style="display:flex;gap:8px;margin-bottom:8px"><button class="btn gray" onclick="phFix(\''+dstr(p)+'\')">← 前の日</button><button class="btn gray"'+(dstr(n)>=td?' disabled style="opacity:.4"':'')+' onclick="phFix(\''+dstr(n)+'\')">次の日 →</button></div>'
+  +[['b','🍺 ビーモン'],['c','🚗 送り迎え'],['r','🇷🇺 ロシア語']].map(function(x){var on=c.indexOf(x[0])>=0;return '<button class="kij-ck'+(on?' on':'')+'" onclick="phFixSet('+q+',\''+x[0]+'\')">'+(on?'✅':'⬜')+' '+x[1]+'</button>';}).join('')
+  +(d===yesterday()&&tc?'<button class="btn" onclick="phMove()">今日の ✓ を きのうへ うつす</button>':'')+'<div class="kj-mini">なおしても 経験値は 変わりません</div>');}
+function phFixSet(d,k){if(calcOwner()!=='papa'||d>=today())return;var h=S.papaHistory=S.papaHistory||{},c=String(h[d]||''),o=['b','c','r'].filter(function(x){return (c.indexOf(x)>=0)!==(x===k);}).join('');if(o)h[d]=o;else delete h[d];save();maybeSync();render();phFix(d);}
+function phMove(){if(calcOwner()!=='papa')return;rollover();if(!confirm('今日の ✓ を きのうの記録に うつして、今日を 空にしますか？'))return;var pa=S.day.pa;papaHistKeep(yesterday(),pa);S.cfg.pa.forEach(function(q,i){delete pa['p'+i];});
+  if(pa.ru&&!ruDoneNow()){delete pa.ru;var L=xplGet();delete L.ru;xplSet(L);}papaHistUpdate(1);save();maybeSync();render();phFix(yesterday());}
 /* がんばりタスクの候補の整理（2026-11-15決定）：コミットライン・宿題と重なる候補を外す。次の日の切りかえで1回だけ */
 function chFixDup(q){return /計算ドリル/.test(q)||/漢字ドリル/.test(q)||(/読書/.test(q)&&/漢字/.test(q));}
 function chFixApply(){if(!S.cfg||S.cfg.chFix1)return;S.cfg.chFix1=1;var ch=S.cfg.choice||[],out=[];
@@ -4511,7 +4522,7 @@ function render(){
         <div class="calwrap">${rsafe('がんばりカレンダー',calHTML)}</div>${rsafe('浄化アイテム',function(){return (typeof gdPureCardHTML==='function')?gdPureCardHTML():'';})}
         <div class="legend"><span><i class="l-on"></i>👍ナイス</span><span><i class="l-star"></i>🌟パーフェクト</span><span><i class="l-rainbow"></i>🌈レインボー</span><span><i class="l-amethyst"></i>💜アメジスト</span><span><i class="l-god"></i>👑GOD</span><span><i class="l-uni"></i>🦄ユニコーン</span><span><i class="l-peg"></i>🪽ペガサス</span><span><i class="l-off"></i>お休み</span><span><i class="l-today"></i>今日</span><span>🦠カビの日</span><span>🧟ゾンビの日</span><span><i class="l-pu"></i>✨浄化ずみ</span><span>💃ダンスをした日</span></div>
         <div class="mini">この16日で ナイス ${histCount(1)}日（うち 🌟パーフェクト ${histCount(2)}日・🌈レインボー ${histCount(3)}日・💜アメジスト ${histCount(4)-histCount(5)}日・👑GOD ${histCount(5)-histCount(6)}日${histCount(6)-histCount(7)?'・🦄ユニコーン '+(histCount(6)-histCount(7))+'日':''}${histCount(7)?'・🪽ペガサス '+histCount(7)+'日':''}）${partySum()?'<br>🥳 パーティ 合計 '+partySum()+'回':''}</div></div>
-      <div class="card"><div style="font-weight:800;font-size:.95rem;text-align:center">${S.pa.emoji} ${S.pa.name}のがんばり</div><div class="calwrap">${rsafe('パパのカレンダー',papaCalHTML)}</div><div class="mini">連続 ${papaStreak()}日 ／ この16日で ${papaCount()}日</div><div class="mini" style="margin-top:2px;display:flex;gap:12px;justify-content:center;align-items:center"><span><b style="color:var(--coral)">b</b>＝ビーモン</span><span style="display:inline-flex;align-items:center;gap:3px"><span style="background:var(--coral);border-radius:3px;padding:1px 3px;display:inline-flex">${CAR}</span>＝送迎</span><span><b class="ru-g" style="color:#2f5fb3">Р</b>＝ロシア語</span></div></div>
+      <div class="card"><div style="font-weight:800;font-size:.95rem;text-align:center">${S.pa.emoji} ${S.pa.name}のがんばり</div><div class="calwrap">${rsafe('パパのカレンダー',papaCalHTML)}</div>${calcOwner()==='papa'?'<button class="kij-lk" onclick="phFix()">✏️ きのうまでの記録を なおす</button>':''}<div class="mini">連続 ${papaStreak()}日 ／ この16日で ${papaCount()}日</div><div class="mini" style="margin-top:2px;display:flex;gap:12px;justify-content:center;align-items:center"><span><b style="color:var(--coral)">b</b>＝ビーモン</span><span style="display:inline-flex;align-items:center;gap:3px"><span style="background:var(--coral);border-radius:3px;padding:1px 3px;display:inline-flex">${CAR}</span>＝送迎</span><span><b class="ru-g" style="color:#2f5fb3">Р</b>＝ロシア語</span></div></div>
       <div class="card" style="text-align:center"><div style="font-weight:800;font-size:.95rem">📸 今日の記録</div>${loadPhotos()[today()]?('<img src="'+loadPhotos()[today()]+'" style="max-width:100%;border-radius:10px;margin-top:8px" onclick="viewPhoto(\''+today()+'\')">'):'<div class="mini">音読動画やドリルの写真を残そう</div>'}<div><label class="btn gray" style="display:inline-block;width:auto;padding:10px 14px;margin-top:8px">📷 写真を選ぶ<input type="file" accept="image/*" style="display:none" onchange="addPhoto(event)"></label></div></div>`;
   }
   }catch(e){rsafeErr('ホーム',e);}
@@ -4628,7 +4639,10 @@ function m3(b,r,l){
   return r;}
 /* 日付が変わった直後の端末は S.day を空で作り直す。そのまま3方向マージすると、前日と同じ値の今日の記録（✓・語数・合格回数）が「消した」扱いになり、
    経験値を足した記録だけが消えて、もう一度足されてしまう（2026-11-29 修正）。基準が前日・こちらとサーバが今日のときは、今日の記録を足し合わせる */
-function m3S(b,r,l){try{if(_sObj(b)&&_sObj(r)&&_sObj(l)&&_sObj(b.day)&&_sObj(r.day)&&_sObj(l.day)&&r.day.date===l.day.date&&b.day.date!==l.day.date){var o={},k;for(k in b)o[k]=b[k];o.day={date:l.day.date};b=o;}}catch(e){}return m3(b,r,l);}
+/* 2026-12-30：こちらとサーバで 日付が ちがうときは、項目ごとに 混ぜずに 新しい日の記録を まるごと使う（前の日の ✓・ボーナス・宿題OKの数が 今日に まざるのを 防ぐ）。受信のときも これを使う */
+function m3S(b,r,l){try{if(_sObj(r)&&_sObj(l)&&_sObj(r.day)&&_sObj(l.day)&&r.day.date&&l.day.date){var cp=function(x){var o={},k;for(k in (x||{}))o[k]=x[k];return o;};
+  if(r.day.date!==l.day.date){var w=r.day.date>l.day.date?r.day:l.day;b=cp(b);r=cp(r);l=cp(l);b.day=w;r.day=w;l.day=w;}
+  else if(_sObj(b)&&_sObj(b.day)&&b.day.date!==l.day.date){b=cp(b);b.day={date:l.day.date};}}}catch(e){}return m3(b,r,l);}
 function _sSt(x){var o={};if(x)SKEYS.forEach(function(k){if(x[k]!==undefined)o[k]=x[k];});return o;}
 function _sCp(x){return x==null?x:JSON.parse(JSON.stringify(x));}
 function _sRv(x){return x?((x._rev||0)+':'+(x.updatedAt||0)):'';}
@@ -4683,7 +4697,7 @@ function initSync(){
       if(SYNC.busy&&r.updatedBy===DEVICE)return; /* 自分の送信の結果。送信完了の処理にまかせる */
       if(SYNC.base&&_sRv(r)===_sRv(SYNC.base)){syncStatus('同期中 ✓');maybeSync();return;}
       var old=(SYNC.base&&SYNC.base._rev&&!r._rev)?r.updatedBy:'';
-      var loc=_sLoc(),m=SYNC.base?m3(_sSt(SYNC.base),_sSt(r),loc):_sSt(r);
+      var loc=_sLoc(),m=SYNC.base?m3S(_sSt(SYNC.base),_sSt(r),loc):_sSt(r);
       sBaseSet(r);
       var mig=sApply(m);
       SYNC.lastSent=(mig||!_sEq(m,_sSt(r)))?'':JSON.stringify(snapshotState());
