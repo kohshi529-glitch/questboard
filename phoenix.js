@@ -1,6 +1,6 @@
 /* 🔥 フェニックス（2026-12-31〜）：コミットライン最上位の 演出。
    作り：絵3まい（front＝正面で つばさを 広げた／top＝背中がわから見て つばさを 広げた／rest＝とまっている 横向き）を、WebGL の あみ目に はって なめらかに 曲げて 動かす。
-   絵が まだ ない間（IMG が 空）は、下の pose() が 描いた オリジナルの 絵を かわりに 使う。Gemini の 絵が 届いたら IMG と META を 書きかえるだけ。
+   絵が 読めないときは、下の pose() が 描いた オリジナルの 絵を かわりに 使う。絵を かえるときは IMG と META と 切りぬき方を そろえる。
    Phx.show＝正面から 近づく→題→頭の上を こえる→飛び回る→右上に 着地／Phx.fly＝もう一度 飛び回る／Phx.rest＝着地した すがただけ／Phx.off＝しまう */
 (function(){
 var V=function(x,y,z){return [x,y,z];},add=function(a,b,k){k=k==null?1:k;return [a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];},dot=function(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];},
@@ -69,9 +69,10 @@ function pose(ctx,o){init();var F=nrm(o.F),U0=o.U||V(0,1,0);if(Math.abs(dot(F,U0
   L.sort(function(a,b){return a[0]-b[0];});L.forEach(function(q){q[1]();});return {tip:[P(add(V(0,0,0),V(-.2,.2,1.1))),P(V(-.2,.2,-1.1))],tail:P(V(-1.5,-.2,0))};}
 
 /* ===== 絵 ===== */
-var IMG={}; /* 例：{front:'./phx-front.png',top:'./phx-top.png',rest:'./phx-rest.png'} */
+var IMG={front:'./phx-front.webp',top:'./phx-top.webp',rest:'./phx-rest.webp'}; /* 2026-12-31 パパが Gemini で 作った絵 */
 /* 絵の 決まり（0〜1、絵の 高さ・はば に対する 割合）：sh＝かたの 高さ、tl＝しっぽの はじまり、bw＝からだの 半分の はば、tw＝しっぽの 半分の はば（どちらも 絵の 高さを 1 とする） */
-var META={front:{sh:.36,tl:.60,bw:.11,tw:.30},top:{sh:.30,tl:.50,bw:.09,tw:.24},rest:{sh:.3,tl:.52,bw:.1,tw:.5}};
+/* rest の fx・fy＝足の 右はし（はばに 対する）と 足の いちばん下：ここより 左上は しっぽと いっしょに ゆらさない */
+var META={front:{sh:.25,tl:.52,bw:.085,tw:.17},top:{sh:.27,tl:.52,bw:.075,tw:.20},rest:{sh:.3,tl:.53,bw:.1,tw:.5,fx:.485,fy:.685}};
 var ART={},ready=false,waitq=[];
 function standIn(){var mkc=function(w,h,f){var c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));return c;};
   return {front:mkc(840,560,function(x){pose(x,{x:420,y:215,s:205,F:[0,.02,1],amp:0,wp:.85,t:1});}),top:mkc(840,620,function(x){pose(x,{x:420,y:190,s:205,F:[0,1,0],U:[0,.05,1],amp:0,wp:0,t:1});}),rest:mkc(420,440,function(x){pose(x,{x:215,y:165,s:175,F:[-.8,.12,.6],fold:1,t:1});})};}
@@ -113,7 +114,7 @@ function bird(o){var A=ART[o.k],M=META[o.k],as=aw(A)/ah(A),half=as/2,R=half-M.bw
   var F,U,Rt;if(top){var h=o.h,p=o.pt||0,cp=Math.cos(p);F=[Math.cos(h)*cp,Math.sin(h)*cp,Math.sin(p)];Rt=[Math.sin(h),-Math.cos(h),0];U=cross(Rt,F);var cr=Math.cos(o.ro||0),sr=Math.sin(o.ro||0),r2=[Rt[0]*cr+U[0]*sr,Rt[1]*cr+U[1]*sr,Rt[2]*cr+U[2]*sr],u2=[U[0]*cr-Rt[0]*sr,U[1]*cr-Rt[1]*sr,U[2]*cr-Rt[2]*sr];Rt=r2;U=u2;}
   else{var ca=Math.cos(o.ro||0),sa=Math.sin(o.ro||0);F=[-sa,ca,0];Rt=[ca,sa,0];U=[0,0,1];}
   var w=0;for(j=0;j<=NY;j++){var v=j/NY,Y=M.sh-v;for(i=0;i<=NX;i++){var X=(i/NX-.5)*as,sg=X<0?-1:1,ax=Math.abs(X),x,y,z=0,k=0,sd=1;
-      if(v>M.tl)k=1-sm((ax-M.tw)/.06);
+      if(v>M.tl)k=1-sm((ax-M.tw)/.06);if(rest&&v<M.fy&&i/NX<M.fx)k=0;
       if(rest){x=X;y=Y;}else if(top){x=sg*(Math.min(ax,M.bw)+CX[i]);y=Y;z=CZ[i];sd=1+.20*Math.sin(-CA[i])*(1);}
       else{var a=CA[i];x=sg*(Math.min(ax,M.bw)+CX[i]-Math.sin(a)*Y);y=CZ[i]+Math.cos(a)*Y;sd=1-.10*Math.abs(Math.sin(a));}
       if(k>0){var tx=RX[j]+Math.cos(RA[j])*X,ty=RY[j]+Math.sin(RA[j])*X;x+=(tx-x)*k;y+=(ty-y)*k;z*=1-k;}
@@ -122,7 +123,7 @@ function bird(o){var A=ART[o.k],M=META[o.k],as=aw(A)/ah(A),half=as/2,R=half-M.bw
   gl.bindTexture(gl.TEXTURE_2D,TEX[o.k]);gl.uniform1f(loc.a,o.al==null?1:o.al);gl.uniform1f(loc.m,0);gl.bufferData(gl.ARRAY_BUFFER,VB,gl.DYNAMIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibuf.b);gl.drawElements(gl.TRIANGLES,ibuf.n,gl.UNSIGNED_SHORT,0);return out;}
 
 /* ===== 飛ぶ道：大きな カーブだけで つなぎ、いつも 同じくらいの 速さで 進む ===== */
-var PW=124,PH=136,path=null;
+var PW=104,PH=182,path=null;
 function perch(){return {x:W0-PW*.5,y:PH*.5};}
 function mkPath(first){var q=perch(),a,r=function(){return (Math.random()-.5)*.07;};
   a=first?[[.44,1.10],[.47,.80]]:[[q.x/W0,q.y/H0],[.60,.20]];
@@ -157,7 +158,7 @@ function frame(now){raf=requestAnimationFrame(frame);if(!cv)return;var rd=(now-l
     else if(mode==='hover'&&T>=HOV){mode='over';T=0;}
     else if(mode==='over'&&T>=OVER){mode='fly';T=0;path=mkPath(true);roS=0;}
   }else if(mode==='fly'){var u=cl(T/FLY,0,1),d=path.T*run(u,first?.02:.10,.16),p=at(d),n=at(d+46),b=at(d-10),A=ART.top,pr=perch(),rb=restBox(),
-      cu=cl((n.h-b.h)*1.05,-1,1),ld=sm((u-.86)/.14),big=m*(.50+.13*Math.sin(u*17+.6)+.07*Math.sin(u*31)),s=big+(rb.h*1.12-big)*ld,f1=first?1:sm(u/.07);s=rb.h*1.05+(s-rb.h*1.05)*f1;
+      cu=cl((n.h-b.h)*1.05,-1,1),ld=sm((u-.86)/.14),big=m*(.58+.13*Math.sin(u*17+.6)+.07*Math.sin(u*31)),s=big+(rb.h*1.12-big)*ld,f1=first?1:sm(u/.07);s=rb.h*1.05+(s-rb.h*1.05)*f1;
     /* のぼるときは 力づよく、くだるときは つばさを ひろげて すべる */
     var cl1=Math.sin(p.h),wa=cl(.62+.5*cl1,.16,1)*(1-ld)+1.05*ld,k1=1-Math.exp(-dt*3.2);ampS+=(wa-ampS)*k1;roS+=(-cu*.72*(1-ld)-roS)*(1-Math.exp(-dt*5));ph+=dt*(4.6+4.2*ampS+3*ld);
     var bob=Math.sin(ph-.6)*s*.012*ampS;glows([[p.x,p.y,s*.5,.38]]);sparks(dt);
@@ -173,8 +174,8 @@ function busy(){return mode==='in'||mode==='hover'||mode==='over'||mode==='fly'|
 function start(md,c){if(busy())return false;mode='wait';cb=c||null;load(function(){cancelAnimationFrame(raf);unstage();stage();hidePet();document.body.classList.add('phx-pet');pt=[];first=md==='in';mode=md;ph=0;tt=0;T=0;fn=0;fs=0;acc=0;ampS=1;roS=0;if(md==='fly'){path=mkPath(false);var q=perch();spark(q.x,q.y,24,150,.8);}last=performance.now();raf=requestAnimationFrame(frame);});return true;}
 /* ===== 着地した すがた（さわると もう一度 飛ぶ） ===== */
 function drawPet(){if(!pet||document.hidden)return;var D=pet.width/PW,t=performance.now()/1000,A=ART.rest,M=META.rest,iw=aw(A),ih=ah(A),b=restBox(),x0=(PW-b.w)/2,y0=(PH-b.h)/2,br=1+Math.sin(t*1.9)*.012,N=44,yb=y0+b.h;pctx.setTransform(D,0,0,D,0,0);pctx.clearRect(0,0,PW,PH);
-  pctx.globalAlpha=.34+.08*Math.sin(t*1.9);pctx.drawImage(SP.glow,0,0,PW,PH);pctx.globalAlpha=1;var ty=M.tl,yt=yb-b.h*(1-ty)*br;pctx.drawImage(A,0,0,iw,ih*ty,x0,yb-b.h*br,b.w,b.h*ty*br+.5);
-  for(var i=0;i<N;i++){var u=(i+.5)/N,h=(1-ty)/N,dx=Math.sin(t*1.7-u*3.2)*b.h*.022*u*u;pctx.drawImage(A,0,ih*(ty+h*i),iw,ih*h,x0+dx,yt+b.h*h*i*br,b.w,b.h*h*br+.6);}}
+  pctx.globalAlpha=.34+.08*Math.sin(t*1.9);pctx.drawImage(SP.glow,0,PH*.06,PW,PH*.78);pctx.globalAlpha=1;var ty=M.tl,yt=yb-b.h*(1-ty)*br;pctx.drawImage(A,0,0,iw,ih*ty,x0,yb-b.h*br,b.w,b.h*ty*br+.5);
+  for(var i=0;i<N;i++){var u=(i+.5)/N,h=(1-ty)/N,dx=Math.sin(t*1.7-u*3.2)*b.h*.022*u*u;var sy=ih*(ty+h*i),y=yt+b.h*h*i*br,dh=b.h*h*br+.6,c=ty+h*i<M.fy?M.fx:0;if(c)pctx.drawImage(A,0,sy,iw*c,ih*h,x0,y,b.w*c,dh);pctx.drawImage(A,iw*c,sy,iw*(1-c),ih*h,x0+b.w*c+dx,y,b.w*(1-c),dh);}}
 function showPet(){if(!ready){load(showPet);return;}if(!pet){var D=Math.min(3,window.devicePixelRatio||1);pet=document.createElement('canvas');pet.id='phxPet';pet.setAttribute('role','button');pet.setAttribute('aria-label','フェニックス（さわると 飛ぶよ）');pet.width=Math.round(PW*D);pet.height=Math.round(PH*D);pet.style.cssText='position:fixed;right:0;top:0;width:'+PW+'px;height:'+PH+'px;z-index:46;cursor:pointer;touch-action:manipulation;transform-origin:100% 0;transition:transform .3s';pctx=pet.getContext('2d');pet.onclick=function(){if(window.phxTap)window.phxTap();else start('fly');};document.body.appendChild(pet);document.body.classList.add('phx-pet');}
   W0=window.innerWidth;H0=window.innerHeight;drawPet();small();window.removeEventListener('scroll',small);window.addEventListener('scroll',small,{passive:true});clearInterval(ptm);ptm=setInterval(drawPet,40);}
 /* 下へ スクロールしたら 小さくして、下の ボタンや 文字の じゃまを しない */
