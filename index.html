@@ -3726,6 +3726,8 @@ KS_PACK.push({id:'dance',n:'💃 ダンスパック',from:'2026-12-12',to:'2027-
 KS_PACK.push({id:'ny',n:'🎍 お正月パック',from:'2026-12-20',to:'2027-02-28',items:['w_kimono_w','w_kimono_p','h_kanzashi','h_shishi','o_chitose','o_gamaguchi','s_zori','b_hatsuhi','b_kadomatsu','x_ume'],bonus:['x_kotobuki','tk_kagami']});
 function pkBon(p){return [].concat(p.bonus||[]);} /* 2026-12-13：ごほうびは 1つでも 配列でも よい */
 function pkOf(id){for(var i=0;i<KS_PACK.length;i++){var p=KS_PACK[i];if(p.items.indexOf(id)>=0||pkBon(p).indexOf(id)>=0)return p;}return null;}
+/* 期限の 書き方：「2月28日まで」（「〜1/31」は 12/31 と 読みまちがえやすかった。2026-12-31） */
+function pkTo(p){var a=p.to.split('-');return (+a[1])+'月'+(+a[2])+'日まで';}
 function pkActive(p){var t=today();return !!p&&p.from<=t&&t<=p.to;}
 /* ガチャに入れてよいか：パックの品は 期間中のビカだけ、ごほうびは 入れない */
 function pkGate(id){var gi=ksItem(String(id).split('@')[0]);if(gi&&gi.gone)return false; /* gone:1＝やめた品（ガチャに出さない・持っていれば着られる） */var p=pkOf(String(id).split('@')[0]);if(!p)return true;if(pkBon(p).indexOf(id)>=0)return false;return !ksIsPa()&&pkActive(p);}
@@ -3736,9 +3738,9 @@ function pkDone(p){for(var i=0;i<p.items.length;i++){var id=p.items[i],g=kseS().
 function pkCheck(){var out=[],k=kseS();k.pk=k.pk||{};KS_PACK.forEach(function(p){if(!k.pk[p.id]&&pkDone(p)){k.pk[p.id]=Date.now();out.push(p);}});return out;}
 function pkBonTxt(p){return pkBon(p).map(function(id){var b=/^tk_/.test(id)?tkItem(id):ksItem(id);return b?b.e+' '+esc(b.n)+(/^tk_/.test(id)?'（🎐つくも）':''):'';}).join(' と ');}
 function pkGotHTML(L){return L.map(function(p){return '<div class="pk-got">🎉 '+esc(p.n)+' ぜんぶ そろった！<br>ごほうび '+pkBonTxt(p)+' ゲット！</div>';}).join('');}
-function pkBarHTML(){var t=today(),own=ksOwnSet();return KS_PACK.filter(pkActive).map(function(p){var n=p.items.filter(function(id){return own[id];}).length,md=p.to.slice(5).replace('-','/').replace(/^0/,'');
-  return '<div class="pk-bar">🎁 '+esc(p.n)+' 開催中（〜'+md+'）　'+n+' / '+p.items.length+'<br>'+p.items.map(function(id){var it=ksItem(id);return '<span class="pk-it'+(own[id]?'':' no')+'">'+(own[id]?it.e+' '+esc(it.n):'？？？')+'</span>';}).join('')+'<br>ぜんぶ そろえると ごほうび '+pkBonTxt(p)+(own[pkBon(p)[0]]?' ✓ もらった！':'')+'</div>';}).join('');}
-function ksLockTxt(id,ready){if(!ready)return 'じゅんび中';var p=pkOf(id);if(p){if(pkBon(p).indexOf(id)>=0)return esc(p.n)+'を そろえると';if(pkActive(p))return 'テーマガチャで出るよ（'+p.to.slice(5).replace('-','/').replace(/^0/,'')+'まで）';if(today()>p.to)return '💠こうかんじょで';return 'もうすぐ';}return 'ガチャで出るよ';}
+function pkBarHTML(){var t=today(),own=ksOwnSet();return KS_PACK.filter(pkActive).map(function(p){var n=p.items.filter(function(id){return own[id];}).length;
+  return '<div class="pk-bar">🎁 '+esc(p.n)+' 開催中（'+pkTo(p)+'）　'+n+' / '+p.items.length+'<br>'+p.items.map(function(id){var it=ksItem(id);return '<span class="pk-it'+(own[id]?'':' no')+'">'+(own[id]?it.e+' '+esc(it.n):'？？？')+'</span>';}).join('')+'<br>ぜんぶ そろえると ごほうび '+pkBonTxt(p)+(own[pkBon(p)[0]]?' ✓ もらった！':'')+'</div>';}).join('');}
+function ksLockTxt(id,ready){if(!ready)return 'じゅんび中';var p=pkOf(id);if(p){if(pkBon(p).indexOf(id)>=0)return esc(p.n)+'を そろえると';if(pkActive(p))return 'テーマガチャで出るよ（'+pkTo(p)+'）';if(today()>p.to)return '💠こうかんじょで';return 'もうすぐ';}return 'ガチャで出るよ';}
 /* ===== ガチャ ===== */
 /* 🎁 テーマガチャ（2026-12-12）：期間中、ビカは ふつうの券で「ふつうガチャ」か「テーマガチャ」を えらべる。
    テーマガチャ＝開催中パックの まだ持っていない品だけ（だぶりなし）。ふつうガチャには パックの品を 入れない */
@@ -3801,7 +3803,7 @@ function ksOpenRender(){var el=document.getElementById('ksBody');if(!el||documen
     +(PA?'':pxtBarHTML())
     +(PA?'':ksGaugeHTML())
     +(PA?'':(function(){var n=kseLeftN(),pl=ksPool('').length,ml=1;var b='<div class="ks-gbs"><button class="ks-gb goods"'+((n&&(pl||ml))?'':' disabled')+' onclick="ksSpin(\'\')"><b>🎁 ガチャ</b><span>券 '+n+'まい</span><i>'+(n&&!pl?'🌟きおくゲージが たまるよ':'ぼうし・うわぎ・ふく・くつ・💎アクセ・表情・はいけい・色・✨オーラ')+'</i></button>';
-      KS_PACK.filter(pkActive).forEach(function(pk){var pn=pkLeftN(pk.id),pt=pktLeft();b='<div class="ks-gbs"><button class="ks-gb pk"'+((pt>=PKT_COST&&pn)?'':' disabled')+' onclick="ksSpin(\'pk:'+pk.id+'\')"><b>'+esc(pk.n)+' の テーマガチャ</b><span>🎁テーマ券 '+pt+'まい（'+PKT_COST+'まいで 1回）</span><i>'+(pn?'💜アメジストの日 1まい・👑GOD以上の日 2まい／まだ持っていない品が かならず出るよ（のこり '+pn+'こ）':(pkDone(pk)?'ぜんぶ そろった！':'のこりの品は じゅんび中（絵が できたら 出るよ）'))+'</i></button></div>'+b;});
+      KS_PACK.filter(pkActive).forEach(function(pk){var pn=pkLeftN(pk.id),pt=pktLeft();b='<div class="ks-gbs"><button class="ks-gb pk"'+((pt>=PKT_COST&&pn)?'':' disabled')+' onclick="ksSpin(\'pk:'+pk.id+'\')"><b>'+esc(pk.n)+' の テーマガチャ（'+pkTo(pk)+'）</b><span>🎁テーマ券 '+pt+'まい（'+PKT_COST+'まいで 1回）</span><i>'+(pn?'💜アメジストの日 1まい・👑GOD以上の日 2まい／まだ持っていない品が かならず出るよ（のこり '+pn+'こ）':(pkDone(pk)?'ぜんぶ そろった！':'のこりの品は じゅんび中（絵が できたら 出るよ）'))+'</i></button></div>'+b;});
       ['god','uni'].forEach(function(t){var L=KSE_LIM[t],ln=kseLimLeft(t),lp=ksPool(t).length;b+='<button class="ks-gb ks-lim '+t+'"'+((ln&&lp)?'':' disabled')+' onclick="ksSpin(\''+t+'\')"><b>'+L.n+'</b><span>券 '+ln+'まい</span><i>'+(ln&&!lp?'ぜんぶ持ってる！':'限定ガチャ・'+L.d)+'</i></button>';});
       return b+'</div><div class="ks-note" style="background:#f6f0ff;color:#6a4a9e">🎟️ ガチャ券は その日のいちばん上の段階で 🌟1・🌈2・💜3・👑4・🦄🪽🔥5まい<br>👑GOD の日は「ビカの表情」限定券、🦄ユニコーンの日は それに加えて「80年代の背景」限定券も 1まい。🐾なかま券は なかまゲージ（👑1・🦄2・🪽3）が 6 たまると 1まい。🎁テーマガチャは 🎁テーマ券（💜アメジストの日 1まい・👑GOD以上の日 2まい）2まいで 1回。🔥えらべるギフト券は フェニックスの日に 1まい</div>'+pkBarHTML()+shBarHTML();})())
     +ksTabsHTML(PA);
