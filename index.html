@@ -2284,13 +2284,26 @@ function phwLabel(it,p){if(it.nm)return it.nm;p=p||phwS();if(it.t===5)return kzL
   return b+'第'+it.k+'回'+(it.h<0?'①〜⑦':((it.t===3?PHW_H:PHW_H2)[it.h]||''));}
 function phwOpen(){return phwS().items.filter(function(x){return x.st!=='ok'&&x.t!==5&&x.t!==6&&x.t!==7&&x.t!==8;});}
 function kzOpen(){return phwS().items.filter(function(x){return x.st!=='ok'&&x.t===5;});}
+/* 計算・国語の 抜け（2026-12-31）：同期の不具合で 項目が 消えた回を 戻す。
+   phwPut＝番号の 順番の場所に 入れる。phwFix745＝パパの報告の 第7回④⑤を 1回だけ 戻す。
+   phwGaps＝次に足す位置の 手前（計算35問・国語14日ぶん）で、いまの項目にも 完了の記録 p.log にも ない 番号。記録が 欠けただけのことも あるので 自動では 戻さず、パパに 聞く（p.gx＝「終わっている」と 答えたもの） */
+function phwPut(t,g,n){var p=phwS(),id=(t===5?'r':'g')+g;if(p.items.some(function(x){return x.id===id;}))id+='b';var it={id:id,g:g,n:n,t:t,st:''};if(t===4)it.k=phwPg(g).k;var i=p.items.findIndex(function(x){return x.t===t&&+x.g>g;});if(i<0)p.items.push(it);else p.items.splice(i,0,it);}
+function phwHas(t){var o={};phwS().items.forEach(function(x){if(x.t===t)for(var i=0;i<(+x.n||1);i++)o[+x.g+i]=1;});return o;}
+function phwFix745(){if(SYNC.creds&&!SYNC.stateReady)return;var p=phwS();if(p.f745||!p.on||!/四谷大塚/.test(p.book||''))return;p.f745=1;var h=phwHas(4);if(p.ng>45&&!h[45]&&!h[46])phwPut(4,45,2);save();maybeSync();}
+function phwGaps(){var p=phwS(),out=[],lg=[],d,gx=p.gx||{};for(d in (p.log||{}))[].concat(p.log[d]||[]).forEach(function(x){if(x)lg.push(String(x));});
+  var add=function(t,lo,hi,done,cap){var h=phwHas(t),run=null;for(var g=lo;g<hi;g++){if(done[g]||h[g]||gx[(t===5?'r':'g')+g]){run=null;continue;}if(!run||run.n>=2){run={t:t,g:g,n:0};out.push(run);}run.n++;}};
+  if(p.on){var dn={},mn=1e9,bk=(p.book||'')+' ';lg.forEach(function(x){if(x.indexOf(bk)!==0)return;var re=/第(\d+)回([①-⑩])(?:〜([①-⑩])|([①-⑩]*))/g,m;while((m=re.exec(x))){var a=PHW_C.indexOf(m[2]),b=m[3]?PHW_C.indexOf(m[3]):a+(m[4]||'').length;for(var i=a;i<=b;i++){var g=(m[1]-1)*PHW_PP+i;dn[g]=1;if(g<mn)mn=g;}}});if(mn<1e9)add(4,Math.max(mn,p.ng-35),p.ng,dn);}
+  if(p.kz.on){var dk={},mk=1e9;for(var i=0;i<KZ_T.length;i++){var nm=' '+kzName(i),nm2='＋'+kzName(i);if(lg.some(function(x){return x.indexOf(p.kz.book||'読解力')===0&&(x.indexOf(nm)>=0||x.indexOf(nm2)>=0);})){dk[i]=1;if(i<mk)mk=i;}}if(mk<1e9)add(5,Math.max(mk,p.kz.ng-14),p.kz.ng,dk);}
+  return out;}
+function phwGapDo(t,g,n,ok){var p=phwS();if(calcOwner()!=='papa')return;if(ok)phwPut(t,g,n);else{p.gx=p.gx||{};for(var i=0;i<n;i++)p.gx[(t===5?'r':'g')+(g+i)]=1;}save();maybeSync();render();}
+function phwGapHTML(){var G=[];try{G=phwGaps();}catch(e){}if(!G.length)return '';return '<div class="hw-tip" style="font-weight:800;margin-top:10px">🔎 完了の記録がない回（抜けているかも）</div>'+G.map(function(x){var a=x.t+','+x.g+','+x.n;return '<div class="hw-item" style="cursor:default"><div class="hw-body"><div class="hw-txt">'+esc(phwLabel(x))+'</div><div class="hw-act"><button class="hw-ab" onclick="phwGapDo('+a+',1)">宿題に 出す</button><button class="hw-ab ng" onclick="phwGapDo('+a+',0)">もう 終わっている</button></div></div></div>';}).join('');}
 function phwFill(){var p=phwS(),td=today(),ch=!!_phwOrp;_phwOrp=0;
   var keep=p.items.filter(function(x){return !(x.st==='ok'&&x.okDate&&x.okDate<td);});if(keep.length!==p.items.length){p.items=keep;ch=true;}
   var k=p.kz;if(k.on){while(kzOpen().length<(+k.open||1)&&k.ng<KZ_T.length){var kn=Math.min(+k.n||2,KZ_T.length-k.ng);p.items.push({id:'r'+k.ng,g:k.ng,n:kn,t:5,st:''});k.ng+=kn;ch=true;}}
   var last=phwLast(p);if(p.on)while(phwOpen().length<3&&p.ng<=last){var n=Math.min(PHW_N,last-p.ng+1);p.items.push({id:'g'+p.ng,g:p.ng,n:n,t:4,k:phwPg(p.ng).k,st:''});p.ng+=n;ch=true;}
   if(ebFill())ch=true;
   if(ch){save();maybeSync();}}
-function phwRoll(){phwFill();}
+function phwRoll(){phwFix745();phwFill();}
 function phwFind(id){return phwS().items.find(function(x){return x.id===id;});}
 var _phwId=null;
 function phwTap(id){var p=phwS(),it=phwFind(id);if(!it||!(it.t===5?p.kz.on:it.t===6?ebS().on:it.t===7?lbS().on:it.t===8?kijS().on:p.on))return;
@@ -2324,7 +2337,7 @@ function renderPhw(){try{renderKij();}catch(e){}var el=document.getElementById('
   var tip=isPapa?(pend?'<div class="hw-tip">🔔 確認待ちが '+pend+'件 あります。写真を見て OK／やり直し を押してください</div>':'<div class="hw-tip">計算・国語とも つねに3つ表示。OKした分は次の日に消えて、次が足されます</div>')
     :'<div class="hw-tip">📷 1つ終わったら タップして写真をとってパパに送ろう'+(S.cfg.bonusOn&&per?'（OKで +'+per+'分・宿題1つに数えるよ）':'（宿題1つに数えるよ）')+'</div>';
   var fin=(p.on&&phwFinished())?'<div class="hw-tip" style="margin-top:8px;font-weight:900">🎉 第'+(+p.max||20)+'回まで ぜんぶ終わったよ！'+(isPapa?'（次のテキストは保護者メニューで教材名・回を設定してください）':'つぎのテキストはパパが用意するね')+'</div>':'';
-  var html=(p.on||p.kz.on)?'<div class="card hwcard phwcard"><div class="hw-h"><span><img class="pface" src="./papa-face.png" alt=""> パパの宿題</span><span class="hw-count">今日OK '+okN+(pend?' ・確認待ち '+pend:'')+'</span></div>'+tip+'<div class="hw-list">'+items+'</div>'+fin+'</div>':'';
+  var html=(p.on||p.kz.on)?'<div class="card hwcard phwcard"><div class="hw-h"><span><img class="pface" src="./papa-face.png" alt=""> パパの宿題</span><span class="hw-count">今日OK '+okN+(pend?' ・確認待ち '+pend:'')+'</span></div>'+tip+'<div class="hw-list">'+items+'</div>'+fin+(isPapa?phwGapHTML():'')+'</div>':'';
   var ebSec='';if(eb.on){var ie=p.items.filter(function(x){return x.t===6;}),ePend=ie.filter(function(x){return x.st==='sub';}).length,eOk=ie.filter(function(x){return x.st==='ok'&&x.okDate===td;}).length;
     var left=ebLeft(),rd=ebReading(),nDone=EB_BOOKS.length-left.length,open=ie.some(function(x){return x.st!=='ok';});
     var eTip=isPapa?(ePend?'<div class="hw-tip">🔔 ショートエッセイが届いています。写真（⌨️は文）を見て OK／やり直し を押してください</div>':'<div class="hw-tip">娘が一覧から本を選びます。1日1回分（180ページ以上の本は4日、それより少ない本は2日で1冊）。OKした次の日に、次の回が出ます</div>')
