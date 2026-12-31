@@ -4406,7 +4406,26 @@ const lv=xp=>{xp=+xp||0;if(xp<100)return 1;if(xp<220)return 2+Math.floor((xp-100
    もらえる経験値・3レベルで1段階は 変えない。切りかえた時の レベルを S.me.lvc に 1回だけ 記録し、それより上だけ 新しい計算（レベルが 下がらない）。
    毎日の 経験値は S.me.xl={日付:その日の おわりの 経験値}（60日分）に 残し、あとで 進み方を 見直す */
 var XP_GROW_FROM=22;
-function lvNeedMe(l){return l>=XP_GROW_FROM?Math.min(300,100+25*(l-XP_GROW_FROM+1)):(lvStart(l+1)-lvStart(l));}
+/* 追加の調整（2026-12-31 パパの決定：1レベルに 5日＝1段階（3レベル）に 約15日）：S.me.lva（始めた時の つぎのレベル）から上は、
+   必要な経験値＝最近14日の 1日平均×5日分（10きざみ）。案Bの 必要量より 少なくしない・上限 400（がんばるほど 遠くなるのを 防ぐ）。
+   レベルが上がった時に S.me.lvn['l'+レベル] へ 1回だけ 決めて、とちゅうで 変えない。まだ 着いていないレベルは 今の平均での 見込み。
+   記録が 14日 たまるまでは、足りない日を 1日50 として ならす */
+var LV_DAYS=5,LV_NMAX=400,LV_AVG0=50;
+function lvNeedB(l){return l>=XP_GROW_FROM?Math.min(300,100+25*(l-XP_GROW_FROM+1)):(lvStart(l+1)-lvStart(l));}
+function lvAvg(){var x=(S&&S.me&&S.me.xl)||{},td=today(),D=function(k){return new Date(k+'T00:00:00');},ks=Object.keys(x).filter(function(k){return k<td;}).sort();if(ks.length<2)return LV_AVG0;
+  var c=D(td);c.setDate(c.getDate()-15);var cut=dstr(c),a=ks[0],z=ks[ks.length-1];ks.forEach(function(k){if(k<=cut)a=k;});var y=D(td);y.setDate(y.getDate()-1);
+  var n=Math.round((y-D(a))/864e5);if(!(n>0))return LV_AVG0;var g=Math.max(0,_num(x[z])-_num(x[a]));return n>=14?g/n:(g+LV_AVG0*(14-n))/14;}
+function lvNeedAuto(l){return Math.max(lvNeedB(l),Math.min(LV_NMAX,Math.round(lvAvg()*LV_DAYS/10)*10));}
+function lvNeedMe(l){var a=+(S&&S.me&&S.me.lva)||0;if(!a||l<a)return lvNeedB(l);return _num((S.me.lvn||{})['l'+l])||lvNeedAuto(l);}
+/* 娘の端末だけが 決める（2台で ちがう数に ならないように） */
+function lvnTick(){if(!S||!S.me||calcOwner()==='papa'||(SYNC.on&&!SYNC.astatReady))return;var c=lvMe(S.me.xp),ch=false;if(!S.me.lva){S.me.lva=Math.max(XP_GROW_FROM,c+1);ch=true;}
+  var n=S.me.lvn=S.me.lvn||{},set={};for(var l=+S.me.lva;l<=c;l++)if(!n['l'+l])set['l'+l]=lvNeedAuto(l);for(var k in set){n[k]=set[k];ch=true;}if(ch){save();maybeSync();}}
+/* 📈 パパの画面：毎日ふえた経験値と、つぎのレベル・段階までの 見込み */
+function lvPace(){if(calcOwner()!=='papa')return;var P=S.me,l=lvMe(P.xp),avg=lvAvg(),ti=heroTier(l),nx=HERO[ti+1],nl=nx?nx.min:(l+3-heroSub(l)+1),left=lvStartMe(l+1)-P.xp,left3=lvStartMe(nl)-P.xp,day=function(v){return avg>0?Math.max(1,Math.ceil(v/avg)):0;},when=function(v){if(!avg)return '見込みなし';var d=qbDayNow();d.setDate(d.getDate()+day(v));return '約'+day(v)+'日（'+(d.getMonth()+1)+'月'+d.getDate()+'日ごろ）';};
+  var x=P.xl||{},ks=Object.keys(x).sort(),rows=[],i;for(i=1;i<ks.length;i++)rows.push([ks[i],_num(x[ks[i]])-_num(x[ks[i-1]])]);rows=rows.slice(-14).reverse();var mx=Math.max.apply(null,[1].concat(rows.map(function(r){return Math.abs(r[1]);})));
+  kijShow('<div class="kij-top"><b>📈 ビカの 成長ペース</b><button onclick="kijClose()">✕</button></div><div class="kij-ans">Lv.'+l+'・経験値 '+P.xp+'<br>つぎのレベルまで あと '+left+'：'+when(left)+'<br>つぎの段階'+(nx?'「'+nx.cls+'」':'')+'（Lv.'+nl+'）まで あと '+left3+'：'+when(left3)+'</div>'
+  +'<div class="kij-t">最近の 1日平均：'+Math.round(avg)+'</div>'+(rows.length?rows.map(function(r){return '<div style="display:flex;align-items:center;gap:8px;font-size:.86rem;margin:4px 0"><span style="width:5.6em">'+(+r[0].slice(5,7))+'月'+(+r[0].slice(8))+'日</span><span style="flex:1;background:#f3e9df;border-radius:6px;height:14px"><i style="display:block;height:14px;border-radius:6px;background:'+(r[1]<0?'#c98b8b':'#e8a33d')+';width:'+Math.round(Math.abs(r[1])/mx*100)+'%"></i></span><b style="width:3.4em;text-align:right">'+(r[1]>=0?'+':'')+r[1]+'</b></div>';}).join(''):'<div class="kj-mini">毎日の記録は、あすから 出ます</div>')
+  +'<div class="kj-mini">1レベルに '+LV_DAYS+'日（1段階に 約'+LV_DAYS*3+'日）を 目安に、レベルが上がるたびに つぎの必要量を 決めます（上限 '+LV_NMAX+'）。'+(P.lva?'Lv.'+P.lva+'から':'ビカが ボードを 開いたあと、つぎのレベルから')+' 使います。記録が 14日 たまるまでは、足りない日を 1日'+LV_AVG0+' として 計算します</div>');}
 function lvcMe(){return (S&&S.me&&+S.me.lvc)||0;}
 function lvStartMe(l){var a=lvcMe();if(!a||l<=a)return lvStart(l);var s=lvStart(a);for(var k=a;k<l;k++)s+=lvNeedMe(k);return s;}
 function lvMe(xp){xp=+xp||0;var a=lvcMe();if(!a||xp<lvStart(a))return lv(xp);var L=a,s=lvStart(a);while(L<999&&xp>=s+lvNeedMe(L)){s+=lvNeedMe(L);L++;}return L;}
@@ -4509,6 +4528,7 @@ function render(){
 
   var _sw=document.getElementById('syncWarn');if(_sw)_sw.innerHTML=(!SYNC.creds&&/[?&]src=ntfy/.test(location.search))?'<div class="card" style="border:2px solid #e2574f;background:#fdeceb;font-weight:800;font-size:.88rem;line-height:1.6">⚠️ このブラウザはクエストボードと同期していません（ここで押した OK などは記録されません）。<br>ホーム画面のアプリから開くか、保護者メニューの「Safari用の設定リンク」をこのブラウザで1回開いてください。</div>':'';
   rsafe('宿題（先生）',renderHomework);
+  rsafe('レベルの必要量',lvnTick);
   rsafe('パパの宿題',function(){phwRoll();renderPhw();});rsafe('TKGの宿題',renderTkg);rsafe('パパのカレンダー記録',function(){if(papaHistUpdate()){save();maybeSync();}});
   rsafe('英単語カード',renderVocab);
   rsafe('語彙カード',renderJvocab);
@@ -4528,7 +4548,7 @@ function render(){
     const rc=(S.reactions&&S.reactions[today()])?('<div class="card" style="text-align:center;background:#fff0ea;border-color:#f2c3b2"><div style="font-weight:800">💌 パパからの応援</div><div style="font-size:1.7rem;margin:4px 0">'+S.reactions[today()].e+'</div><div>'+S.reactions[today()].m+'</div></div>'):'';
     rsafe('毎日タスク',dtSync);rsafe('ダンスの経験値',dnXpSync);rsafe('マッスルのお祝い',msCelebrate);rsafe('長い本の経験値',lbXpSync);rsafe('きおく',memAfterRender);rsafe('ロシア語・単語の経験値',function(){ruSync();meStudySync();renderRuCard();});
     stageTop.innerHTML=rc+`<div class="avs">
-      <div class="player"><h3>${S.me.name}</h3>${rsafe('アバター（娘）',function(){return heroHTML('me');})}<button class="ks-herobtn" onclick="ksOpen()">👗 きせかえ<span>${rsafe('きせかえ券（娘）',function(){return kseLeft()?'券'+kseLeft():'';})}</span></button></div>
+      <div class="player"><h3>${S.me.name}</h3>${rsafe('アバター（娘）',function(){return heroHTML('me');})}<button class="ks-herobtn" onclick="ksOpen()">👗 きせかえ<span>${rsafe('きせかえ券（娘）',function(){return kseLeft()?'券'+kseLeft():'';})}</span></button>${calcOwner()==='papa'?'<button class="kij-lk" onclick="lvPace()">📈 成長ペース</button>':''}</div>
       <div class="player"><h3>${S.pa.name}</h3>${rsafe('アバター（パパ）',function(){return heroHTML('pa');})}<button class="ks-herobtn pa" onclick="ksOpen('pa')">👗 きせかえ<span>${rsafe('きせかえ券（パパ）',function(){return kspLeft()?'券'+kspLeft():'';})}</span></button></div>
       </div><div class="row qb-tasks">
       <div class="player"><h3>${S.me.name}</h3>
