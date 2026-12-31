@@ -1532,9 +1532,11 @@ function tkgPrune(t){var td=today(),gone={},ch=false;t.items=t.items.filter(func
 var TKG_JK=[{k:'d1231',to:'2027-01-20',a:[
  ['算数 確認テスト②③（等差数列）','②③ 2枚で 1つ<br>② □番目の数（減る）・何番目（増える）<br>③ 何番目（減る）・全部の数の和'],
  ['算数 マイパスワーク p.40・p.41','塾からの課題・先に やる'],
- ['国語プリント 説明文⑴ p.66・67','エゾシカの文章　問1〜問4'],
- ['国語プリント 熟語の組み立て p.68・69','p.68 と p.69 の 問題 ぜんぶ']]}];
-function tkgJkTick(){if(SYNC.creds&&!SYNC.stateReady)return;var t=tkgS(),ch=false;if(!t.on)return;t.jk=t.jk||{};TKG_JK.forEach(function(B){if(t.jk[B.k]||today()>B.to)return;t.jk[B.k]=1;ch=true;
+ ['国語プリント 2枚（p.66〜69）','2枚で 1つ<br>説明文⑴ エゾシカの文章 問1〜問4（p.66・67）<br>熟語の組み立て（p.68・69）']]}];
+/* 2026-12-31 パパの指示：国語プリントは 2枚で1つの宿題。もう 別々に 入った端末では 1回だけ まとめる（どちらかを もう 出していたら そのまま） */
+function tkgJkM1(t){t.jk=t.jk||{};if(!t.jk.d1231||t.jk.m1)return false;t.jk.m1=1;var f=function(id){return t.items.find(function(x){return x.id===id;});},a=f('jd1231-3'),b=f('jd1231-4'),n=TKG_JK[0].a[2];if(!a||!b||a.st==='sub'||a.st==='ok'||b.st==='sub'||b.st==='ok')return true;
+  t.list=t.list.filter(function(l){return l!==a.t&&l!==b.t;});a.t=n[0];a.d=n[1];if(b.st==='ng'&&a.st!=='ng'){a.st='ng';a.note=b.note||'';}t.items=t.items.filter(function(x){return x!==b;});if(t.list.indexOf(n[0])<0)t.list.push(n[0]);return true;}
+function tkgJkTick(){if(SYNC.creds&&!SYNC.stateReady)return;var t=tkgS(),ch=tkgJkM1(t);if(!t.on){if(ch){save();maybeSync();}return;}TKG_JK.forEach(function(B){if(t.jk[B.k]||today()>B.to)return;t.jk[B.k]=1;ch=true;
   B.a.forEach(function(x,i){var id='j'+B.k+'-'+(i+1);if(t.items.some(function(y){return y.id===id||(!y.p&&y.t===x[0]);}))return;t.items.push({id:id,t:x[0],d:x[1],j:1,st:''});if(t.list.indexOf(x[0])<0)t.list.push(x[0]);});});if(ch){save();maybeSync();}}
 function tkgFind(id){return tkgS().items.find(function(x){return x.id===id;});}
 function tkgTap(id){var t=tkgS(),it=tkgFind(id);if(!it||!t.on)return;
