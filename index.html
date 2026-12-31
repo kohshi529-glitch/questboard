@@ -2147,7 +2147,7 @@ var MS_BOSS=[['ぐうたらスライム','🟢'],['ねぼすけゴーレム','�
 var MS_PAL=[null,['みつばち','🐝'],['もふもふトリオ','🐥🦊🦦'],['きりん','🦒'],['アルパカ','🦙']];
 var MS_MILE=[3,6,9,12,15,18,21,24,27,30];
 /* 2026-12-28 パパの指示：🎁テーマ券を 3日の コミットごとに 出す。3日ごと 4まい（ガチャ2回）・15日 8まい（4回）・30日の 討伐 10まい（5回）＝1シーズン 50まい。
-   決め方：ダンス20品＋お正月10品＝60まい（2まいで1回）。1シーズンで 50まい、のこり 10まいは 💜👑の日の 券。パックの 期限は 12月28日に 2つとも 1月31日まで のばした（討伐の 10まいが 使える ように）。
+   決め方：ダンス20品＋お正月10品＝60まい（2まいで1回）。1シーズンで 50まい、のこり 10まいは 💜👑の日の 券。パックの 期限は 12月28日に 2つとも 1月31日まで のばした（討伐の 10まいが 使える ように）。12月31日に パパの指示（まだ そろわない）で 2つとも 2月28日まで のばした。
    枚数は 記録せず、S.ms.sp[シーズン].got（もらった 節目）から 数える → 前に こえた 節目の 分も さかのぼって 出る。週がわりの ときの 撃破（1まいずつ）も のこす */
 var MS_TK3=4,MS_TK15=8,MS_TK30=10;
 function msTkOf(d){d=+d;return d===30?MS_TK30:d===15?MS_TK15:MS_TK3;}
@@ -3721,9 +3721,9 @@ function pxtTake(){var id=_pxt.id;if(!id||!pxtLeft()||pxtPool().indexOf(id)<0)re
 function shGotHTML(){return '<div class="sh-got">💠 かけら +1（いま '+shLeft()+'こ）</div>';}
 /* ===== 🎁 テーマパック（2026-12-12〜）：期間中だけ ビカの ふつうのガチャに まざる。期間が すぎたら 💠交換所へ。
    ぜんぶ そろえると bonus（そろえた ごほうび）が 自動で 手に入る（ksOwnMe で 判定。記録は S.kse.pk={パックid:そろった時刻}）。パパのガチャには 出さない ===== */
-KS_PACK.push({id:'dance',n:'💃 ダンスパック',from:'2026-12-12',to:'2027-01-31',items:['w_latin','w_std','w_coral','w_fringe','w_purple','w_white','f_std','f_latin','h_slick','h_braid','h_back','w_lead','s_lead','h_ribbon','e_hoop','e_flower','s_dance','b_ballroom','x_spot','m_gold'],bonus:['b_honor','x_honor','m_gold4','tk_zekken']});
+KS_PACK.push({id:'dance',n:'💃 ダンスパック',from:'2026-12-12',to:'2027-02-28',items:['w_latin','w_std','w_coral','w_fringe','w_purple','w_white','f_std','f_latin','h_slick','h_braid','h_back','w_lead','s_lead','h_ribbon','e_hoop','e_flower','s_dance','b_ballroom','x_spot','m_gold'],bonus:['b_honor','x_honor','m_gold4','tk_zekken']});
 /* 2026-12-13 パパの指示：🎍 お正月パック（品は少なめ・12月後半〜1月中旬）。着物2着・かみかざり・千歳あめは ビカが 着た／持った 本物が もと。絵が届くまでは ガチャに出ない（KS_MODELS の parts・KS_BG_READY に入ったら出る）。梅の花びら（オーラ）は CSS なので すぐ出る */
-KS_PACK.push({id:'ny',n:'🎍 お正月パック',from:'2026-12-20',to:'2027-01-31',items:['w_kimono_w','w_kimono_p','h_kanzashi','h_shishi','o_chitose','o_gamaguchi','s_zori','b_hatsuhi','b_kadomatsu','x_ume'],bonus:['x_kotobuki','tk_kagami']});
+KS_PACK.push({id:'ny',n:'🎍 お正月パック',from:'2026-12-20',to:'2027-02-28',items:['w_kimono_w','w_kimono_p','h_kanzashi','h_shishi','o_chitose','o_gamaguchi','s_zori','b_hatsuhi','b_kadomatsu','x_ume'],bonus:['x_kotobuki','tk_kagami']});
 function pkBon(p){return [].concat(p.bonus||[]);} /* 2026-12-13：ごほうびは 1つでも 配列でも よい */
 function pkOf(id){for(var i=0;i<KS_PACK.length;i++){var p=KS_PACK[i];if(p.items.indexOf(id)>=0||pkBon(p).indexOf(id)>=0)return p;}return null;}
 function pkActive(p){var t=today();return !!p&&p.from<=t&&t<=p.to;}
