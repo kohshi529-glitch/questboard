@@ -1526,6 +1526,16 @@ function tkgS(){var t=S.tkg;if(!t||!t.v){t=S.tkg={v:2,on:1,list:TKG_DEF.slice(),
 /* 2026-12-19 パパの指示：OK に なった 宿題は 日付が かわったら タスクリストから 消す。そのほかのプリントは 項目ごと 消す（一覧 t.list からも 外す）。マイパスワークは 進みぐあいの 数に 使うので データは のこし、表示だけ しない */
 function tkgPrune(t){var td=today(),gone={},ch=false;t.items=t.items.filter(function(x){if(!x.p&&x.st==='ok'&&x.okDate&&x.okDate!==td){gone[x.t]=1;ch=true;return false;}return true;});
   if(ch)t.list=t.list.filter(function(l){return !gone[String(l||'').trim()];});return ch;}
+/* 📌 塾からの課題（2026-12-31 パパの指示）：塾で 出た プリント・ページを TKGの宿題の いちばん上に 出す。項目に j:1（d＝内容）。名前は t.list にも 入れる（保護者メニューの 保存で 消えないように）。
+   t.jk＝もう入れた束の しるし（OKのあと 日付が かわって 消えても、もう一度 入らない）。サーバの記録を 読んでから 入れる。
+   新しい課題は TKG_JK の うしろに 束を 足す（k は 重ならない名前、to を すぎたら 新しくは 入れない） */
+var TKG_JK=[{k:'d1231',to:'2027-01-20',a:[
+ ['算数 確認テスト②③（等差数列）','②③ 2枚で 1つ<br>② □番目の数（減る）・何番目（増える）<br>③ 何番目（減る）・全部の数の和'],
+ ['算数 マイパスワーク p.40・p.41','塾からの課題・先に やる'],
+ ['国語プリント 説明文⑴ p.66・67','エゾシカの文章　問1〜問4'],
+ ['国語プリント 熟語の組み立て p.68・69','p.68 と p.69 の 問題 ぜんぶ']]}];
+function tkgJkTick(){if(SYNC.creds&&!SYNC.stateReady)return;var t=tkgS(),ch=false;if(!t.on)return;t.jk=t.jk||{};TKG_JK.forEach(function(B){if(t.jk[B.k]||today()>B.to)return;t.jk[B.k]=1;ch=true;
+  B.a.forEach(function(x,i){var id='j'+B.k+'-'+(i+1);if(t.items.some(function(y){return y.id===id||(!y.p&&y.t===x[0]);}))return;t.items.push({id:id,t:x[0],d:x[1],j:1,st:''});if(t.list.indexOf(x[0])<0)t.list.push(x[0]);});});if(ch){save();maybeSync();}}
 function tkgFind(id){return tkgS().items.find(function(x){return x.id===id;});}
 function tkgTap(id){var t=tkgS(),it=tkgFind(id);if(!it||!t.on)return;
   if(calcOwner()==='papa'){if(it.st==='sub')return;if(it.st==='ok'){if(confirm('「'+it.t+'」を未完了に戻しますか？'))tkgUnok(id);}else if(confirm('写真なしで「'+it.t+'」を完了（OK）にしますか？'))tkgOk(id);return;}
@@ -1557,8 +1567,9 @@ function renderTkg(){var el=document.getElementById('tkgCard');if(!el)return;var
 /* 2部構成の 表示：そのほかの プリント（のこっているもの）→ 📐 算数 → 📖 国語。各部は 今日OKに した ものと、次の 3つ */
 function renderTkgMp(el,t,isPapa,per,td,pend){renderTkgRowFn(isPapa,per,td);var row=window._tkgRow,h='';
   var tip=isPapa?(pend?'<div class="hw-tip">🔔 確認待ちが '+pend+'件 あります。写真を見て OK／やり直し を押してください</div>':'<div class="hw-tip">タップすると 写真なしで OK にできます（そばで見たとき）</div>')
-    :'<div class="hw-tip">📷 1つ（4ページ）終わったら タップして写真をとってパパに送ろう'+(S.cfg.bonusOn&&per?'（OKで +'+per+'分・宿題1つに数えるよ）':'（宿題1つに数えるよ）')+'</div>';
-  var other=t.items.filter(function(x){return !x.p&&(x.st!=='ok'||x.okDate===td);});if(other.length)h+='<div class="mp-h">🗒️ そのほかのプリント</div><div class="hw-list">'+other.map(row).join('')+'</div>';
+    :'<div class="hw-tip">📷 1つ 終わったら タップして写真をとってパパに送ろう'+(S.cfg.bonusOn&&per?'（OKで +'+per+'分・宿題1つに数えるよ）':'（宿題1つに数えるよ）')+'</div>';
+  var jk=t.items.filter(function(x){return x.j&&!x.p&&(x.st!=='ok'||x.okDate===td);});if(jk.length)h+='<div class="mp-h">📌 塾からの課題（先に やる）<span>'+jk.filter(function(x){return x.st==='ok';}).length+' / '+jk.length+'</span></div><div class="hw-list">'+jk.map(row).join('')+'</div>';
+  var other=t.items.filter(function(x){return !x.p&&!x.j&&(x.st!=='ok'||x.okDate===td);});if(other.length)h+='<div class="mp-h">🗒️ そのほかのプリント</div><div class="hw-list">'+other.map(row).join('')+'</div>';
   MP_PARTS.forEach(function(P){var T=mpTasks(P.k),st=mpSt(t,P.k),by={};t.items.forEach(function(x){if(x.p===P.k)by[x.id]=x;});
     var dn=T.filter(function(x,i){return i<(st.start||0)||(by[x.id]&&by[x.id].st==='ok');}).length;
     h+='<div class="mp-h">'+P.e+' '+P.n+(T.length?'<span>'+(T[0].vol?T[0].vol+'・':'')+dn+' / '+T.length+(T[0].np?'（1つ＝小単元2つ）':'（1つ＝4ページ）')+'</span>':'')+'</div>';
@@ -4529,7 +4540,7 @@ function render(){
   var _sw=document.getElementById('syncWarn');if(_sw)_sw.innerHTML=(!SYNC.creds&&/[?&]src=ntfy/.test(location.search))?'<div class="card" style="border:2px solid #e2574f;background:#fdeceb;font-weight:800;font-size:.88rem;line-height:1.6">⚠️ このブラウザはクエストボードと同期していません（ここで押した OK などは記録されません）。<br>ホーム画面のアプリから開くか、保護者メニューの「Safari用の設定リンク」をこのブラウザで1回開いてください。</div>':'';
   rsafe('宿題（先生）',renderHomework);
   rsafe('レベルの必要量',lvnTick);
-  rsafe('パパの宿題',function(){phwRoll();renderPhw();});rsafe('TKGの宿題',renderTkg);rsafe('パパのカレンダー記録',function(){if(papaHistUpdate()){save();maybeSync();}});
+  rsafe('パパの宿題',function(){phwRoll();renderPhw();});rsafe('塾からの課題',tkgJkTick);rsafe('TKGの宿題',renderTkg);rsafe('パパのカレンダー記録',function(){if(papaHistUpdate()){save();maybeSync();}});
   rsafe('英単語カード',renderVocab);
   rsafe('語彙カード',renderJvocab);
   rsafe('コミットライン',renderPass);
