@@ -10,7 +10,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="./kanji-data.js?v=20261206a"></script>
-<script src="./phoenix.js?v=20261231a"></script>
+<script src="./phoenix.js?v=20261231b"></script>
 <script src="./kijutsu-data.js?v=20261229b"></script>
 <title>わたしのクエスト</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
@@ -186,12 +186,15 @@
   body.phx-day{background:linear-gradient(180deg,#ffe9c4 0%,#ffdcd2 40%,#fbd9ea 72%,#e6dbff 100%) fixed!important}
   body.phx-day::after{background-image:none!important}
   body.phx-day h1{color:#c2375f!important;text-shadow:0 2px 0 #fff,0 0 12px rgba(255,170,90,.9)!important}
+  /* 右上に とまっている間は、題と 💌🔊を 左へ よせて 鳥と 重ならないように */
+  body.phx-pet #title,body.phx-pet #dateline{padding-right:104px}
+  body.phx-pet .toolbar{margin-right:118px}
   body.phx-day .card{border-color:#ffc39a;box-shadow:0 2px 0 #ffe0c4,0 6px 18px rgba(240,120,80,.18)}
   body.phx-day .tabbar{background:linear-gradient(90deg,rgba(255,244,214,.97),rgba(255,228,220,.97),rgba(245,225,250,.97));border-image:linear-gradient(90deg,#ffd35e,#ff8a50,#ee4b7c,#a845d0,#38c6d0) 1}
   body.phx-day .tabbar button.on{background:#ffe3cf}
   #phxparty{position:fixed;inset:0;z-index:95;overflow:hidden;background:linear-gradient(180deg,#1c1440 0%,#4a2468 42%,#b8406e 74%,#ff9a5a 100%);animation:unIn .6s ease-out both}
   #phxparty.out{animation:unOut 1s ease-in forwards;pointer-events:none}
-  .phx-sun{position:absolute;left:50%;top:42%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;border-radius:50%;background:repeating-conic-gradient(rgba(255,196,110,.20) 0 7deg,transparent 7deg 18deg);-webkit-mask-image:radial-gradient(circle,#000 5%,transparent 62%);mask-image:radial-gradient(circle,#000 5%,transparent 62%);animation:pgSpin 26s linear infinite}
+  .phx-sun{position:absolute;left:50%;top:42%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;border-radius:50%;background:repeating-conic-gradient(rgba(255,196,110,.20) 0 7deg,transparent 7deg 18deg);-webkit-mask-image:radial-gradient(circle,#000 5%,transparent 62%);mask-image:radial-gradient(circle,#000 5%,transparent 62%);animation:pgSpin 26s linear infinite;will-change:transform}
   .phx-star{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff6d0;box-shadow:0 0 8px 2px rgba(255,220,150,.8);animation:unTw 1.7s ease-in-out infinite}
   .phx-core{position:absolute;left:0;right:0;bottom:13%;text-align:center;opacity:0;transform:scale(.6);transition:opacity .5s,transform .6s cubic-bezier(.2,.9,.3,1.3)}
   #phxparty.near .phx-core{opacity:1;transform:none}
@@ -739,6 +742,15 @@ html.kjc-on,html.kjc-on body{overflow:hidden}
   .sh-h{font-size:.85rem;font-weight:900;margin:10px 0 4px;color:#4a4a6a}.sh-h span{display:block;font-size:.7rem;color:var(--soft);font-weight:700}
   .sh-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
   .sh-it{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:inherit;font-size:.72rem;font-weight:800;color:var(--ink)}
+  .pxt-bar{display:block;width:100%;margin-top:10px;border:0;border-radius:14px;padding:10px 12px;text-align:left;font-family:inherit;color:#fff;background:linear-gradient(100deg,#e8622f,#c2375f 55%,#7a3aa8);box-shadow:0 3px 0 #7c2450;text-shadow:0 1px 2px rgba(60,10,50,.6)}
+  .pxt-bar b{display:block;font-size:1rem}.pxt-bar i{font-style:normal;font-size:.76rem;font-weight:700}.pxt-bar.no{background:#f7ece6;color:#8a5a4a;box-shadow:none;text-shadow:none}
+  #pxtBox{position:fixed;inset:0;z-index:79;background:rgba(40,20,50,.62);display:flex;align-items:center;justify-content:center;padding:10px}
+  .pxt-in{background:#fff;border-radius:18px;padding:12px;width:100%;max-width:440px;max-height:94vh;display:flex;flex-direction:column;gap:8px}
+  .pxt-h{display:flex;justify-content:space-between;align-items:center;color:#c2375f}.pxt-h button{border:0;background:#f3eef2;border-radius:50%;width:34px;height:34px;font-size:1rem}
+  .pxt-p{position:relative;border-radius:14px;overflow:hidden;height:min(34vh,250px);text-align:center;flex:none}.pxt-p img{height:100%;max-width:100%;object-fit:contain}
+  .pxt-n{text-align:center;font-weight:900;font-size:.95rem;min-height:1.4em}
+  .pxt-t{display:flex;gap:6px;overflow-x:auto;flex:none;padding-bottom:2px}.pxt-t button{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 10px;font-family:inherit;font-weight:800;font-size:.78rem;color:var(--ink)}.pxt-t button.on{background:#c2375f;border-color:#c2375f;color:#fff}
+  .pxt-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;overflow-y:auto;min-height:90px;align-content:start}.pxt-g button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:7px 3px;font-family:inherit;font-size:.74rem;font-weight:800;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px}.pxt-g button.on{border-color:#c2375f;background:#fff0ee;box-shadow:0 0 0 2px #ffb9a0}.pxt-g b{font-size:1.25rem}.pxt-g em{font-style:normal;font-size:.68rem;color:#a0508a}
   .sh-it em{font-style:normal;font-size:.7rem;color:#1b88c4}.sh-it.have{opacity:.55}.sh-it.have em{color:#3a9a5a}.sh-it.poor em{color:#aab}
   .sh-sw{display:flex;gap:2px}.sh-sw i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.12)}
   .sh-got{margin-top:6px;font-weight:900;color:#1b88c4;background:#eafaff;border-radius:10px;padding:4px 10px}
@@ -1091,7 +1103,7 @@ html.kjc-on,html.kjc-on body{overflow:hidden}
     <label>パパのクエスト（1行1つ）</label><textarea id="d_pa"></textarea>
   </div>
 
-  <div class="sec">
+  <div class="sec" id="secTcHw" style="display:none">
     <h3>📒 宿題</h3>
     <p class="hint">ゆうや先生の宿題を1行1つ入力すると、授業カードの下に表示され、娘がチェックできます。宿題を書き替えると、変わった項目のチェックはリセットされます。</p>
     <label>今週の宿題（1行1つ）</label><textarea id="d_homework"></textarea>
@@ -1106,7 +1118,7 @@ html.kjc-on,html.kjc-on body{overflow:hidden}
 
   <div class="sec">
     <h3>🏫 TKGの宿題</h3>
-    <p class="hint">2部構成：📐 マイパスワーク算数・📖 マイパスワーク国語。目次の 小単元 2つ（4ページ）を 1つとして、それぞれ 次の 3つを ゆうや先生の宿題の下に出します。写真→パパOKで、先生の宿題と同じく＋時間・宿題の数に1つ数えます（国語は 目次を もらった分から 順に 足します）。</p>
+    <p class="hint">2部構成：📐 マイパスワーク算数・📖 マイパスワーク国語。目次の 小単元 2つ（4ページ）を 1つとして、それぞれ 次の 3つを 宿題の画面に出します。写真→パパOKで、＋時間・宿題の数に1つ数えます（国語は 目次を もらった分から 順に 足します）。</p>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="d_tkgOn" style="width:auto"> 表示する</label>
     <label>📐 算数の 次にやるところ（それより前は 終わった あつかい）</label><select id="d_mpMS"></select>
     <label style="margin-top:8px">🗒️ そのほかのプリント（ふだんは空でOK・1行1つ）</label><textarea id="d_tkgList"></textarea>
@@ -1119,7 +1131,7 @@ html.kjc-on,html.kjc-on body{overflow:hidden}
 
   <div class="sec">
     <h3><img class="pface" src="./papa-face.png" alt=""> パパの宿題（計算）</h3>
-    <p class="hint">先生の宿題とは別に、パパが出す宿題です。写真→パパOKで先生の宿題と同じく＋時間・宿題の数に1つ数えます。OKした分は次の日に消えて、次の項目が足されます（各回の①〜⑦を2単元ずつ区切って、回をまたいで続けます：第4回①② → 第4回③④ → 第4回⑤⑥ → 第4回⑦＋第5回① …。つねに3つ表示）。</p>
+    <p class="hint">パパが出す宿題です。写真→パパOKで＋時間・宿題の数に1つ数えます。OKした分は次の日に消えて、次の項目が足されます（各回の①〜⑦を2単元ずつ区切って、回をまたいで続けます：第4回①② → 第4回③④ → 第4回⑤⑥ → 第4回⑦＋第5回① …。つねに3つ表示）。</p>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="d_phwOn" style="width:auto"> 表示する</label>
     <label>教材名</label><input id="d_phwBook" placeholder="四谷大塚 計算 4年上">
     <label>次に足す項目（変えると、まだ終わっていない項目をここから並べ直します）</label>
@@ -1446,7 +1458,9 @@ function celebrate(){if(_dtQuiet)return;showCheer(CHEERS[Math.floor(Math.random(
 function bigCelebrate(t){if(_dtQuiet)return;showCheer(t);sBig();burst(60,true);}
 function sBig(){[523,659,784,1047,1319].forEach(function(f,i){tone(f,0.18,'triangle',i*0.08);});}
 function showCheer(t){const c=document.getElementById('cheer');document.getElementById('cheerMsg').textContent=t;c.style.display='flex';}
-function renderHomework(){var el=document.getElementById('hwCard');if(!el)return;var hw=S.homework||[];if(!hw.length){el.innerHTML='<div class="card hwcard"><div class="hw-h"><span>📒 ゆうや先生の宿題</span></div><div class="hw-empty">宿題はまだないよ📝（先生から出たら設定から登録されます）</div></div>';return;}
+/* 2026-12-31 パパの指示：「📒 ゆうや先生の宿題」カードを やめた。入っていた 宿題の データ（S.homework）は 消さずに 残し、画面・確認待ちの数・毎日のタスクには 出さない。もどすときは TC_HW=1 */
+var TC_HW=0;function tcHw(){return TC_HW?(S.homework||[]):[];}
+function renderHomework(){var el=document.getElementById('hwCard');if(!el)return;if(!TC_HW){el.innerHTML='';return;}var hw=S.homework||[];if(!hw.length){el.innerHTML='<div class="card hwcard"><div class="hw-h"><span>📒 ゆうや先生の宿題</span></div><div class="hw-empty">宿題はまだないよ📝（先生から出たら設定から登録されます）</div></div>';return;}
   var isPapa=(calcOwner()==='papa'),per=+S.cfg.hwPer||0,td=today();
   var done=hw.filter(function(h){return h.st==='ok';}).length,pend=hw.filter(function(h){return h.st==='sub';}).length,all=done===hw.length;
   var items=hw.map(function(h,i){var st=h.st||'',cls=st==='ok'?' done':st==='sub'?' sub':st==='ng'?' ng':'',box=st==='ok'?'✓':st==='sub'?'📷':st==='ng'?'↩':'',info='';
@@ -2388,7 +2402,7 @@ function phwSave(){var p=phwS(),g=function(id){return document.getElementById(id
   phwFill();save();maybeSync();render();alert('パパの宿題を保存しました'+(p.on?'':'（お休み中）'));}
 /* 写真の確認（OK・やり直し・丸つけ）をした回数：パパタスク「丸つけ・OKをその日のうちに」の判定に使う */
 function qbRv(){rollover();S.day.rv=_num(S.day.rv)+1;}
-function qbPending(){var n=(S.homework||[]).filter(function(h){return h.st==='sub';}).length;if(S.tkg&&S.tkg.on&&S.tkg.items)n+=S.tkg.items.filter(function(x){return x.st==='sub';}).length;if(S.phw&&S.phw.on&&S.phw.items)n+=S.phw.items.filter(function(x){return x.st==='sub';}).length;
+function qbPending(){var n=tcHw().filter(function(h){return h.st==='sub';}).length;if(S.tkg&&S.tkg.on&&S.tkg.items)n+=S.tkg.items.filter(function(x){return x.st==='sub';}).length;if(S.phw&&S.phw.on&&S.phw.items)n+=S.phw.items.filter(function(x){return x.st==='sub';}).length;
   ((S.kj&&S.kj.tests)||[]).forEach(function(t){if(t.st==='sub')n++;if(t.fx)Object.keys(t.fx).forEach(function(i){if(t.fx[i].st==='sub')n++;});});return n;}
 /* ===== 🇷🇺 パパのロシア語クエスト（ruvocab.html）：新しく覚えた語＋ノルマ と 検問の合格 で自動 ✓（2026-11-28） ===== */
 /* 今日の検問の合格回数（その端末の記録＋サーバの記録のうち多い方）。経験値ボーナス用（2026-11-28） */
@@ -3018,10 +3032,10 @@ var KSE_TN={goods:'🎁 グッズ券',bg:'🏞️ 背景券',face:'😊 表情�
 function kseS(){S.kse=S.kse||{};var k=S.kse;k.g=k.g||{};k.lv=k.lv||{};for(var d in k.g){var v=(+k.g[d]||0)+1;if(v>(+k.lv[d]||0))k.lv[d]=v;}return k;}
 function kseCnt(l){var o={goods:0,bg:0,face:0};for(var st=2;st<=6;st++)if((+l||0)>=st)o[KSE_STEP[st]]++;return o;}
 function kseGrant(d,l){if(!d||d<KSE_START)return false;var k=kseS(),old=+k.lv[d]||0;if((+l||0)<=old)return false;var x=kseDayN(d,l)-kseDayN(d,old),add=[];k.lv[d]=+l;if(d>=FR_START&&l>=7&&old<7)add.push('🐾 なかま券 +1');
-  if(x>0)add.push('🎟️ ガチャ券 +'+x);if(d>=KSE_V2)['god','uni'].forEach(function(t){var st=KSE_LIM[t].st;if(l>=st&&old<st)add.push(KSE_LIM[t].t+' +1');});return add.length?add.join('・'):false;}
+  if(d>=PXT_START&&l>=8&&old<8)add.push('🔥 えらべるギフト券 +1');if(x>0)add.push('🎟️ ガチャ券 +'+x);if(d>=KSE_V2)['god','uni'].forEach(function(t){var st=KSE_LIM[t].st;if(l>=st&&old<st)add.push(KSE_LIM[t].t+' +1');});return add.length?add.join('・'):false;}
 /* 2026-11-30〜：娘の券も1種類（🎟️ ガチャ券）にまとめた（案A）。1まいで グッズ・表情・背景・色 のどれでも出る。
    その日のいちばん上の段階で 🌟1・🌈1・💜2・👑2・🦄3まい。11/29 までの日は、前の決まり（3種類の合計）のまま数える */
-var KSE_V2='2026-11-30',KSE_N2={2:1,3:2,4:3,5:4,6:5,7:5,8:5}; /* 8＝🔥フェニックス（2026-12-31）：いまは 🪽と 同じ。特別なごほうびは パパの決定待ち */ /* 🪽ペガサスの特典は券ではなく「なかま」（2026-12-05） */ /* 2026-11-29 改定：段階ごとに1まいずつ増やす（🌟1・🌈2・💜3・👑4・🦄5） */
+var KSE_V2='2026-11-30',KSE_N2={2:1,3:2,4:3,5:4,6:5,7:5,8:5}; /* 8＝🔥フェニックス（2026-12-31）：券の数は 🪽と 同じ。上のせの ごほうびは 🔥えらべるギフト券（PXT_*） */ /* 🪽ペガサスの特典は券ではなく「なかま」（2026-12-05） */ /* 2026-11-29 改定：段階ごとに1まいずつ増やす（🌟1・🌈2・💜3・👑4・🦄5） */
 /* 👑GOD・🦄ユニコーンの限定ガチャ（2026-11-30〜）：👑の日に「ビカの表情」限定券1まい、🦄の日はそれに加えて「80年代の背景」限定券1まい。
    限定の品（ビカの表情・80年代の背景）は ふつうのガチャからは出ない。限定ガチャで出した記録は S.kse.gx（{記録のキー:'god'|'uni'}） */
 var KSE_LIM={god:{n:'👑 ビカの表情',t:'👑 ビカの表情券',d:'ビカの表情シリーズ',st:5},uni:{n:'🦄 80年代の背景',t:'🦄 80年代の背景券',d:'80年代の町',st:6}};
@@ -3037,7 +3051,7 @@ function ksType(id){var it=ksItem(String(id).split('@')[0]);return !it?'goods':i
 function kseUsedBy(){var o={goods:0,bg:0,face:0},g=kseS().gl||{};for(var t in g)o[ksType(g[t])]++;return o;}
 function kseLeftBy(){var e=kseEarned(),u=kseUsedBy();return {goods:Math.max(0,e.goods-u.goods),bg:Math.max(0,e.bg-u.bg),face:Math.max(0,e.face-u.face)};}
 function kseLeftN(){return Math.max(0,kseEarnedN()-kseUsedN());}
-function kseLeft(){return kseLeftN()+kseLimLeft('god')+kseLimLeft('uni');}
+function kseLeft(){return kseLeftN()+kseLimLeft('god')+kseLimLeft('uni')+pxtLeft();}
 function kseTotal(){return kseEarnedN();}
 /* ===== 🐾 なかま（カピバラのお友達）2026-12-05 =====
    🪽ペガサスの日（段階7）に「🐾なかま券」1まい。きせかえ画面の「🐾なかま」タブで ガチャ → まだいない なかまが1匹くる。
@@ -3683,6 +3697,27 @@ function shTabHTML(){var own=ksOwnSet(),L=shLeft();
   var P=shPackItems().filter(function(id){return ksItem(id);});
   h+='<div class="sh-h">🎁 おわったテーマパックの品（💠'+SH_PACK+'こ）</div>'+(P.length?'<div class="sh-cols">'+P.map(function(id){var it=ksItem(id),hv=!!own[id],ok=L>=SH_PACK;return '<button class="sh-it'+(hv?' have':(ok?'':' poor'))+'"'+(hv?' disabled':' onclick="shBuy(\''+id+'\','+SH_PACK+')"')+'><b>'+it.e+'</b><span>'+esc(it.n)+'</span><em>'+(hv?'✓ もってる':'💠'+SH_PACK)+'</em></button>';}).join('')+'</div>':'<div class="ks-note">テーマパックの 月が おわると、ここで こうかんできるようになるよ</div>');
   return h+'</div>';}
+/* ===== 🔥 えらべるギフト券（2026-12-31 パパの決定）：フェニックスの日に 1まい。まだ 持っていない品から 1つ 自分で えらぶ（ふつうの品・👑ビカの表情・🦄80年代の背景・開催中のテーマパック・色）。
+   もらった品は 💠交換と 同じ S.kse.ex に 入れる（{t:品,n:0,px:1}）。券の数は カレンダーの段階 8 の 日数から 毎回 数えなおす ===== */
+var PXT_START='2026-12-31',_pxt={c:'',id:''},PXT_C=[['face','😊','かお'],['hat','🧢','ぼうし'],['cape','🧥','うわぎ'],['wear','👕','ふく'],['shoe','👟','くつ'],['acc','💎','アクセ'],['hand','🎒','もちもの'],['medal','🏅','メダル'],['bg','🏞️','はいけい'],['fx','✨','オーラ'],['c','🎨','色']];
+function pxtLeft(){var k=kseS(),n=0;for(var d in k.lv)if(d>=PXT_START&&(+k.lv[d]||0)>=8)n++;var e=shS();for(var x in e)if(e[x]&&e[x].px)n--;return Math.max(0,n);}
+function pxtPool(){if(ksIsPa())return [];var o=[],s={};[ksPool(''),ksPool('god'),ksPool('uni'),pkPool()].forEach(function(p){p.forEach(function(x){if(!s[x.id]){s[x.id]=1;o.push(x.id);}});});return o;}
+function pxtCat(id){return id.slice(0,2)==='c@'?'c':(ksItem(id)||{}).cat;}
+function pxtBarHTML(){var n=pxtLeft(),p=n?pxtPool().length:0;return '<button class="pxt-bar'+(n&&p?'':' no')+'"'+(n&&p?' onclick="pxtOpen()"':' disabled')+'><b>🔥 えらべるギフト券 '+n+'まい</b><i>'+(n?(p?'ほしいものを 1つ えらべるよ ›':'いま えらべるものは ぜんぶ持ってる！ 券は とっておけるよ'):'フェニックスの日に 1まい。ほしいものを 自分で えらべるよ')+'</i></button>';}
+function pxtOpen(){if(!pxtLeft())return;var p=pxtPool();if(!p.length)return;_pxt={c:'',id:''};PXT_C.some(function(c){if(p.some(function(id){return pxtCat(id)===c[0];})){_pxt.c=c[0];return true;}return false;});pxtDraw();}
+function pxtClose(){var e=document.getElementById('pxtBox');if(e)e.remove();}
+function pxtDraw(){var P=pxtPool(),e=document.getElementById('pxtBox'),m=ksViewModel(),sel=_pxt.id,it=sel&&ksItem(sel),top=e&&e.querySelector('.pxt-g')?e.querySelector('.pxt-g').scrollTop:0;if(!e){e=document.createElement('div');e.id='pxtBox';document.body.appendChild(e);}
+  var L=P.filter(function(id){return pxtCat(id)===_pxt.c;});
+  e.innerHTML='<div class="pxt-in"><div class="pxt-h"><b>🔥 えらべるギフト券</b><button onclick="pxtClose()">✕</button></div><div class="pxt-p" style="background:'+((HERO[m.tier]||HERO[0]).bg)+'"><img id="pxtImg" alt="">'+(it&&it.cat==='fx'?fxHTML('prev',sel):'')+'</div><div class="pxt-n">'+(sel?esc(ksEntryName(sel)):'下から えらぶと ここで ためせるよ')+'</div>'
+    +'<div class="pxt-t">'+PXT_C.filter(function(c){return P.some(function(id){return pxtCat(id)===c[0];});}).map(function(c){return '<button class="'+(c[0]===_pxt.c?'on':'')+'" onclick="_pxt.c=\''+c[0]+'\';pxtDraw()">'+c[1]+c[2]+'</button>';}).join('')+'</div>'
+    +'<div class="pxt-g">'+L.map(function(id){var x=ksItem(id),f=id.slice(0,2)==='c@'?ksFam(id.slice(2)):null,lm=f?'':ksLim(id);return '<button class="'+(id===sel?'on':'')+'" onclick="_pxt.id=\''+id+'\';pxtDraw()">'+(f?'<span class="sh-sw">'+f.sh.map(function(c){return '<i style="background:'+ksSwatch(c)+'"></i>';}).join('')+'</span><span>'+f.n+'</span>':'<b>'+x.e+'</b><span>'+esc(x.n)+'</span>')+(lm?'<em>'+(lm==='god'?'👑':'🦄')+'限定</em>':(!f&&pkOf(id)?'<em>🎁パック</em>':''))+'</button>';}).join('')+'</div>'
+    +'<button class="btn"'+(sel?'':' disabled')+' onclick="pxtTake()">'+(sel?'🔥 これに する！':'1つ えらんでね')+'</button></div>';
+  e.querySelector('.pxt-g').scrollTop=top;var l=ksLook(),lk={};for(var k in l)lk[k]=l[k];if(it&&it.cat!=='fx'){lk[it.cat]=sel;lk[it.cat+'C']='';}
+  ksCompose(m,lk).then(function(u){var g=document.getElementById('pxtImg');if(g&&u&&_pxt.id===sel)g.src=u;});}
+function pxtTake(){var id=_pxt.id;if(!id||!pxtLeft()||pxtPool().indexOf(id)<0)return;if(!confirm('🔥 えらべるギフト券で「'+ksEntryName(id)+'」を もらう？'))return;
+  shS()['p'+Date.now().toString(36)+Math.random().toString(36).slice(2,4)]={t:id,n:0,px:1,at:Date.now()};var pd=pkCheck();save();maybeSync();pxtClose();
+  var it=ksItem(id.split('@')[0]),isC=id.slice(0,2)==='c@',box=document.getElementById('ksGacha');box.innerHTML='<div class="ksg-in" onclick="event.stopPropagation()"><div class="ksg-e">'+(isC?'🎨':it.e)+'</div><div class="ksg-t">🔥 フェニックスの おくりもの</div><div class="ksg-n">'+esc(ksEntryName(id))+'</div>'+(isC?'':'<button class="btn" onclick="ksTry(\''+id+'\')">👗 きてみる</button>')+pkGotHTML(pd)+'<button class="btn gray" style="margin-top:6px" onclick="ksGachaClose()">とじる</button></div>';box.style.display='flex';
+  try{sWin();burst();}catch(e){}ksOpenRender();}
 function shGotHTML(){return '<div class="sh-got">💠 かけら +1（いま '+shLeft()+'こ）</div>';}
 /* ===== 🎁 テーマパック（2026-12-12〜）：期間中だけ ビカの ふつうのガチャに まざる。期間が すぎたら 💠交換所へ。
    ぜんぶ そろえると bonus（そろえた ごほうび）が 自動で 手に入る（ksOwnMe で 判定。記録は S.kse.pk={パックid:そろった時刻}）。パパのガチャには 出さない ===== */
@@ -3763,11 +3798,12 @@ function ksOpenRender(){var el=document.getElementById('ksBody');if(!el||documen
   var h='<div class="ks-prev'+((!PA&&(frCur()||memCur()))?(frCur()?' wfr':'')+(memCur()?' wmem':''):'')+(_cmp?' wcmp':'')+'" style="position:relative;background:'+(PA?'linear-gradient(180deg,#f7f3ea,#ebe3d2)':(_sep?'url(./ks-bg-'+l.bg+'.jpg) center 60%/cover':g.bg))+'"><img id="ksPrevImg" alt="">'+(PA?'':fxHTML('prev',ksLook().fx||'')+memImgHTML('mem-prev')+frImgHTML('fr-prev')+tkImgHTML('tk-prev'))+'</div>'+note
     +(PA?('<div class="ks-gbs"><button class="ks-gb goods"'+((kspLeft()&&ksPool('').length)?'':' disabled')+' onclick="ksSpin(\'\')"><b>🎁 パパのガチャ</b><span>券 '+kspLeft()+'まい</span><i>'+(kspLeft()&&!ksPool('').length?'ぜんぶ持ってる！':'ぼうし・うわぎ・ふく・くつ・表情・はいけい・色')+'</i></button></div>'
       +'<div class="ks-note" style="background:#f3efe6;color:#6b5a3a">🎫 パパの券＝パパのがんばりカレンダーに印がついた日（ビーモン・送迎・ロシア語）に1まい</div>'):'')
+    +(PA?'':pxtBarHTML())
     +(PA?'':ksGaugeHTML())
     +(PA?'':(function(){var n=kseLeftN(),pl=ksPool('').length,ml=1;var b='<div class="ks-gbs"><button class="ks-gb goods"'+((n&&(pl||ml))?'':' disabled')+' onclick="ksSpin(\'\')"><b>🎁 ガチャ</b><span>券 '+n+'まい</span><i>'+(n&&!pl?'🌟きおくゲージが たまるよ':'ぼうし・うわぎ・ふく・くつ・💎アクセ・表情・はいけい・色・✨オーラ')+'</i></button>';
       KS_PACK.filter(pkActive).forEach(function(pk){var pn=pkLeftN(pk.id),pt=pktLeft();b='<div class="ks-gbs"><button class="ks-gb pk"'+((pt>=PKT_COST&&pn)?'':' disabled')+' onclick="ksSpin(\'pk:'+pk.id+'\')"><b>'+esc(pk.n)+' の テーマガチャ</b><span>🎁テーマ券 '+pt+'まい（'+PKT_COST+'まいで 1回）</span><i>'+(pn?'💜アメジストの日 1まい・👑GOD以上の日 2まい／まだ持っていない品が かならず出るよ（のこり '+pn+'こ）':(pkDone(pk)?'ぜんぶ そろった！':'のこりの品は じゅんび中（絵が できたら 出るよ）'))+'</i></button></div>'+b;});
       ['god','uni'].forEach(function(t){var L=KSE_LIM[t],ln=kseLimLeft(t),lp=ksPool(t).length;b+='<button class="ks-gb ks-lim '+t+'"'+((ln&&lp)?'':' disabled')+' onclick="ksSpin(\''+t+'\')"><b>'+L.n+'</b><span>券 '+ln+'まい</span><i>'+(ln&&!lp?'ぜんぶ持ってる！':'限定ガチャ・'+L.d)+'</i></button>';});
-      return b+'</div><div class="ks-note" style="background:#f6f0ff;color:#6a4a9e">🎟️ ガチャ券は その日のいちばん上の段階で 🌟1・🌈2・💜3・👑4・🦄🪽5まい<br>👑GOD の日は「ビカの表情」限定券、🦄ユニコーンの日は それに加えて「80年代の背景」限定券も 1まい。🐾なかま券は なかまゲージ（👑1・🦄2・🪽3）が 6 たまると 1まい。🎁テーマガチャは 🎁テーマ券（💜アメジストの日 1まい・👑GOD以上の日 2まい）2まいで 1回</div>'+pkBarHTML()+shBarHTML();})())
+      return b+'</div><div class="ks-note" style="background:#f6f0ff;color:#6a4a9e">🎟️ ガチャ券は その日のいちばん上の段階で 🌟1・🌈2・💜3・👑4・🦄🪽🔥5まい<br>👑GOD の日は「ビカの表情」限定券、🦄ユニコーンの日は それに加えて「80年代の背景」限定券も 1まい。🐾なかま券は なかまゲージ（👑1・🦄2・🪽3）が 6 たまると 1まい。🎁テーマガチャは 🎁テーマ券（💜アメジストの日 1まい・👑GOD以上の日 2まい）2まいで 1回。🔥えらべるギフト券は フェニックスの日に 1まい</div>'+pkBarHTML()+shBarHTML();})())
     +ksTabsHTML(PA);
   if(_ksTab==='tk'&&!PA){el.innerHTML=h+tkTabHTML();ksCompose(m,lc).then(function(u){var e=document.getElementById('ksPrevImg');if(e&&u)e.src=u;});return;}if(_ksTab==='tk')_ksTab='face';
   if(_ksTab==='sh'&&!PA){el.innerHTML=h+shTabHTML();ksCompose(m,lc).then(function(u){var e=document.getElementById('ksPrevImg');if(e&&u)e.src=u;});return;}if(_ksTab==='sh')_ksTab='face';
@@ -3825,7 +3861,12 @@ function amFire(){var o=document.getElementById('amparty');if(o)o.remove();o=doc
 var GOD_EM=['👑','✨','💎','💠','🌟','🫧','💫','🔱'];
 function godTrack(lvl){if(lvl<5)return;if(SYNC.on&&!SYNC.astatReady)return;var td=today();try{if(localStorage.getItem('qb_godseen')===td)return;localStorage.setItem('qb_godseen',td);}catch(e){return;}
   var w=Math.max(50,_fxUntil-Date.now());_fxUntil=Math.max(_fxUntil,Date.now())+6600;setTimeout(godFire,w);}
-var UNI_HW=3,PHX_HW=4;
+var UNI_HW=3,PHX_HW=3;
+/* 🔥 フェニックスの 宿題の条件（2026-12-31 パパの指示）：宿題カウント PHX_HW つ以上、かつ 🏫TKG・パパの宿題・✏️ひとこと記述を それぞれ 1回以上。
+   ✏️は かんたん（記述帳に のこした時）でも 宿題タスク（パパOK）でも 1回。宿題タスクの ひとこと記述は ✏️だけに 数え、パパの宿題の 1回には しない */
+function phxHw(){var td=today(),n=function(a,f){return (a||[]).filter(function(x){return x&&x.st==='ok'&&x.okDate===td&&(!f||f(x));}).length;},L=kijList().filter(function(x){return x.date===td;}),p=S.phw||{};
+  return {t:n(S.tkg&&S.tkg.items),p:Math.max(n(p.items,function(x){return x.t!==8;}),((p.log||{})[td]||[]).length-L.filter(function(x){return x.m==='h';}).length),k:L.length};}
+function phxLack(c){var h=phxHw(),o=[];if(!h.t)o.push('🏫TKG');if(!(h.p>0))o.push('パパの宿題');if(!h.k)o.push('✏️ひとこと記述');if(c<PHX_HW)o.push('宿題カウント あと'+(PHX_HW-c)+'つ');return o;}
 /* 🪽 ペガサスの「早さ」判定：①②③の全部コンプが そろった時刻と、OKになった宿題のうち 写真を出した時刻（写真なしのOKはOKの時刻）が PEG_H 時までのものが2つ以上 */
 var PEG_H=20;
 function pegCut(){var d=qbDayNow();d.setHours(+((S.cfg||{}).pegH)||PEG_H,0,0,0);return d.getTime();}
@@ -3852,7 +3893,7 @@ function pegFire(){var o=document.getElementById('uniparty');if(o)o.remove();o=d
 var _phxWait=0,_phxDemo=0;
 function phxFire(n){n=+n||0;if(n<60&&[].some.call(document.querySelectorAll('.ms-gv,#cheer,#kijBox'),function(e){return e.offsetParent!==null||getComputedStyle(e).display!=='none';})){setTimeout(function(){phxFire(n+1);},1000);return;}
   var o=document.getElementById('phxparty');if(o)o.remove();o=document.createElement('div');o.id='phxparty';var st='';for(var i=0;i<34;i++)st+='<i class="phx-star" style="left:'+(Math.random()*100)+'%;top:'+(Math.random()*78)+'%;animation-delay:'+(Math.random()*1.8).toFixed(2)+'s"></i>';
-  o.innerHTML='<div class="phx-sun"></div>'+st+'<div class="phx-core"><div class="phx-title">フェニックス降臨</div><div class="phx-sub">🔥 フェニックス・セレブレーション</div><div class="phx-cond">5つ ぜんぶ クリア ＋ 宿題カウント '+PHX_HW+'つ以上</div></div>';
+  o.innerHTML='<div class="phx-sun"></div>'+st+'<div class="phx-core"><div class="phx-title">フェニックス降臨</div><div class="phx-sub">🔥 フェニックス・セレブレーション</div><div class="phx-cond">5つ ぜんぶ ＋ TKG・パパの宿題・ひとこと記述</div></div>';
   document.body.appendChild(o);try{sPhx();}catch(e){}
   var fin=function(){try{o.remove();}catch(e){}_phxWait=0;uniTheme();};
   if(!Phx.show({near:function(){o.classList.add('near');try{sGod();}catch(e){}setTimeout(function(){o.classList.add('out');},3200);setTimeout(function(){try{o.remove();}catch(e){}},4300);},land:function(){_phxWait=0;uniTheme();try{sWin();}catch(e){}},done:fin}))fin();}
@@ -3862,7 +3903,7 @@ function sPhx(){[392,523.3,659.3,784,1046.5,1318.5,1568].forEach(function(f,i){t
 /* 🦄 ユニコーン降臨の演出（端末ごとに1日1回）。GODの演出のあとに続けて出す */
 function uniTrack(lvl){if(lvl<6)return;if(SYNC.on&&!SYNC.astatReady)return;var td=today();
   if(lvl>=8&&window.Phx){try{if(localStorage.getItem('qb_phxseen')===td)return;['qb_phxseen','qb_pegseen','qb_uniseen'].forEach(function(k){localStorage.setItem(k,td);});}catch(e){return;}
-    var w8=Math.max(50,_fxUntil-Date.now());_fxUntil=Math.max(_fxUntil,Date.now())+17000;_phxWait=1;setTimeout(phxFire,w8);return;}
+    var w8=Math.max(50,_fxUntil-Date.now());_fxUntil=Math.max(_fxUntil,Date.now())+22000;_phxWait=1;setTimeout(phxFire,w8);return;}
   if(lvl>=7){try{if(localStorage.getItem('qb_pegseen')===td)return;localStorage.setItem('qb_pegseen',td);localStorage.setItem('qb_uniseen',td);}catch(e){return;}
     var w0=Math.max(50,_fxUntil-Date.now());_fxUntil=Math.max(_fxUntil,Date.now())+8200;setTimeout(pegFire,w0);return;}
   try{if(localStorage.getItem('qb_uniseen')===td)return;localStorage.setItem('qb_uniseen',td);}catch(e){return;}
@@ -4047,9 +4088,9 @@ function renderPass(){var el=document.getElementById('passCard');if(!el)return;
   /* 🪽 ペガサス（2026-12-05）：🦄ユニコーンの条件 ＋（A ②の検問（英単語か語彙）で満点 または B 20時までに🦄） */
   if(compV&&compK&&Q.c.done)pegMarkComp();var pegA=false,pegB=false;
   if(lvl===6){pegA=['vocab','jvocab'].some(function(k){return qbQuizToday(k).some(function(a){return a[1]>=min&&a[0]===a[1];});});pegB=pegTimeOk();if(pegA||pegB)lvl=7;}
-  /* 🔥 フェニックス（2026-12-31 パパの指示・最上位）：計算・英単語・語彙・漢字・読書を ぜんぶクリア ＋ 宿題カウント（宿題OK＋漢字の2回目から）PHX_HW つ以上。②③の のこりは 数えない。時刻の しばりは なし */
-  var phxAll=Q.c.done&&compV&&compK,phxN=_hwN+_kjX;if(phxAll&&phxN>=PHX_HW)lvl=8;
-  var phxNeed=phxN<PHX_HW?'宿題OKか 2回目からの漢字 あと'+(PHX_HW-phxN)+'つ':'';
+  /* 🔥 フェニックス（2026-12-31 パパの指示・最上位）：計算・英単語・語彙・漢字・読書を ぜんぶクリア ＋ 宿題の条件（phxHw の所を 見る）。②③の のこりは 数えない。時刻の しばりは なし */
+  var phxAll=Q.c.done&&compV&&compK,phxN=_hwN+_kjX,phxL=phxLack(phxN);if(phxAll&&!phxL.length)lvl=8;
+  var phxNeed=phxL.join('・');
   /* のこりの わくを クリアしたら 何になるか（宿題OKなど いまの積み上げで見込む）2026-12-05 */
   var projL=0,projNeed='';if(!all){var _hq={};for(var _i in Q)_hq[_i]=Q[_i].done;var _miss=[];
     slots.forEach(function(s){if(!s.items.some(function(i){return Q[i].done;})){_hq[s.items[0]]=true;_miss.push(s.items.length>1?s.items.map(function(i){return QNAME[i];}).join(' か '):QNAME[s.items[0]]);}});
@@ -4130,8 +4171,8 @@ function renderCalRule(){var el=document.getElementById('calRuleCard');if(!el)re
     +'👑 GOD＝🌟＋プラス4つ ＋ ②か③のどちらかをコンプ（両方クリア）<br>'
     +'🦄 ユニコーン＝👑GOD ＋ ②も③もコンプ（夜おそくなっても 読書までやり切ろう！）<br>'
     +'🪽 ペガサス＝🦄ユニコーン ＋（20時までに🦄 または 英単語か語彙の検問で満点）。20時までは 宿題の写真を出した時刻で数えるよ。ごほうびは 🐾なかま券（くわしくは ルール表の「🐾 なかま」）<br>'
-    +'🔥 フェニックス＝⚡計算・🔤英単語・📖語彙・✍️漢字・📕読書を <b>ぜんぶ</b> クリア ＋ 宿題カウント '+PHX_HW+'つ以上（宿題OKの数＋漢字の2回目から。②③の のこりは 数えない）。何時でもOK。いちばん上の段階だよ<br>'
-    +'※ プラス＝その日の宿題OKの数（👨‍🏫先生の宿題・<img class="pface" src="./papa-face.png" alt="">パパの宿題の計算・国語、1つOKごとに1つ）＋✍️漢字の2つ目からのパート（1つ終えるごとに1つ・1日2つまで）＋②の のこり＋③の のこり。💜アメジストまでは 宿題や漢字の積み上げだけで行けるよ<br>※ 毎日タスク（がんばりタスク）＝📘語彙トレ・👨‍🏫先生の宿題・<img class="pface" src="./papa-face.png" alt="">パパの宿題（語彙トレは語彙クエストのノルマクリアで、宿題はその日に1つOKで、自動で ✓。出ている宿題がない日は数えない）。1つ ✓ でアバターの経験値 +10、3つ全部で その日クリア（🔥連続・🎁ガチャにつながる）だよ</div></div>';}
+    +'🔥 フェニックス＝⚡計算・🔤英単語・📖語彙・✍️漢字・📕読書を <b>ぜんぶ</b> クリア ＋ 🏫TKG・パパの宿題・✏️ひとこと記述を それぞれ 1回以上、宿題カウント（宿題OKの数＋漢字の2回目から）'+PHX_HW+'つ以上。何時でもOK。いちばん上の段階だよ<br>'
+    +'※ プラス＝その日の宿題OKの数（🏫TKG・<img class="pface" src="./papa-face.png" alt="">パパの宿題の計算・国語、1つOKごとに1つ）＋✍️漢字の2つ目からのパート（1つ終えるごとに1つ・1日2つまで）＋②の のこり＋③の のこり。💜アメジストまでは 宿題や漢字の積み上げだけで行けるよ<br>※ 毎日タスク（がんばりタスク）＝📘語彙トレ・👨‍🏫先生の宿題・<img class="pface" src="./papa-face.png" alt="">パパの宿題（語彙トレは語彙クエストのノルマクリアで、宿題はその日に1つOKで、自動で ✓。出ている宿題がない日は数えない）。1つ ✓ でアバターの経験値 +10、3つ全部で その日クリア（🔥連続・🎁ガチャにつながる）だよ</div></div>';}
 function renderRules(){renderCalRule();var el=document.getElementById('rulesCard');if(!el)return;var c=S.cfg,kon=kjOn(),pct=+c.passPct||50,min=+c.passMin||10,bon=!!c.bonusOn;
   function m(v){return bon&&+v?'+'+(+v)+'分':'–';}
   var cdt='（'+CALC_DLBL[+c.calcDiff||0]+'）<br><span style="font-size:.85em;color:#6b7a99">🌱 やさしいは れんしゅう用で 数えない／やさふつ＝やさしいと ふつうが 半分ずつ</span>';
@@ -4142,7 +4183,7 @@ function renderRules(){renderCalRule();var el=document.getElementById('rulesCard
     +(kon?'<tr><td class="wk" rowspan="2">③</td><td>✍️ 漢字</td><td>1パート（10字）クリア（正解か直しOK）</td></tr><tr><td>📕 読書</td><td>'+(+c.readMin||10)+'ページ読む</td></tr>':'<tr><td class="wk">③</td><td>📕 読書</td><td>'+(+c.readMin||10)+'ページ読む</td></tr>')+'</table>';
   var t2='<table class="rl-t"><tr><th>できたこと</th><th>📱</th></tr>'
     +'<tr><td>コミットラインのわく 1つ</td><td class="mn">'+m(c.bonusPer)+'</td></tr>'
-    +'<tr><td>📒 宿題 1つ（先生の宿題・<img class="pface" src="./papa-face.png" alt="">パパの宿題　写真→パパOK）</td><td class="mn">'+m(c.hwPer)+'</td></tr>'
+    +'<tr><td>📒 宿題 1つ（🏫TKG・<img class="pface" src="./papa-face.png" alt="">パパの宿題　写真→パパOK）</td><td class="mn">'+m(c.hwPer)+'</td></tr>'
     +'<tr><td>📘 語彙トレ（毎日タスク）</td><td class="mn">'+m(c.taskPer)+'</td></tr>'
     +'<tr><td>⚡ 計算ベスト更新 1回</td><td class="mn">'+m(c.pbPer)+'</td></tr>'
     +'<tr><td>❤️ 計算の リバイブ 1回（まちがえた 問題を なかった ことに。ベスト更新で ためた 分から 使う・2秒 以内に ❤️を 押す）</td><td class="mn">'+(bon&&+c.pbPer?'−'+(+c.pbPer)+'分':'–')+'</td></tr>'
@@ -4184,10 +4225,10 @@ function dtState(){S.day.dt=S.day.dt||{};return S.day.dt;}
 /* 📘 語彙トレ：語彙クエストのその日のノルマ（新しく覚えた語＋検問合格）をクリアしたら自動で完了 */
 function qbJvocabDone(){var pct=+S.cfg.passPct||50,min=+S.cfg.passMin||10,nminJ=+S.cfg.newMinJ||14;
   var nOk=qbNewToday('jvocab')>=nminJ,qOk=qbQuizToday('jvocab').some(function(a){return a[1]>=min&&Math.round(a[0]/a[1]*100)>=pct;});return nOk&&qOk;}
-function dtList(){var td=today(),hw=S.homework||[],p=phwS();
+function dtList(){var td=today(),hw=tcHw(),p=phwS();
   var tDone=hw.some(function(h){return h.st==='ok'&&h.okDate===td;}),tAv=tDone||hw.some(function(h){return h.st!=='ok';});
   var pDone=phwOkToday()>0,pAv=!!(p.on||p.kz.on)&&(pDone||p.items.some(function(x){return x.st!=='ok';}));
-  return [{k:'g',e:'📘',n:'語彙トレ',done:qbJvocabDone(),av:true,auto:'語彙クエストで 新しく'+(+S.cfg.newMinJ||14)+'語＋検問合格 したら自動で ✓'},{k:'t',e:'👨‍🏫',n:'ゆうや先生の宿題',done:tDone,av:tAv},{k:'p',e:'<img class="pface" src="./papa-face.png" alt="">',n:'パパの宿題',done:pDone,av:pAv}];}
+  return [{k:'g',e:'📘',n:'語彙トレ',done:qbJvocabDone(),av:true,auto:'語彙クエストで 新しく'+(+S.cfg.newMinJ||14)+'語＋検問合格 したら自動で ✓'},{k:'t',e:'👨‍🏫',n:'ゆうや先生の宿題',done:tDone,av:tAv},{k:'p',e:'<img class="pface" src="./papa-face.png" alt="">',n:'パパの宿題',done:pDone,av:pAv}].filter(function(x){return TC_HW||x.k!=='t';});}
 function dtDone(){return dtList().filter(function(x){return x.av&&x.done;}).length;}
 function dtAll(){var l=dtList().filter(function(x){return x.av;});return l.length>0&&l.every(function(x){return x.done;});}
 function dtGoiN(){return qbJvocabDone()?1:0;}
@@ -4450,7 +4491,7 @@ function flSave(){try{var v=(document.getElementById('d_flsc').value||'').trim()
 function flUrl(){return 'shortcuts://run-shortcut?name='+encodeURIComponent(flName());}
 function openFamilyLink(){location.href=flUrl();}
 function renderFlJump(){var el=document.getElementById('flJump');if(!el)return;if(calcOwner()!=='papa'){el.innerHTML='';return;}
-  var b=bonusDay(),pend=(S.homework||[]).filter(function(h){return h.st==='sub';}).length,note=b.req>0?('🔔 申請 +'+b.req+'分 を確認したら'):(pend?('📒 確認待ちの宿題 '+pend+'件'):'');
+  var b=bonusDay(),pend=tcHw().filter(function(h){return h.st==='sub';}).length,note=b.req>0?('🔔 申請 +'+b.req+'分 を確認したら'):(pend?('📒 確認待ちの宿題 '+pend+'件'):'');
   el.innerHTML='<div class="card" style="text-align:center;border:2px solid #34a853;background:#eef8f0">'+(note?'<div style="font-weight:800;font-size:.85rem;color:#2f7d45;margin-bottom:6px">'+note+'</div>':'')+'<a class="btn" style="display:block;text-decoration:none;background:#34a853;box-shadow:0 4px 0 #2a8a44" href="'+esc(flUrl())+'">📲 ファミリーリンクを開く</a><div class="mini">うまく開かないときは保護者メニューでショートカットを設定</div></div>';}
 function genNtfy(){var r='';for(var i=0;i<3;i++)r+=Math.random().toString(36).slice(2,8);document.getElementById('d_ntfy').value='qb-'+r;}
 function testNtfy(){var t=(document.getElementById('d_ntfy').value||'').trim();if(!t){alert('先にトピック名を入れてください');return;}var keep=S.cfg.ntfyTopic;S.cfg.ntfyTopic=t;
@@ -4564,8 +4605,8 @@ function tabGo(t,noScroll){if(TABS.indexOf(t)<0)t='home';_tab=t;try{localStorage
   if(!noScroll)window.scrollTo(0,0);}
 function tabBadge(t,txt,ok){var e=document.getElementById('tb-'+t);if(!e)return;e.textContent=txt||'';e.classList.toggle('on',!!txt);e.classList.toggle('ok',!!ok);}
 function renderTabs(){try{var isPapa=calcOwner()==='papa';
-  var hp=(S.homework||[]).filter(function(h){return h.st==='sub';}).length+((S.tkg&&S.tkg.on&&S.tkg.items)||[]).filter(function(x){return x.st==='sub';}).length+((S.phw&&S.phw.items)||[]).filter(function(x){return x.st==='sub';}).length;
-  var hn=(S.homework||[]).filter(function(h){return h.st==='ng';}).length+((S.tkg&&S.tkg.on&&S.tkg.items)||[]).filter(function(x){return x.st==='ng';}).length+((S.phw&&S.phw.items)||[]).filter(function(x){return x.st==='ng';}).length;
+  var hp=tcHw().filter(function(h){return h.st==='sub';}).length+((S.tkg&&S.tkg.on&&S.tkg.items)||[]).filter(function(x){return x.st==='sub';}).length+((S.phw&&S.phw.items)||[]).filter(function(x){return x.st==='sub';}).length;
+  var hn=tcHw().filter(function(h){return h.st==='ng';}).length+((S.tkg&&S.tkg.on&&S.tkg.items)||[]).filter(function(x){return x.st==='ng';}).length+((S.phw&&S.phw.items)||[]).filter(function(x){return x.st==='ng';}).length;
   tabBadge('hw',isPapa?(hp?String(hp):''):(hn?'↩'+hn:''));
   var kp=0;((S.kj&&S.kj.tests)||[]).forEach(function(t){if(t.st==='sub')kp++;if(t.fx)Object.keys(t.fx).forEach(function(i){if(t.fx[i].st==='sub')kp++;});});
   tabBadge('quest',isPapa&&kp?String(kp):'');
