@@ -5101,7 +5101,7 @@ function gdC(){var c=S.cfg||{},st=c.gStart||GD_START0,nn=(c.gNn===undefined||c.g
   return {on:!off&&/^\d{4}-\d{2}-\d{2}$/.test(st),shown:!off,start:st,nn:Math.max(0,nn||0),pn:Math.max(0,pn||0)};}
 function gdS(){S.gd=S.gd||{};S.gd.ex=S.gd.ex||{};S.gd.log=S.gd.log||{};return S.gd;}
 function gdPrev(k){var p=k.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);d.setDate(d.getDate()-1);return dstr(d);}
-function gdNext(k,n){var p=k.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);d.setDate(d.getDate()+(n||1));return dstr(d);}
+function gdNext(k,n){var p=k.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);d.setDate(d.getDate()+(n==null?1:+n));return dstr(d);} /* n=0 は その日（2027-01-01：0 が 1 に なり、申請の「今日」が あしたの 日付に なっていた） */
 /* day の前の日からさかのぼって、段階が need 未満の日が何日続いているか（おやすみ日は飛ばす） */
 function gdRun(day,need){var c=gdC(),g=gdS(),k=gdPrev(day),n=0,i=0;
   while(i++<90&&k>=c.start){if(g.ex[k]){k=gdPrev(k);continue;}if(clLevel(k)<need){n++;k=gdPrev(k);}else break;}return n;}
@@ -5285,29 +5285,33 @@ function renderGuardRule(){var el=document.getElementById('gdRuleCard');if(!el)r
 /* ---- おやすみ日の申請（コミットタブ） ---- */
 var GD_WHY=['🏆 大会・発表会','🤒 体調が悪い','👪 家族の用事','📝 その他'];
 function gdMd(k){var p=k.split('-');return (+p[1])+'/'+(+p[2]);}
-function renderGdReq(){var el=document.getElementById('gdReqCard');if(!el)return;var c=gdC();if(!c.shown){el.innerHTML='';return;}
+/* 「1月1日（金・今日）」 */
+function gdDl(k){var p=k.split('-'),n=Math.round((new Date(k+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000);return (+p[1])+'月'+(+p[2])+'日（'+'日月火水木金土'.charAt(new Date(k+'T00:00:00').getDay())+(n>=0&&n<3?'・'+['今日','あした','あさって'][n]:'')+'）';}
+/* 2027-01-01 パパの報告：1月1日の「今日」の申請が 1月2日で 届いた → 1月1日に 直す。直したあとの 申請には v:1 が つくので、ほんとうの「あした」は 動かさない */
+function gdFixRq(){if(SYNC.creds&&!SYNC.stateReady)return;var g=gdS(),q=g.rq;if(!q||q.v||q.d!=='2027-01-02'||!q.at||dstr(qbDayOf(q.at))!=='2027-01-01'||q.st==='ng')return;q.d='2027-01-01';q.v=1;if(q.st==='ok'){delete g.ex['2027-01-02'];g.ex['2027-01-01']=1;}save();maybeSync();}
+function renderGdReq(){gdFixRq();var el=document.getElementById('gdReqCard');if(!el)return;var c=gdC();if(!c.shown){el.innerHTML='';return;}
   var g=gdS(),rq=g.rq||null,isPapa=calcOwner()==='papa',td=today(),h='';
   var pend=rq&&!rq.st&&rq.d>=td;
   if(isPapa){
-    if(pend)h='<div class="card gd-card req"><div class="gd-h">🙏 おやすみ日の申請</div><div class="gd-s">娘から <b>'+gdMd(rq.d)+'</b>（'+esc(rq.why||'')+'）を おやすみ日にしてほしいと申請が届いています。</div>'
+    if(pend)h='<div class="card gd-card req"><div class="gd-h">🙏 おやすみ日の申請</div><div class="gd-s">娘から <b>'+gdDl(rq.d)+'</b>（'+esc(rq.why||'')+'）を おやすみ日にしてほしいと申請が届いています。</div>'
       +'<div class="gd-row"><button class="btn" style="flex:1;margin:0" onclick="gdReqAns(1)">✅ 認める</button><button class="btn gray" style="flex:1;margin:0" onclick="gdReqAns(0)">✕ 認めない</button></div></div>';
     else{var ks=Object.keys(g.ex).filter(function(k){return k>=td;}).sort();if(ks.length)h='<div class="card gd-card free"><div class="gd-s">🛌 これからのおやすみ日：'+ks.map(gdMd).join('・')+'</div></div>';}}
   else{
-    var res='';if(rq&&rq.st&&rq.d>=td)res='<div class="gd-s" style="margin-bottom:6px">'+(rq.st==='ok'?'✅ '+gdMd(rq.d)+' は おやすみ日に なったよ':'✕ '+gdMd(rq.d)+' は おやすみ日に ならなかったよ')+'</div>';
-    if(pend)h='<div class="card gd-card req"><div class="gd-h">⏳ おやすみ日の申請中</div><div class="gd-s">'+gdMd(rq.d)+'（'+esc(rq.why||'')+'）　パパの返事を待ってね</div>'
+    var res='';if(rq&&rq.st&&rq.d>=td)res='<div class="gd-s" style="margin-bottom:6px">'+(rq.st==='ok'?'✅ '+gdDl(rq.d)+' は おやすみ日に なったよ':'✕ '+gdDl(rq.d)+' は おやすみ日に ならなかったよ')+'</div>';
+    if(pend)h='<div class="card gd-card req"><div class="gd-h">⏳ おやすみ日の申請中</div><div class="gd-s">'+gdDl(rq.d)+'（'+esc(rq.why||'')+'）　パパの返事を待ってね</div>'
       +((Date.now()-(rq.nt||rq.at||0)>120000)?'<button class="btn gray" onclick="gdReqNotify()">🔔 もう一度パパに知らせる</button>':'')+'</div>';
     else h='<div class="card gd-card free" style="text-align:left"><div class="gd-h" style="text-align:center">🛌 おやすみ日の申請</div>'+res
       +'<div class="gd-s">大会・熱・家族の用事などで、勉強ができない日は申請してね。パパがOKしたら、その日は数えないよ。</div>'
-      +'<div class="gd-row"><select id="gdRqD">'+[0,1,2].map(function(n){var k=gdNext(td,n);return '<option value="'+k+'">'+['今日','あした','あさって'][n]+'（'+gdMd(k)+'）</option>';}).join('')+'</select>'
+      +'<div class="gd-row"><select id="gdRqD">'+[0,1,2].map(function(n){var k=gdNext(td,n);return '<option value="'+k+'">'+gdDl(k)+'</option>';}).join('')+'</select>'
       +'<select id="gdRqW">'+GD_WHY.map(function(w){return '<option>'+w+'</option>';}).join('')+'</select></div>'
       +'<button class="btn" onclick="gdReqSend()">🙏 パパに申請する</button></div>';}
   el.innerHTML=h;}
 function gdReqSend(){var d=(document.getElementById('gdRqD')||{}).value,w=(document.getElementById('gdRqW')||{}).value||'';if(!d)return;var g=gdS();
   if(g.ex[d]){showCheer('🛌 その日は もう おやすみ日だよ');return;}
-  g.rq={d:d,why:w,at:Date.now(),st:''};save();maybeSync();renderGdReq();showCheer('🙏 パパに申請したよ！');gdReqNotify();}
+  g.rq={d:d,why:w,at:Date.now(),st:'',v:1};save();maybeSync();renderGdReq();showCheer('🙏 パパに申請したよ！');gdReqNotify();}
 function gdReqNotify(){var g=gdS(),rq=g.rq;if(!rq||rq.st)return;rq.nt=Date.now();save();maybeSync();
-  qbNotify('🙏 おやすみ日の申請','娘から '+gdMd(rq.d)+'（'+rq.why+'）を おやすみ日にしてほしいと申請が届きました。ボードのコミットタブで「認める／認めない」を選んでください。',{tab:'commit'}).then(function(){try{renderGdReq();}catch(e){}});}
-function gdReqAns(ok){var g=gdS(),rq=g.rq;if(!rq||rq.st)return;if(!confirm(gdMd(rq.d)+'（'+rq.why+'）を おやすみ日に'+(ok?'します':'しません')+'。よろしいですか？'))return;
+  qbNotify('🙏 おやすみ日の申請','娘から '+gdDl(rq.d)+'（'+rq.why+'）を おやすみ日にしてほしいと申請が届きました。ボードのコミットタブで「認める／認めない」を選んでください。',{tab:'commit'}).then(function(){try{renderGdReq();}catch(e){}});}
+function gdReqAns(ok){var g=gdS(),rq=g.rq;if(!rq||rq.st)return;if(!confirm(gdDl(rq.d)+'（'+rq.why+'）を おやすみ日に'+(ok?'します':'しません')+'。よろしいですか？'))return;
   if(ok){g.ex[rq.d]=1;gdTrim();}rq.st=ok?'ok':'ng';rq.ans=Date.now();save();maybeSync();render();}
 /* ---- 保護者メニュー ---- */
 function gdExList(){var el=document.getElementById('gdExList');if(!el)return;var ks=Object.keys(gdS().ex).sort().slice(-20);
