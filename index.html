@@ -75,6 +75,7 @@
   .fr-glow{animation:frGlow 2.6s ease-in-out infinite}
   @keyframes frGlow{0%,100%{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px var(--fg,#ffe58a)) drop-shadow(0 0 14px var(--fg,#ffe58a))}50%{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 12px var(--fg,#ffe58a)) drop-shadow(0 0 22px var(--fg,#ffe58a)) brightness(1.06)}}
   img.fr-glow[data-fr="fr_rain"]{--fg:#9fd6ff}img.fr-glow[data-fr="fr_yuzu"]{--fg:#ffd34d}img.fr-glow[data-fr="fr_chef"]{--fg:#ff9f40}img.fr-glow[data-fr="fr_star"]{--fg:#b48cff}img.fr-glow[data-fr="fr_dance"]{--fg:#ff9ad5}img.fr-glow[data-fr="fr_baby"]{--fg:#c8e6ff}img.fr-glow[data-fr="fr_scoot"]{--fg:#ffb347}
+  img.fr-glow[data-fr="fr_uo"]{--fg:#7dd3fc}
   .tk-box{position:relative;display:inline-block;vertical-align:top;line-height:0}
   .hero-tkw.m3 .tk-box .hero-tk{animation:none}
   .tk-acc{position:absolute;pointer-events:none;transform:scale(var(--s,1.4));line-height:0}
@@ -3073,8 +3074,8 @@ function kseTotal(){return kseEarnedN();}
    絵：fr-<id>.png（リポジトリ直下）。絵ができた子の id を FR_READY に足すと ガチャに入る（アバター作成セッションの担当）。
    記録：S.kse.fr = {gl:{記録キー:id}, cur:'つれて歩く id'} */
 var FR_START='2026-12-05';
-var FRIENDS=[{id:'fr_rain',n:'あまつぶ',e:'☔',d:'黄色いレインコートの 雨の日カピ'},{id:'fr_yuzu',n:'ゆずまる',e:'🍋',d:'ゆず湯あがりの ほかほかカピ'},{id:'fr_chef',n:'ピッツァ',e:'🍕',d:'ピザが とくいな コックさん'},{id:'fr_star',n:'きらり',e:'⭐',d:'星のマントの 魔法つかい'},{id:'fr_dance',n:'ステップ',e:'💃',d:'くるくる おどる ダンサー'},{id:'fr_baby',n:'ねむねむ',e:'🍼',d:'いつも ねむい 赤ちゃんカピ'},{id:'fr_scoot',n:'ブンブン',e:'🛵',d:'スクーターで どこでも いく カピ'},{id:'fr_mure',n:'ちびカピだん',e:'🐾',d:'小さな カピバラたちが いっぱいの なかよし団'}];
-var FR_READY=['fr_rain','fr_yuzu','fr_chef','fr_star','fr_dance','fr_baby','fr_scoot','fr_mure'];
+var FRIENDS=[{id:'fr_rain',n:'あまつぶ',e:'☔',d:'黄色いレインコートの 雨の日カピ'},{id:'fr_yuzu',n:'ゆずまる',e:'🍋',d:'ゆず湯あがりの ほかほかカピ'},{id:'fr_chef',n:'ピッツァ',e:'🍕',d:'ピザが とくいな コックさん'},{id:'fr_star',n:'きらり',e:'⭐',d:'星のマントの 魔法つかい'},{id:'fr_dance',n:'ステップ',e:'💃',d:'くるくる おどる ダンサー'},{id:'fr_baby',n:'ねむねむ',e:'🍼',d:'いつも ねむい 赤ちゃんカピ'},{id:'fr_scoot',n:'ブンブン',e:'🛵',d:'スクーターで どこでも いく カピ'},{id:'fr_mure',n:'ちびカピだん',e:'🐾',d:'小さな カピバラたちが いっぱいの なかよし団'},{id:'fr_uo',n:'うおまる',e:'🐟',d:'青い おさかなを だいじに だっこする カピ'}];
+var FR_READY=['fr_rain','fr_yuzu','fr_chef','fr_star','fr_dance','fr_baby','fr_scoot','fr_mure','fr_uo'];
 /* --- なかよし度・なかまのきせかえ（2026-12-05 第2段） ---
    なかよしポイント：その日の最後につれていた なかまに、カレンダー段階 🌟ナイス=1・パーフェクト以上=2（S.kse.fr.dy と S.clog から毎回計算、保存しない）
    ハート ♡1〜♡5（3・8・15・25・40ポイント）。♡が1つ上がるごとに そのなかまの部品を1つもらえる（FR_PARTS の順）
@@ -3094,8 +3095,9 @@ var FR_PARTS={ /* [部品id, 名前, 絵文字]。並び＝もらう順（♡1�
   fr_star:[['f_wink','ウインク','😉'],['h_tiara','三日月のティアラ','🌙'],['n_pendant','星のペンダント','⭐'],['f_sparkle','きらきら目','🤩'],['h_pin','星のヘアピン','✨'],['v_up','三日月の つえ','🌙'],['v_glow','かがやき フォーム','🌟']],
   fr_dance:[['f_cool','すまし顔','😌'],['h_rose','バラの髪かざり','🌹'],['n_pearl','パールのネックレス','⚪'],['f_wink','ウインク','😉'],['h_tiara','小さなティアラ','👑'],['v_up','くるくる リボン','🎀'],['v_glow','かがやき フォーム','🌟']],
   fr_baby:[['f_awake','おめめぱっちり','👀'],['h_nightcap','ナイトキャップ','🌙'],['n_bib','星もようのよだれかけ','⭐'],['f_yawn','あくび','🥱'],['h_chick','ひよこ','🐣'],['v_up','月と星の キルト','🌛'],['v_glow','かがやき フォーム','🌟']],
+  fr_uo:[['f_smile','にっこり','😄'],['h_hood','おさかなの かぶりもの','🐟'],['n_scarf','波もようの スカーフ','🌊'],['f_wow','びっくり','😲'],['h_straw','むぎわらぼうし','👒'],['v_up','きんいろの おさかな','✨'],['v_glow','かがやき フォーム','🌟']],
   fr_scoot:[['f_smile','にっこり','😄'],['h_helmet','ヘルメット','⛑️'],['n_muffler','なびくマフラー','🧣'],['f_breeze','かぜの かお','🌬️'],['h_goggles','ゴーグル','🥽'],['v_up','スピード マフラー','💨'],['v_glow','かがやき フォーム','🌟']]};
-var FR_PART_READY=['fr_dance:v_up','fr_rain:v_up','fr_yuzu:v_up','fr_chef:v_up','fr_star:v_up','fr_baby:v_up','fr_scoot:v_up','fr_mure:t_newyear','fr_mure:t_snow','fr_mure:t_hanami','fr_mure:t_halloween','fr_rain:f_smile','fr_rain:h_hydrangea','fr_rain:n_scarf','fr_rain:f_wow','fr_rain:h_crown','fr_yuzu:f_dreamy','fr_yuzu:h_leaf','fr_yuzu:n_bell','fr_yuzu:f_wink','fr_yuzu:h_duck','fr_chef:f_grin','fr_chef:h_tomato','fr_chef:n_scarf','fr_chef:f_wow','fr_chef:h_basil','fr_star:f_wink','fr_star:h_tiara','fr_star:n_pendant','fr_star:f_sparkle','fr_star:h_pin','fr_dance:f_cool','fr_dance:f_wink','fr_dance:h_rose','fr_dance:n_pearl','fr_dance:h_tiara','fr_baby:f_awake','fr_baby:h_nightcap','fr_baby:n_bib','fr_baby:f_yawn','fr_baby:h_chick','fr_scoot:f_smile','fr_scoot:h_helmet','fr_scoot:n_muffler','fr_scoot:f_breeze','fr_scoot:h_goggles','fr_mure:gear','fr_mure:t_party','fr_mure:t_xmas','fr_mure:t_matsuri','fr_mure:t_sleep','fr_mure:t_dance'];
+var FR_PART_READY=['fr_uo:f_smile','fr_uo:n_scarf','fr_uo:f_wow','fr_uo:v_up','fr_dance:v_up','fr_rain:v_up','fr_yuzu:v_up','fr_chef:v_up','fr_star:v_up','fr_baby:v_up','fr_scoot:v_up','fr_mure:t_newyear','fr_mure:t_snow','fr_mure:t_hanami','fr_mure:t_halloween','fr_rain:f_smile','fr_rain:h_hydrangea','fr_rain:n_scarf','fr_rain:f_wow','fr_rain:h_crown','fr_yuzu:f_dreamy','fr_yuzu:h_leaf','fr_yuzu:n_bell','fr_yuzu:f_wink','fr_yuzu:h_duck','fr_chef:f_grin','fr_chef:h_tomato','fr_chef:n_scarf','fr_chef:f_wow','fr_chef:h_basil','fr_star:f_wink','fr_star:h_tiara','fr_star:n_pendant','fr_star:f_sparkle','fr_star:h_pin','fr_dance:f_cool','fr_dance:f_wink','fr_dance:h_rose','fr_dance:n_pearl','fr_dance:h_tiara','fr_baby:f_awake','fr_baby:h_nightcap','fr_baby:n_bib','fr_baby:f_yawn','fr_baby:h_chick','fr_scoot:f_smile','fr_scoot:h_helmet','fr_scoot:n_muffler','fr_scoot:f_breeze','fr_scoot:h_goggles','fr_mure:gear','fr_mure:t_party','fr_mure:t_xmas','fr_mure:t_matsuri','fr_mure:t_sleep','fr_mure:t_dance'];
 var FR_CATS=[['f','かお','😊'],['h','あたま','🎀'],['n','くび','🧣'],['v','すがた','✨']];
 var FR_LINES={
   fr_mure:{hi:['きょうも みんなで いっしょ！🐾','わいわい！ しゅっぱーつ！'],up:['みんなで ばんざーい！','わーい！ わーい！ すごい！','ちびカピだん、おおよろこび！']},
@@ -3105,6 +3107,7 @@ var FR_LINES={
   fr_star:{hi:['きょうも まほうを かけちゃうよ⭐','きらりん！ じゅんび できた？'],up:['きらりーん！ まほう みたい✨','ほしが ふえたよ⭐','すごい まりょく！']},
   fr_dance:{hi:['ワン・ツー・スリー！ いこう💃','きょうも くるっと がんばろ！'],up:['ブラボー！ 💃','くるくる〜 さいこう！','ステップ アップ だね！']},
   fr_baby:{hi:['…むにゃ… おはよ…🍼','…いっしょに いく…'],up:['…むにゃ、すごい…','…ぱちっ！ えらい…','…ねむいけど うれしい…']},
+  fr_uo:{hi:['おさかなと いっしょに いこうね🐟','きょうも ぷかぷか がんばろ！'],up:['すいすい〜！ すごいね🐟','おさかなも おおよろこび！','ぴちぴち！ ぜっこうちょう！']},
   fr_scoot:{hi:['ブンブン！ きょうは どこへ いく？🛵','のって いこう！ しゅっぱーつ！'],up:['ブンブーン！ ぜっこうちょう！','かぜが きもちいいね🌬️','すごい！ ぐんぐん すすんでる！']}};
 function frS(){var k=kseS();k.fr=k.fr||{};k.fr.gl=k.fr.gl||{};return k.fr;}
 function frItem(id){for(var i=0;i<FRIENDS.length;i++)if(FRIENDS[i].id===id)return FRIENDS[i];return null;}
@@ -3143,7 +3146,7 @@ function frCompose(id,ids,key){Promise.all([frBaseSrc(id)].concat(ids.map(functi
 var FR_SIDE={fr_scoot:140/512};
 /* ペガサスの日の羽の付け根（2026-12-08）：絵の高さ512での [体の左はし, 体の右はしから絵の右はしまで, 肩の高さ]。
    傘・ピザ・スクーターなど 絵のはしではなく、なかまの体（肩）に羽をつけるため */
-var FR_WING={fr_rain:[160,37,290],fr_yuzu:[60,28,300],fr_chef:[150,38,300],fr_star:[140,39,300],fr_dance:[170,112,270],fr_baby:[45,33,340],fr_scoot:[255,179,280],fr_mure:[60,47,205]};
+var FR_WING={fr_rain:[160,37,290],fr_yuzu:[60,28,300],fr_chef:[150,38,300],fr_star:[140,39,300],fr_dance:[170,112,270],fr_baby:[45,33,340],fr_scoot:[255,179,280],fr_mure:[60,47,205],fr_uo:[55,28,250]};
 function frWingStyle(c){var w=FR_WING[c];if(!w)return '';var k=(memCur()?56:70)/512,m=Math.round((FR_SIDE[c]||0)*70);
   return ' style="--wl:'+Math.round(w[0]*k-2-m)+'px;--wr:'+Math.round(w[1]*k-m-15)+'px;--wt:'+Math.round(w[2]*k-15)+'px"';}
 /* テーマで選ぶ なかま（2026-12-07）：部品を重ねず、テーマごとの絵（fr-<名前>-<部品>.png）に まるごと取りかえる。♡でテーマが ふえる */
