@@ -742,6 +742,7 @@ html.kjc-on,html.kjc-on body{overflow:hidden}
   .sh-h{font-size:.85rem;font-weight:900;margin:10px 0 4px;color:#4a4a6a}.sh-h span{display:block;font-size:.7rem;color:var(--soft);font-weight:700}
   .sh-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
   .sh-it{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:inherit;font-size:.72rem;font-weight:800;color:var(--ink)}
+  .hw-yd{display:inline-block;margin-top:5px;border:1.5px dashed #b9a88a;background:#fffaf0;color:#6b5a3a;border-radius:999px;padding:5px 11px;font-family:inherit;font-weight:800;font-size:.76rem}
   .pxt-bar{display:block;width:100%;margin-top:10px;border:0;border-radius:14px;padding:10px 12px;text-align:left;font-family:inherit;color:#fff;background:linear-gradient(100deg,#e8622f,#c2375f 55%,#7a3aa8);box-shadow:0 3px 0 #7c2450;text-shadow:0 1px 2px rgba(60,10,50,.6)}
   .pxt-bar b{display:block;font-size:1rem}.pxt-bar i{font-style:normal;font-size:.76rem;font-weight:700}.pxt-bar.no{background:#f7ece6;color:#8a5a4a;box-shadow:none;text-shadow:none}
   #pxtBox{position:fixed;inset:0;z-index:79;background:rgba(40,20,50,.62);display:flex;align-items:center;justify-content:center;padding:10px}
@@ -1577,7 +1578,12 @@ function tkgJkM1(t){t.jk=t.jk||{};if(!t.jk.d1231||t.jk.m1)return false;t.jk.m1=1
   t.list=t.list.filter(function(l){return l!==a.t&&l!==b.t;});a.t=n[0];a.d=n[1];if(b.st==='ng'&&a.st!=='ng'){a.st='ng';a.note=b.note||'';}t.items=t.items.filter(function(x){return x!==b;});if(t.list.indexOf(n[0])<0)t.list.push(n[0]);return true;}
 /* 2026-12-31 パパの訂正：マイパスワークは p.39・p.40（はじめ p.40・41 で 入れた端末は 1回だけ 名前を 直す。提出や OK の 記録は そのまま） */
 function tkgJkM2(t){t.jk=t.jk||{};if(!t.jk.d1231||t.jk.m2)return false;t.jk.m2=1;var a=t.items.find(function(x){return x.id==='jd1231-2';}),n=TKG_JK[0].a[1],o='算数 マイパスワーク p.40・p.41';if(a){a.t=n[0];a.d=n[1];}t.list=t.list.filter(function(l){return l!==o&&l!==n[0];});if(a)t.list.push(n[0]);return true;}
-function tkgJkTick(){if(SYNC.creds&&!SYNC.stateReady)return;var t=tkgS(),ch=tkgJkM1(t);if(tkgJkM2(t))ch=true;if(!t.on){if(ch){save();maybeSync();}return;}TKG_JK.forEach(function(B){if(t.jk[B.k]||today()>B.to)return;t.jk[B.k]=1;ch=true;
+/* 2027-01-01 パパの報告：①塾からの課題の のこり 2つは 12月31日に 完了ずみ → 昨日の分として 終わりにする（今日の 宿題の数には 入れない）。②12月31日の マッスルは やったが コミットが 時間切れ → OK の日として 数える。1回だけ（t.jk.y1・m.y1） */
+function fixNY(){if(today()<'2027-01-01')return;var D='2026-12-31',t=tkgS(),m=msS(),ch=0;t.jk=t.jk||{};
+  if(t.jk.d1231&&!t.jk.y1){t.jk.y1=1;ch=1;var L=t.items.filter(function(x){return /^jd1231-/.test(x.id)&&x.st!=='ok';});if(L.length<=2)L.forEach(function(x){if(x.ph)hwPhDel(x.ph);x.st='ok';x.okDate=D;delete x.ph;delete x.note;delete x.nt;});tkgPrune(t);}
+  if(!m.y1&&m.on){m.y1=1;ch=1;msPut(D);msGameSync();var n=msStreak().n;if(n>_num(m.best))m.best=n;msGoal();}
+  if(ch){save();maybeSync();}}
+function tkgJkTick(){if(SYNC.creds&&!SYNC.stateReady)return;fixNY();var t=tkgS(),ch=tkgJkM1(t);if(tkgJkM2(t))ch=true;if(!t.on){if(ch){save();maybeSync();}return;}TKG_JK.forEach(function(B){if(t.jk[B.k]||today()>B.to)return;t.jk[B.k]=1;ch=true;
   B.a.forEach(function(x,i){var id='j'+B.k+'-'+(i+1);if(t.items.some(function(y){return y.id===id||(!y.p&&y.t===x[0]);}))return;t.items.push({id:id,t:x[0],d:x[1],j:1,st:''});if(t.list.indexOf(x[0])<0)t.list.push(x[0]);});});if(ch){save();maybeSync();}}
 function tkgFind(id){return tkgS().items.find(function(x){return x.id===id;});}
 function tkgTap(id){var t=tkgS(),it=tkgFind(id);if(!it||!t.on)return;
@@ -1590,6 +1596,8 @@ function tkgSubmit(data,id){id=id||_tkgId;var it=tkgFind(id);if(!it)return;var o
   var per=+S.cfg.hwPer||0;showCheer('📷 パパに送ったよ！'+(S.cfg.bonusOn&&per?'OKが出たら +'+per+'分':''));sTick();
   qbNotify('🏫 TKGの宿題の写真','「'+it.t+'」の写真が届きました。ボードで OK／やり直し を押してください。',{tab:'hw'}).then(function(ok){var x=tkgFind(id);if(x&&x.ph===pid&&x.st==='sub'){x.nt=ok?1:(_ntfyErr||'不明');save();maybeSync();renderTkg();}});}
 function tkgOk(id){var it=tkgFind(id);if(!it)return;rollover();if(it.ph)hwPhDel(it.ph);it.st='ok';it.okDate=today();it.okAt=Date.now();delete it.ph;delete it.note;delete it.nt;S.day.hwOk=_num(S.day.hwOk)+1;mpSync(tkgS());qbRv();save();maybeSync();render();}
+/* パパ：昨日 終わっていた 宿題を、昨日の分として 終わりにする（リストから 消える。今日の 宿題の数・ボーナス時間には 入れない） */
+function tkgOkY(id){if(calcOwner()!=='papa')return;var it=tkgFind(id);if(!it||it.st==='ok'||!confirm('「'+it.t+'」を 昨日 終わった分として リストから 消しますか？\n（今日の 宿題の数には 入りません）'))return;if(it.ph)hwPhDel(it.ph);it.st='ok';it.okDate=yesterday();delete it.ph;delete it.note;delete it.nt;mpSync(tkgS());qbRv();save();maybeSync();render();}
 function tkgNg(id){var it=tkgFind(id);if(!it)return;var note=prompt('やり直しの理由（娘に表示されます）','まちがえたところを直して、もう一度写真をとってね');if(note===null)return;
   rollover();if(it.ph)hwPhDel(it.ph);it.st='ng';delete it.ph;delete it.nt;it.note=note||'もう一度やってみよう';qbRv();save();maybeSync();render();}
 function tkgUnok(id){var it=tkgFind(id);if(!it)return;rollover();if(it.okDate===today()&&_num(S.day.hwOk)>0)S.day.hwOk=_num(S.day.hwOk)-1;it.st='';delete it.okDate;mpSync(tkgS());save();maybeSync();render();}
@@ -1625,6 +1633,7 @@ function renderTkgRowFn(isPapa,per,td){window._tkgRow=function(it){var st=it.st|
       else info='<div class="hw-st">📷 パパの確認待ち（OKで +'+per+'分）</div>'+((it.nt&&it.nt!==1)?'<div class="hw-st ng">⚠️ パパに通知できなかったよ。直接「写真送ったよ」と伝えてね</div>':'');}
     else if(st==='ng')info='<div class="hw-st ng">↩ やり直し：'+esc(it.note||'もう一度やってみよう')+'</div>';
     else if(st==='ok'&&it.okDate===td&&per&&S.cfg.bonusOn)info='<div class="hw-st ok">+'+per+'分 ゲット！</div>';
+    if(isPapa&&st!=='ok')info+='<button class="hw-yd" onclick="event.stopPropagation();tkgOkY('+idq+')">昨日 終わっていた</button>';
     return '<div class="hw-item'+cls+'" onclick="tkgTap('+idq+')"><div class="hw-box">'+box+'</div><div class="hw-body"><div class="hw-txt">'+esc(it.t)+'</div>'+(it.d?'<div class="hw-st" style="color:#6b5a3a;font-weight:700">'+it.d+'</div>':'')+info+'</div></div>';};}
 /* 保護者メニュー：算数の「次にやるところ」（それより前は もう終わった あつかい。OK の 数には 入れない） */
 function mpStartOpts(k){var T=mpTasks(k),st=mpSt(tkgS(),k);return T.map(function(x,i){return '<option value="'+i+'"'+(i===(st.start||0)?' selected':'')+'>'+mpTitle(x)+'</option>';}).join('');}
@@ -2119,6 +2128,11 @@ function msOk(k){if(calcOwner()!=='papa')return;var m=msS(),x=m.d[k];if(!x||x.st
   var pg=msProg();
   if(pg>=MS_GOAL&&!m.t.on){m.t={on:1,ud:today()};save();maybeSync();render();try{burst(30,true,['💪','🏁','✨']);}catch(e){}
     alert('🏁 マッスル '+MS_GOAL+'日 達成！ テストモードに なりました。ボードの マッスルの ところで テストの ターゲットを 決めてください');}}
+/* 2027-01-01：k の日を「やった・OK」に する（4種目 ぜんぶ）。時刻は その日の 20時（朝5時の 切りかえ処理 msFix5 に かからない） */
+function msPut(k){var m=msS(),x=m.d[k]=m.d[k]||{};if(x.st==='ok')return false;x.s={};MS_EX.forEach(function(e){x.s[e[0]]=MS_SET;});x.at=new Date(k+'T20:00:00').getTime();x.st='ok';x.okAt=Date.now();x.fx=1;delete x.note;delete x.nt;return true;}
+function msGoal(){var m=msS();if(msProg()>=MS_GOAL&&!m.t.on){m.t={on:1,ud:today()};return true;}return false;}
+/* パパ：昨日 やったのに コミットできなかった 分を 数える */
+function msOkY(){if(calcOwner()!=='papa')return;var k=yesterday();if(!confirm(k.slice(5,7).replace(/^0/,'')+'月'+(+k.slice(8))+'日の マッスルを「やった」として 数えますか？'))return;if(!msPut(k))return;var g=msGoal();msSave();if(g)alert('🏁 マッスル '+MS_GOAL+'日 達成！ テストモードに なりました。ボードの マッスルの ところで テストの ターゲットを 決めてください');}
 function msNg(k){if(calcOwner()!=='papa')return;var x=msS().d[k];if(!x||x.st!=='sub')return;var note=prompt('やり直しの理由（娘に表示されます）','もう一度 4種目 やってから 送ってね');if(note===null)return;x.st='ng';x.note=note||'もう一度 やってみよう';msSave();}
 function msUnok(k){if(calcOwner()!=='papa')return;var x=msS().d[k];if(!x||x.st!=='ok')return;if(!confirm(k.slice(5).replace('-','/')+' の マッスルを 承認前（確認待ち）に もどしますか？'))return;x.st='sub';delete x.okAt;msSave();}
 /* 🏁 テストモード：パパが ターゲットを 決める → 娘が 結果を 送る → パパが 合格なら ごほうび */
@@ -2295,7 +2309,7 @@ function msHTML(isPapa){var m=msS(),td=msToday(),x=msDay(),s=msStreak(),pg=msPro
   if(!isPapa){if(x.st==='ok')h+='<div class="hw-tip" style="font-weight:900">✅ 今日の マッスルは パパが OK！</div>';
     else if(x.st==='sub')h+='<div class="hw-st">⏳ パパの 確認待ち</div>'+((x.nt&&x.nt!==1)?'<div class="hw-st ng">⚠️ パパに 通知できなかったよ。直接「マッスル やったよ」と 伝えてね</div>':'');
     else{if(x.st==='ng')h+='<div class="hw-st ng">↩ やり直し：'+esc(x.note||'')+'</div>';h+='<button class="hw-ab" style="margin-top:6px;width:100%"'+(msAll()?'':' disabled')+' onclick="msCommit()">💪 パパに コミット'+(msAll()?'':'（ぜんぶ ✓ したら）')+'</button>';}}
-  else{var pend=Object.keys(m.d).sort().filter(function(k){return m.d[k]&&m.d[k].st==='sub';});
+  else{var yd=(m.d[yesterday()]||{}).st;if(yd!=='ok'&&yd!=='sub'&&yesterday()>(m.cs||''))h+='<button class="hw-yd" onclick="msOkY()">昨日の マッスルも やっていた（1日に 数える）</button>';var pend=Object.keys(m.d).sort().filter(function(k){return m.d[k]&&m.d[k].st==='sub';});
     if(pend.length)h+='<div class="hw-tip">🔔 マッスルの 確認待ち</div>'+pend.map(function(k){return '<div class="ms-ap"><span>'+k.slice(5).replace('-','/')+' 4種目×'+MS_SET+'セット</span><button class="hw-ab" onclick="msOk(\''+k+'\')">OK</button><button class="hw-ab ng" onclick="msNg(\''+k+'\')">やり直し</button></div>';}).join('');
     else if(x.st==='ok')h+='<div class="hw-tip">✅ 今日の 分は 承認ずみ <button class="hw-ab ng" style="margin-left:6px" onclick="msUnok(\''+td+'\')">取り消す</button></div>';
     else h+='<div class="hw-tip">娘が 4種目 やって コミットすると、ここに OK／やり直し が 出ます</div>';}
