@@ -312,7 +312,7 @@
   .eb-bk span{font-size:.72rem;color:#7a68a0;font-weight:700}
   /* アバター欄（はば約144px）：ちいさいビカは 左がわ・本体は 少し右へ・なかまは 右下（2026-12-12） */
   .hero-st.wmem .hero-img,.hero-st.wmem.wbg .hero-img,.hero-st.wfr.wmem .hero-img{left:58%;height:110px;top:8px}
-  .hero-memw{position:absolute;left:-4px;bottom:0;z-index:5;cursor:pointer;transform-origin:50% 100%;animation:memSway 4.2s ease-in-out infinite}
+  .hero-memw{position:absolute;left:-4px;bottom:0;z-index:7;/* 2027-01-01 パパの指示：記憶の すがたを なかま（6）より 前に */cursor:pointer;transform-origin:50% 100%;animation:memSway 4.2s ease-in-out infinite}
   .hero-mem{display:block;height:92px;width:auto;-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent 100%);mask-image:linear-gradient(180deg,#000 80%,transparent 100%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.15))}
   @keyframes memSway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
   .hero-st.wmem .hero-fr{height:56px}.hero-st.wmem .hero-frw{right:-6px}
@@ -707,7 +707,7 @@ html.kjc-on,html.kjc-on body{overflow:hidden}
 .fx-halo.dark{background:radial-gradient(ellipse at 50% 50%,var(--g) 0,var(--g) 30%,rgba(0,0,0,0) 68%)}
 @keyframes fxPulse{0%,100%{opacity:.7;transform:translate(-50%,-50%) scale(.94)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}}
 .ks-prev #ksPrevImg{position:relative;z-index:3}
-.ks-prev.wcmp img.mem-prev{z-index:4}.ks-prev.wcmp img.fr-prev{z-index:5}.ks-prev.wcmp img.tk-prev,.ks-prev.wcmp .tk-prevw{z-index:5}
+.ks-prev img.mem-prev{z-index:6}.ks-prev.wcmp img.mem-prev{z-index:6}.ks-prev.wcmp img.fr-prev{z-index:5}.ks-prev.wcmp img.tk-prev,.ks-prev.wcmp .tk-prevw{z-index:5}
 .fx-hero{top:-14px;bottom:-4px;left:8%;right:8%;--h:136px}
 .fx-hero.bk{-webkit-mask:radial-gradient(ellipse at 50% 55%,#000 40%,transparent 72%);mask:radial-gradient(ellipse at 50% 55%,#000 40%,transparent 72%)}
 .fx-prev{border-radius:16px;--h:300px}
